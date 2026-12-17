@@ -1,0 +1,178 @@
+-- Practice game for the bots: builds a small map and wires up coins, a guide, a shop and a bonus chest.
+-- Several problems are here ON PURPOSE so the report has something to find. Each is marked "TRAP".
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+
+local map = Instance.new("Folder")
+map.Name = "Map"
+map.Parent = Workspace
+
+local function part(props: { [string]: any }): Part
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	for key, value in props do
+		if key ~= "Parent" then
+			(p :: any)[key] = value
+		end
+	end
+	p.Parent = props.Parent or map
+	return p
+end
+
+local function addPrompt(parent: Instance, objectText: string, actionText: string): ProximityPrompt
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ObjectText = objectText
+	prompt.ActionText = actionText
+	prompt.HoldDuration = 0.3
+	prompt.MaxActivationDistance = 10
+	prompt.Parent = parent
+	return prompt
+end
+
+-- Ground and spawn.
+part({
+	Name = "Ground",
+	Size = Vector3.new(120, 2, 120),
+	Position = Vector3.new(0, 0, 0),
+	BrickColor = BrickColor.new("Bright green"),
+})
+local spawnLocation = Instance.new("SpawnLocation")
+spawnLocation.Anchored = true
+spawnLocation.Size = Vector3.new(8, 1, 8)
+spawnLocation.Position = Vector3.new(0, 1.5, 0)
+spawnLocation.Neutral = true
+spawnLocation.Parent = map
+
+-- leaderstats: Coins.
+local collected: { [Player]: { [string]: boolean } } = {}
+
+local function coinsOf(player: Player): IntValue?
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local coins = leaderstats and leaderstats:FindFirstChild("Coins")
+	return if coins and coins:IsA("IntValue") then coins else nil
+end
+
+Players.PlayerAdded:Connect(function(player)
+	local leaderstats = Instance.new("Folder")
+	leaderstats.Name = "leaderstats"
+	local coins = Instance.new("IntValue")
+	coins.Name = "Coins"
+	coins.Parent = leaderstats
+	leaderstats.Parent = player
+	collected[player] = {}
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	collected[player] = nil
+end)
+
+-- Five coins around the spawn. Each player can collect each coin once.
+for i = 1, 5 do
+	local angle = (i / 5) * math.pi * 2
+	local coin = part({
+		Name = "Coin" .. i,
+		Size = Vector3.new(2, 2, 0.5),
+		Position = Vector3.new(math.cos(angle) * 22, 3, math.sin(angle) * 22),
+		BrickColor = BrickColor.new("Bright yellow"),
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+	})
+	coin.Touched:Connect(function(hit)
+		local player = Players:GetPlayerFromCharacter(hit.Parent)
+		if not player or not collected[player] or collected[player][coin.Name] then
+			return
+		end
+		collected[player][coin.Name] = true
+		local coins = coinsOf(player)
+		if coins then
+			coins.Value += 1
+		end
+	end)
+end
+
+-- Guide NPC who starts the quest.
+local guide = Instance.new("Model")
+guide.Name = "Guide"
+local guideBody = part({
+	Name = "HumanoidRootPart",
+	Size = Vector3.new(2, 5, 1),
+	Position = Vector3.new(-25, 3.5, 10),
+	BrickColor = BrickColor.new("Bright blue"),
+	Parent = guide,
+})
+guide.PrimaryPart = guideBody
+Instance.new("Humanoid").Parent = guide
+guide.Parent = map
+addPrompt(guideBody, "Guide", "Talk").Triggered:Connect(function(player)
+	player:SetAttribute("QuestStarted", true)
+	print(player.Name .. " started the quest: collect 5 coins and buy Speed in the shop")
+end)
+
+-- Shop: a hut whose door faces away from the spawn (TRAP: hard to find).
+local shopCenter = Vector3.new(35, 0, -35)
+part({ Name = "ShopWallFront", Size = Vector3.new(16, 10, 1), Position = shopCenter + Vector3.new(0, 6, 8) })
+part({ Name = "ShopWallLeft", Size = Vector3.new(1, 10, 16), Position = shopCenter + Vector3.new(-8, 6, 0) })
+part({ Name = "ShopWallRight", Size = Vector3.new(1, 10, 16), Position = shopCenter + Vector3.new(8, 6, 0) })
+part({
+	Name = "ShopWallBackLeft",
+	Size = Vector3.new(5, 10, 1),
+	Position = shopCenter + Vector3.new(-5.5, 6, -8),
+})
+part({
+	Name = "ShopWallBackRight",
+	Size = Vector3.new(5, 10, 1),
+	Position = shopCenter + Vector3.new(5.5, 6, -8),
+})
+part({ Name = "ShopRoof", Size = Vector3.new(17, 1, 17), Position = shopCenter + Vector3.new(0, 11.5, 0) })
+local counter = part({
+	Name = "ShopCounter",
+	Size = Vector3.new(6, 3, 2),
+	Position = shopCenter + Vector3.new(0, 2.5, 2),
+	BrickColor = BrickColor.new("Brown"),
+})
+addPrompt(counter, "Shop", "Buy Speed (5 coins)").Triggered:Connect(function(player)
+	local coins = coinsOf(player)
+	if not coins or coins.Value < 5 then
+		return
+	end
+	coins.Value -= 5
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.WalkSpeed = 24
+	end
+end)
+
+-- Bonus island across a gap that is a little too wide to jump (TRAP), with lava below.
+part({
+	Name = "BonusIsland",
+	Size = Vector3.new(16, 2, 16),
+	Position = Vector3.new(0, 0, 77),
+	BrickColor = BrickColor.new("Sand yellow"),
+})
+local lava = part({
+	Name = "Lava",
+	Size = Vector3.new(120, 1, 9),
+	Position = Vector3.new(0, -6, 64.5),
+	BrickColor = BrickColor.new("Really red"),
+	Material = Enum.Material.Neon,
+})
+lava.Touched:Connect(function(hit)
+	local humanoid = hit.Parent and hit.Parent:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.Health = 0
+	end
+end)
+local chest = part({
+	Name = "BonusChest",
+	Size = Vector3.new(3, 2, 2),
+	Position = Vector3.new(0, 2, 80),
+	BrickColor = BrickColor.new("Gold"),
+})
+addPrompt(chest, "Bonus Chest", "Open").Triggered:Connect(function(player)
+	-- TRAP: a real-looking bug. There is no Gems stat, so this errors every time.
+	local gems = (player :: any).leaderstats.Gems
+	gems.Value += 10
+end)

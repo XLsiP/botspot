@@ -1,0 +1,299 @@
+-- AI Playtester, server side.
+-- The plugin copies this source into a Script in ServerScriptService for one test and removes it after.
+-- It assigns each bot a persona, records what happens, and hands the report back with EndTest.
+-- It does nothing unless the test was started by the plugin.
+
+local HttpService = game:GetService("HttpService")
+local LogService = game:GetService("LogService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StudioTestService = game:GetService("StudioTestService")
+
+local args = StudioTestService:GetTestArgs()
+if type(args) ~= "table" or args.playtester ~= true then
+	return
+end
+
+local TIME_LIMIT = tonumber(args.timeLimit) or 180
+local STALL_SECONDS = tonumber(args.stallSeconds) or 20
+local EXPECTED_BOTS = tonumber(args.botCount) or 1
+local PERSONAS = if type(args.personas) == "table" and #args.personas > 0
+	then args.personas
+	else { "goal_seeker" }
+local GRACE_SECONDS = 5
+local MAX_EVENTS_PER_BOT = 500
+local MAX_ERRORS = 100
+local ALLOWED_KINDS = {
+	targets = true,
+	reached = true,
+	unreachable = true,
+	hazard = true,
+	stall = true,
+	ui = true,
+	error = true,
+	note = true,
+	done = true,
+}
+
+local remote = Instance.new("RemoteEvent")
+remote.Name = "PlaytesterEvent"
+remote.Parent = ReplicatedStorage
+
+local started = os.clock()
+local ended = false
+
+local function now(): number
+	return math.floor((os.clock() - started) * 10) / 10
+end
+
+local function round(n: number): number
+	return math.floor(n * 10 + 0.5) / 10
+end
+
+local function vec(v: Vector3): { number }
+	return { round(v.X), round(v.Y), round(v.Z) }
+end
+
+local report = {
+	version = tonumber(args.reportVersion) or 1,
+	place = game.Name,
+	placeId = game.PlaceId,
+	timeLimit = TIME_LIMIT,
+	stallSeconds = STALL_SECONDS,
+	bots = {},
+	targets = {},
+	ui = {},
+	errors = {},
+}
+
+local bots = {} -- [Player] = bot record
+local nextId = 0
+
+local function addEvent(bot, kind: string, data)
+	if #bot.events >= MAX_EVENTS_PER_BOT then
+		return
+	end
+	local event = { t = now(), kind = kind }
+	if type(data) == "table" then
+		for key, value in data do
+			if key ~= "t" and key ~= "kind" then
+				event[key] = value
+			end
+		end
+	end
+	table.insert(bot.events, event)
+end
+
+local function readStats(player: Player)
+	local out = {}
+	local leaderstats = player:FindFirstChild("leaderstats")
+	if leaderstats then
+		for _, value in leaderstats:GetChildren() do
+			if value:IsA("IntValue") or value:IsA("NumberValue") then
+				out[value.Name] = value.Value
+			end
+		end
+	end
+	return out
+end
+
+local function watchStats(player: Player, bot)
+	local function hookValue(value: Instance)
+		if value:IsA("IntValue") or value:IsA("NumberValue") then
+			value.Changed:Connect(function(newValue)
+				addEvent(bot, "stat", { name = value.Name, value = newValue })
+			end)
+		end
+	end
+	local function hookFolder(folder: Instance)
+		for _, value in folder:GetChildren() do
+			hookValue(value)
+		end
+		folder.ChildAdded:Connect(hookValue)
+	end
+	local existing = player:FindFirstChild("leaderstats")
+	if existing then
+		hookFolder(existing)
+	end
+	player.ChildAdded:Connect(function(child)
+		if child.Name == "leaderstats" then
+			hookFolder(child)
+		end
+	end)
+end
+
+local function watchCharacter(bot, character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	humanoid.Died:Connect(function()
+		bot.deaths += 1
+		local root = character:FindFirstChild("HumanoidRootPart")
+		addEvent(bot, "death", if root and root:IsA("BasePart") then { pos = vec(root.Position) } else nil)
+	end)
+end
+
+local function onPlayerAdded(player: Player)
+	nextId += 1
+	local persona = tostring(PERSONAS[((nextId - 1) % #PERSONAS) + 1])
+	local bot = {
+		id = nextId,
+		persona = persona,
+		deaths = 0,
+		finished = false,
+		endReason = nil,
+		endedAt = nil,
+		cellsVisited = 0,
+		reached = {},
+		errors = {},
+		events = {},
+		path = {},
+		statsStart = {},
+		statsEnd = {},
+	}
+	bots[player] = bot
+	table.insert(report.bots, bot)
+
+	player:SetAttribute("PlaytesterPersona", persona)
+	player:SetAttribute("PlaytesterTimeLimit", TIME_LIMIT)
+	player:SetAttribute("PlaytesterStallSeconds", STALL_SECONDS)
+
+	watchStats(player, bot)
+	if player.Character then
+		task.spawn(watchCharacter, bot, player.Character)
+	end
+	player.CharacterAdded:Connect(function(character)
+		watchCharacter(bot, character)
+	end)
+	task.delay(3, function()
+		bot.statsStart = readStats(player)
+	end)
+end
+
+Players.PlayerAdded:Connect(onPlayerAdded)
+for _, player in Players:GetPlayers() do
+	task.spawn(onPlayerAdded, player)
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	local bot = bots[player]
+	if bot and not bot.finished then
+		bot.finished = true
+		bot.endReason = "left"
+		bot.endedAt = now()
+		bot.statsEnd = readStats(player)
+	end
+end)
+
+LogService.MessageOut:Connect(function(message, messageType)
+	if messageType == Enum.MessageType.MessageError and #report.errors < MAX_ERRORS then
+		table.insert(report.errors, { t = now(), side = "server", message = string.sub(message, 1, 300) })
+	end
+end)
+
+remote.OnServerEvent:Connect(function(player, kind, data)
+	local bot = bots[player]
+	if not bot or type(kind) ~= "string" or not ALLOWED_KINDS[kind] then
+		return
+	end
+	if type(data) ~= "table" then
+		data = {}
+	end
+
+	if kind == "targets" then
+		for _, target in (if type(data.list) == "table" then data.list else {}) do
+			if type(target) == "table" and type(target.name) == "string" then
+				report.targets[target.name] = { kind = target.kind, pos = target.pos }
+			end
+		end
+		return
+	elseif kind == "ui" then
+		for _, issue in (if type(data.issues) == "table" then data.issues else {}) do
+			if type(issue) == "table" and type(issue.name) == "string" then
+				local key = issue.name .. "|" .. tostring(issue.issue)
+				report.ui[key] = { name = issue.name, issue = issue.issue, viewport = data.viewport }
+			end
+		end
+		return
+	elseif kind == "error" then
+		if #bot.errors < MAX_ERRORS then
+			table.insert(
+				bot.errors,
+				{ t = now(), side = "client", message = string.sub(tostring(data.message), 1, 300) }
+			)
+		end
+		return
+	elseif kind == "reached" and type(data.target) == "string" then
+		if bot.reached[data.target] == nil then
+			bot.reached[data.target] = now()
+		end
+	elseif kind == "done" then
+		bot.finished = true
+		bot.endReason = tostring(data.reason or "done")
+		bot.endedAt = now()
+		bot.cellsVisited = tonumber(data.cellsVisited) or 0
+		bot.statsEnd = readStats(player)
+	end
+
+	addEvent(bot, kind, data)
+end)
+
+-- Position of every bot once a second, as { t, x, y, z }.
+task.spawn(function()
+	while not ended do
+		for player, bot in bots do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if root and root:IsA("BasePart") and not bot.finished then
+				local p = vec(root.Position)
+				table.insert(bot.path, { now(), p[1], p[2], p[3] })
+			end
+		end
+		task.wait(1)
+	end
+end)
+
+local function finish(reason: string)
+	if ended then
+		return
+	end
+	ended = true
+	report.endReason = reason
+	report.duration = now()
+	for player, bot in bots do
+		if not bot.finished then
+			bot.finished = true
+			bot.endReason = "time_limit"
+			bot.endedAt = now()
+			bot.statsEnd = readStats(player)
+		end
+	end
+
+	local ok, json = pcall(function()
+		return HttpService:JSONEncode(report)
+	end)
+	if not ok then
+		json = HttpService:JSONEncode({ version = report.version, encodeError = tostring(json) })
+	end
+	StudioTestService:EndTest(json)
+end
+
+-- End when every bot is done, or when time runs out.
+task.spawn(function()
+	while not ended do
+		task.wait(1)
+		local total, done = 0, 0
+		for _, bot in bots do
+			total += 1
+			if bot.finished then
+				done += 1
+			end
+		end
+		if os.clock() - started > TIME_LIMIT + GRACE_SECONDS then
+			finish("time_limit")
+		elseif total >= EXPECTED_BOTS and done == total then
+			finish("all_bots_done")
+		end
+	end
+end)

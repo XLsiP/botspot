@@ -1,0 +1,22 @@
+# Decisions
+
+Newest first. One entry per decision: what, why, what we gave up.
+
+## 2026-12-17: Bots run inside Studio tests, not live servers
+Uses `StudioTestService:ExecuteMultiplayerTestAsync` (up to 8 simulated players) started from a
+plugin. Joining live servers with bot accounts breaks Roblox's terms. Gave up: testing a game
+without the developer installing the plugin.
+
+## 2026-12-17: Bot scripts are copied in as source, then removed
+The plugin keeps `BotServer` and `BotClient` as ModuleScripts (which never run inside a plugin)
+and copies their `Source` into a Script and LocalScript for one test. Simple, and the
+developer's place is unchanged after. Gave up: nothing so far.
+
+## 2026-12-17: No GUI clicking, UI is checked by layout
+Scripts have no safe way to click a GUI button; the APIs that can are Roblox-internal or exploit
+tools. Bots read button position and size instead (off screen, too small to tap). Gave up:
+finding "nobody pressed Shop" directly. Revisit if Roblox ships a testing input API.
+
+## 2026-12-17: Angle is "first 5 minutes" for vibe coders, not general QA
+Roblox showed its own Playtest Agent at RDC 2026. Ours focuses on a new player's experience and
+a report a non-expert understands. Gave up: being the general-purpose testing tool.

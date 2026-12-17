@@ -1,0 +1,33 @@
+# Raw report format (version 1)
+
+`BotServer` builds this table, `EndTest` returns it as one JSON string, and the plugin saves it
+to `ServerStorage.PlaytesterReports.Report_<time>` as `return [==[ <json> ]==]`.
+Positions are `[x, y, z]` in studs, rounded to 0.1. Times `t` are seconds since the test started.
+
+```jsonc
+{
+  "version": 1,
+  "place": "PlaytesterTestGame", "placeId": 0,
+  "timeLimit": 180, "stallSeconds": 20,
+  "endReason": "all_bots_done",          // or "time_limit"
+  "duration": 92.4,
+  "targets": { "Guide @ -25,10": { "kind": "prompt", "pos": [-25, 3.5, 10] } },  // kind: prompt | npc | touch
+  "ui": { "Hud.ShopButton|partly off screen": { "name": "Hud.ShopButton", "issue": "partly off screen", "viewport": [1280, 720] } },
+  "errors": [ { "t": 41.2, "side": "server", "message": "..." } ],
+  "bots": [
+    {
+      "id": 1, "persona": "goal_seeker",
+      "endReason": "nothing_left_to_try",  // gave_up | time_limit | left | nothing_left_to_try
+      "endedAt": 88.1, "deaths": 1, "cellsVisited": 31,
+      "reached": { "Guide @ -25,10": 6.3 },            // target key -> first time reached
+      "statsStart": { "Coins": 0 }, "statsEnd": { "Coins": 5 },
+      "errors": [ { "t": 50.0, "side": "client", "message": "..." } ],
+      "path": [ [1.0, 0.1, 3.0, 2.2] ],                 // [t, x, y, z] once a second
+      "events": [ { "t": 12.0, "kind": "stall", "pos": [1, 3, 2], "idleSeconds": 20 } ]
+    }
+  ]
+}
+```
+
+Event kinds in `bots[].events`: `note`, `reached`, `unreachable`, `hazard`, `stall`, `death`,
+`stat`, `done`. Empty objects may encode as `[]`; readers must accept both.

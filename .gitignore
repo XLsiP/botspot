@@ -1,0 +1,10 @@
+*.rbxm
+*.rbxmx
+*.rbxl
+*.rbxlx
+!testgame/*.rbxlx
+sourcemap.json
+roblox.yml
+.env*
+node_modules/
+.DS_Store

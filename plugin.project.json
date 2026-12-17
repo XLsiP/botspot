@@ -1,0 +1,6 @@
+{
+	"name": "AIPlaytester",
+	"tree": {
+		"$path": "plugin/src"
+	}
+}

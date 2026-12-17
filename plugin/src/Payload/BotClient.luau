@@ -1,0 +1,458 @@
+-- AI Playtester, one bot player.
+-- The plugin copies this source into a LocalScript in StarterPlayerScripts for one test and removes it after.
+-- The bot plays with the same tools a new player has: walking, jumping, and holding prompts.
+-- It never uses exploit-style APIs and never touches the game's own scripts or data.
+
+local Players = game:GetService("Players")
+local PathfindingService = game:GetService("PathfindingService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ScriptContext = game:GetService("ScriptContext")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local remote = ReplicatedStorage:WaitForChild("PlaytesterEvent", 20)
+if not remote then
+	return -- not a playtester run
+end
+
+local persona = player:GetAttribute("PlaytesterPersona")
+local waited = 0
+while persona == nil and waited < 10 do
+	task.wait(0.25)
+	waited += 0.25
+	persona = player:GetAttribute("PlaytesterPersona")
+end
+if persona == nil then
+	return
+end
+
+local TIME_LIMIT = player:GetAttribute("PlaytesterTimeLimit") or 180
+local STALL_SECONDS = player:GetAttribute("PlaytesterStallSeconds") or 20
+local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
+local CELL = 8 -- studs; one "area" for exploration tracking
+local REACH_DISTANCE = 10
+local HAZARD_RADIUS = 12
+local MAX_FAILURES = 2
+
+local rng = Random.new()
+local started = os.clock()
+local lastProgress = os.clock()
+local stallReported = false
+local running = true
+
+local visitedCells: { [string]: boolean } = {}
+local cellsVisited = 0
+local reached: { [string]: boolean } = {}
+local failures: { [string]: number } = {}
+local hazards: { [string]: boolean } = {}
+local sentTargets: { [string]: boolean } = {}
+local knownTargets = {}
+
+local function send(kind: string, data)
+	remote:FireServer(kind, data or {})
+end
+
+local function round(n: number): number
+	return math.floor(n * 10 + 0.5) / 10
+end
+
+local function arr(v: Vector3): { number }
+	return { round(v.X), round(v.Y), round(v.Z) }
+end
+
+local function progress()
+	lastProgress = os.clock()
+	stallReported = false
+end
+
+ScriptContext.Error:Connect(function(message, trace)
+	send("error", { message = string.sub(message, 1, 300), trace = string.sub(trace or "", 1, 300) })
+end)
+
+local function getCharacter(): (Humanoid?, BasePart?)
+	local character = player.Character
+	if not character then
+		return nil, nil
+	end
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not humanoid or humanoid.Health <= 0 or not root or not root:IsA("BasePart") then
+		return nil, nil
+	end
+	return humanoid, root
+end
+
+-- Collecting currency counts as progress.
+task.spawn(function()
+	local leaderstats = player:WaitForChild("leaderstats", 15)
+	if not leaderstats then
+		return
+	end
+	local function hook(value: Instance)
+		if value:IsA("ValueBase") then
+			(value :: any).Changed:Connect(progress)
+		end
+	end
+	for _, value in leaderstats:GetChildren() do
+		hook(value)
+	end
+	leaderstats.ChildAdded:Connect(hook)
+end)
+
+-- Reaching a part of the map not visited before counts as progress.
+task.spawn(function()
+	while running do
+		local _, root = getCharacter()
+		if root then
+			local key = math.floor(root.Position.X / CELL) .. "," .. math.floor(root.Position.Z / CELL)
+			if not visitedCells[key] then
+				visitedCells[key] = true
+				cellsVisited += 1
+				progress()
+			end
+		end
+		task.wait(0.5)
+	end
+end)
+
+-- A death marks nearby touch parts as hazards so the bot stops walking into them.
+local function onCharacter(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if not humanoid or not humanoid:IsA("Humanoid") then
+		return
+	end
+	humanoid.Died:Connect(function()
+		local root = character:FindFirstChild("HumanoidRootPart")
+		if not root or not root:IsA("BasePart") then
+			return
+		end
+		for _, target in knownTargets do
+			if target.kind == "touch" and not hazards[target.key] then
+				if (target.position - root.Position).Magnitude < HAZARD_RADIUS then
+					hazards[target.key] = true
+					send("hazard", { target = target.key, pos = arr(target.position) })
+				end
+			end
+		end
+	end)
+end
+if player.Character then
+	task.spawn(onCharacter, player.Character)
+end
+player.CharacterAdded:Connect(onCharacter)
+
+local function belongsToPlayer(instance: Instance): boolean
+	local model = instance:FindFirstAncestorOfClass("Model")
+	while model do
+		if Players:GetPlayerFromCharacter(model) then
+			return true
+		end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return false
+end
+
+local function partOf(instance: Instance): BasePart?
+	local parent = instance.Parent
+	if parent and parent:IsA("Attachment") then
+		parent = parent.Parent
+	end
+	if parent and parent:IsA("BasePart") then
+		return parent
+	end
+	if parent and parent:IsA("Model") then
+		return parent.PrimaryPart or parent:FindFirstChildWhichIsA("BasePart", true)
+	end
+	return nil
+end
+
+-- Things a new player would walk up to: prompts, NPCs, and small touch parts like coins.
+local function scanTargets()
+	local list = {}
+	for _, d in Workspace:GetDescendants() do
+		local kind, part, label, prompt
+		if d:IsA("ProximityPrompt") then
+			if d.Enabled then
+				kind = "prompt"
+				prompt = d
+				part = partOf(d)
+				label = if d.ObjectText ~= ""
+					then d.ObjectText
+					elseif d.ActionText ~= "" then d.ActionText
+					else (if part then part.Name else d.Name)
+			end
+		elseif d:IsA("Humanoid") then
+			local model = d.Parent
+			if
+				model
+				and model:IsA("Model")
+				and d.Health > 0
+				and not Players:GetPlayerFromCharacter(model)
+			then
+				kind = "npc"
+				local root = model:FindFirstChild("HumanoidRootPart")
+				part = if root and root:IsA("BasePart") then root else model.PrimaryPart
+				label = model.Name
+			end
+		elseif d:IsA("TouchTransmitter") then
+			local parent = d.Parent
+			if parent and parent:IsA("BasePart") and parent.Size.Magnitude < 40 then
+				kind = "touch"
+				part = parent
+				label = parent.Name
+			end
+		end
+		if kind and part and not belongsToPlayer(part) then
+			local p = part.Position
+			table.insert(list, {
+				key = string.format("%s @ %d,%d", label, math.floor(p.X), math.floor(p.Z)),
+				kind = kind,
+				part = part,
+				position = p,
+				prompt = prompt,
+			})
+		end
+	end
+	return list
+end
+
+local function chooseTarget(targets, root: BasePart)
+	local best, bestScore = nil, math.huge
+	for _, target in targets do
+		if reached[target.key] or hazards[target.key] or (failures[target.key] or 0) >= MAX_FAILURES then
+			continue
+		end
+		local distance = (target.position - root.Position).Magnitude
+		if persona == "impatient" and distance > IMPATIENT_RANGE then
+			continue
+		end
+		local score = distance
+		if target.kind == "touch" then
+			score += 40 -- prompts and NPCs look more important than loose parts
+		end
+		if persona == "explorer" then
+			score = rng:NextNumber(0, 200)
+		end
+		if score < bestScore then
+			best, bestScore = target, score
+		end
+	end
+	return best
+end
+
+local function waitMoveFinished(humanoid: Humanoid, timeout: number): boolean
+	local finished, result = false, false
+	local connection = humanoid.MoveToFinished:Connect(function(reachedGoal)
+		finished = true
+		result = reachedGoal
+	end)
+	local t0 = os.clock()
+	while not finished and os.clock() - t0 < timeout and running do
+		task.wait(0.1)
+	end
+	connection:Disconnect()
+	return result
+end
+
+local function walkTo(goal: Vector3): (boolean, string)
+	local humanoid, root = getCharacter()
+	if not humanoid or not root then
+		return false, "no_character"
+	end
+
+	local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+	local computed = pcall(function()
+		path:ComputeAsync(root.Position, goal)
+	end)
+	if computed and path.Status == Enum.PathStatus.Success then
+		for _, waypoint in path:GetWaypoints() do
+			if not running then
+				return false, "stopped"
+			end
+			humanoid, root = getCharacter()
+			if not humanoid then
+				return false, "died"
+			end
+			if waypoint.Action == Enum.PathWaypointAction.Jump then
+				humanoid.Jump = true
+			end
+			humanoid:MoveTo(waypoint.Position)
+			if not waitMoveFinished(humanoid, 4) then
+				return false, "blocked"
+			end
+		end
+		return true, "path"
+	end
+
+	-- No path: do what a new player does, walk straight at it and jump now and then.
+	humanoid:MoveTo(goal)
+	local t0 = os.clock()
+	while os.clock() - t0 < 6 and running do
+		humanoid, root = getCharacter()
+		if not humanoid or not root then
+			return false, "died"
+		end
+		if (root.Position - goal).Magnitude < REACH_DISTANCE * 0.6 then
+			return true, "direct"
+		end
+		if rng:NextNumber() < 0.3 then
+			humanoid.Jump = true
+		end
+		task.wait(0.3)
+	end
+	return false, "no_path"
+end
+
+local function interact(target)
+	if target.kind == "prompt" and target.prompt then
+		local prompt: ProximityPrompt = target.prompt
+		return pcall(function()
+			prompt:InputHoldBegin()
+			task.wait(prompt.HoldDuration + 0.2)
+			prompt:InputHoldEnd()
+		end)
+	end
+	return true -- walking into a coin or up to an NPC is the interaction
+end
+
+local function wanderPoint(root: BasePart): Vector3?
+	local angle = rng:NextNumber(0, math.pi * 2)
+	local radius = rng:NextNumber(15, 50)
+	local origin = root.Position + Vector3.new(math.cos(angle) * radius, 30, math.sin(angle) * radius)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(origin, Vector3.new(0, -100, 0), params)
+	return if hit then hit.Position else nil
+end
+
+-- Buttons that are off screen or too small to tap, as this window shows them.
+local function isShown(gui: GuiObject): boolean
+	local node: Instance? = gui
+	while node and not node:IsA("ScreenGui") do
+		if node:IsA("GuiObject") and not node.Visible then
+			return false
+		end
+		node = node.Parent
+	end
+	return node ~= nil and (node :: ScreenGui).Enabled
+end
+
+local function checkUi()
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	local camera = Workspace.CurrentCamera
+	if not playerGui or not camera then
+		return
+	end
+	local viewport = camera.ViewportSize
+	local issues = {}
+	for _, d in playerGui:GetDescendants() do
+		if d:IsA("GuiButton") and isShown(d) then
+			local screenGui = d:FindFirstAncestorOfClass("ScreenGui")
+			local name = (if screenGui then screenGui.Name .. "." else "") .. d.Name
+			local pos, size = d.AbsolutePosition, d.AbsoluteSize
+			local right, bottom = pos.X + size.X, pos.Y + size.Y
+			if right <= 0 or bottom <= 0 or pos.X >= viewport.X or pos.Y >= viewport.Y then
+				table.insert(issues, { name = name, issue = "completely off screen" })
+			elseif pos.X < 0 or pos.Y < 0 or right > viewport.X or bottom > viewport.Y then
+				table.insert(issues, { name = name, issue = "partly off screen" })
+			end
+			if math.min(size.X, size.Y) < 36 then
+				table.insert(issues, {
+					name = name,
+					issue = string.format("small to tap (%dx%d px, aim for 44+)", size.X, size.Y),
+				})
+			end
+		end
+	end
+	if #issues > 0 then
+		send("ui", { issues = issues, viewport = { viewport.X, viewport.Y } })
+	end
+end
+
+local function finish(reason: string)
+	if not running then
+		return
+	end
+	running = false
+	local count = 0
+	for _ in reached do
+		count += 1
+	end
+	send("done", { reason = reason, cellsVisited = cellsVisited, reachedCount = count })
+end
+
+-- Main loop.
+task.wait(2) -- let the game load like a real player would
+send("note", { message = "started", persona = persona })
+task.delay(5, checkUi)
+task.delay(30, checkUi)
+
+while running do
+	local idle = os.clock() - lastProgress
+	if os.clock() - started > TIME_LIMIT then
+		finish("time_limit")
+		break
+	end
+	if idle > STALL_SECONDS and not stallReported then
+		stallReported = true
+		local _, root = getCharacter()
+		send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
+	end
+	if idle > GIVE_UP_SECONDS then
+		finish("gave_up")
+		break
+	end
+
+	local humanoid, root = getCharacter()
+	if not humanoid or not root then
+		task.wait(0.5)
+		continue
+	end
+
+	knownTargets = scanTargets()
+	local newTargets = {}
+	for _, target in knownTargets do
+		if not sentTargets[target.key] then
+			sentTargets[target.key] = true
+			table.insert(newTargets, { name = target.key, kind = target.kind, pos = arr(target.position) })
+		end
+	end
+	if #newTargets > 0 then
+		send("targets", { list = newTargets })
+	end
+
+	local target = chooseTarget(knownTargets, root)
+	if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
+		local point = wanderPoint(root)
+		if point then
+			walkTo(point)
+		end
+	elseif target then
+		local ok, how = walkTo(target.position)
+		local _, rootNow = getCharacter()
+		local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
+		if ok and close then
+			interact(target)
+			reached[target.key] = true
+			progress()
+			send("reached", { target = target.key, kind = target.kind, via = how })
+		else
+			failures[target.key] = (failures[target.key] or 0) + 1
+			if failures[target.key] >= MAX_FAILURES then
+				send("unreachable", {
+					target = target.key,
+					kind = target.kind,
+					reason = how,
+					pos = if rootNow then arr(rootNow.Position) else nil,
+				})
+			end
+		end
+	elseif persona ~= "explorer" then
+		finish("nothing_left_to_try")
+		break
+	end
+
+	task.wait(0.2)
+end

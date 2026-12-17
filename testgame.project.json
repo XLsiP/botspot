@@ -1,0 +1,17 @@
+{
+	"name": "PlaytesterTestGame",
+	"tree": {
+		"$className": "DataModel",
+		"ServerScriptService": {
+			"$className": "ServerScriptService",
+			"$path": "testgame/src/ServerScriptService"
+		},
+		"StarterPlayer": {
+			"$className": "StarterPlayer",
+			"StarterPlayerScripts": {
+				"$className": "StarterPlayerScripts",
+				"$path": "testgame/src/StarterPlayerScripts"
+			}
+		}
+	}
+}
