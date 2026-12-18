@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-18: "Hard to find" is measured by detour, not by how many bots arrive
+Pathfinding bots always find a door, so a hidden entrance never lowers the "reached by" count.
+Bots now report how much longer the walking path was than a straight line; 1.3x or more on
+average is flagged. Gave up: catching things that are hard to *notice* but easy to walk to.
+
 ## 2026-12-18: The plugin does nothing inside playtest windows
 Studio loads plugins in the test server and every bot client too. The load-time cleanup was
 deleting the bot scripts the moment a test started. The plugin now returns early when
