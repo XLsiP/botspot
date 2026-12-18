@@ -32,6 +32,8 @@ local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
 local REACH_DISTANCE = 10
+local ARRIVE_DISTANCE = 6 -- studs; close enough to stop walking (prompts work from 10)
+local APPROACH_RADIUS = 5 -- studs; spots beside a target to try when the target itself is inside a part
 local HAZARD_RADIUS = 12
 local MAX_FAILURES = 2
 
@@ -255,17 +257,42 @@ local function waitMoveFinished(humanoid: Humanoid, timeout: number): boolean
 	return result
 end
 
+local function closeTo(goal: Vector3, distance: number): boolean
+	local _, root = getCharacter()
+	return root ~= nil and (root.Position - goal).Magnitude < distance
+end
+
+-- A path to the goal itself, or failing that to a spot beside it. Pathfinding has no path to a
+-- point inside a solid part (an NPC's body, a shop counter), but a player just walks up next to it.
+local function computePath(from: Vector3, goal: Vector3): Path?
+	local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
+	local goals = { goal }
+	for i = 0, 7 do
+		local angle = i * math.pi / 4
+		table.insert(
+			goals,
+			goal + Vector3.new(math.cos(angle) * APPROACH_RADIUS, 0, math.sin(angle) * APPROACH_RADIUS)
+		)
+	end
+	for _, candidate in goals do
+		local computed = pcall(function()
+			path:ComputeAsync(from, candidate)
+		end)
+		if computed and path.Status == Enum.PathStatus.Success then
+			return path
+		end
+	end
+	return nil
+end
+
 local function walkTo(goal: Vector3): (boolean, string)
 	local humanoid, root = getCharacter()
 	if not humanoid or not root then
 		return false, "no_character"
 	end
 
-	local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
-	local computed = pcall(function()
-		path:ComputeAsync(root.Position, goal)
-	end)
-	if computed and path.Status == Enum.PathStatus.Success then
+	local path = computePath(root.Position, goal)
+	if path then
 		for _, waypoint in path:GetWaypoints() do
 			if not running then
 				return false, "stopped"
@@ -274,11 +301,18 @@ local function walkTo(goal: Vector3): (boolean, string)
 			if not humanoid then
 				return false, "died"
 			end
+			if closeTo(goal, ARRIVE_DISTANCE) then
+				return true, "path"
+			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				humanoid.Jump = true
 			end
 			humanoid:MoveTo(waypoint.Position)
 			if not waitMoveFinished(humanoid, 4) then
+				-- Bumping into the thing we walked up to is arriving, not being blocked.
+				if closeTo(goal, ARRIVE_DISTANCE) then
+					return true, "path"
+				end
 				return false, "blocked"
 			end
 		end
@@ -293,7 +327,7 @@ local function walkTo(goal: Vector3): (boolean, string)
 		if not humanoid or not root then
 			return false, "died"
 		end
-		if (root.Position - goal).Magnitude < REACH_DISTANCE * 0.6 then
+		if (root.Position - goal).Magnitude < ARRIVE_DISTANCE then
 			return true, "direct"
 		end
 		if rng:NextNumber() < 0.3 then
@@ -352,6 +386,9 @@ local function checkUi()
 			local screenGui = d:FindFirstAncestorOfClass("ScreenGui")
 			local name = (if screenGui then screenGui.Name .. "." else "") .. d.Name
 			local pos, size = d.AbsolutePosition, d.AbsoluteSize
+			if size.X <= 0 or size.Y <= 0 then
+				continue -- zero-size buttons draw nothing (e.g. Roblox's hidden chat controls)
+			end
 			local right, bottom = pos.X + size.X, pos.Y + size.Y
 			if right <= 0 or bottom <= 0 or pos.X >= viewport.X or pos.Y >= viewport.Y then
 				table.insert(issues, { name = name, issue = "completely off screen" })
