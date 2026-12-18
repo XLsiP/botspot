@@ -1,6 +1,7 @@
 --!strict
 -- AI Playtester plugin entry point: a toolbar button that runs the bots and prints a report.
 
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(script.Config)
@@ -9,6 +10,13 @@ local Summary = require(script.Summary)
 
 local PAYLOAD = script:WaitForChild("Payload")
 local REPORTS_FOLDER = "PlaytesterReports"
+
+-- Studio also loads plugins inside every playtest window (the test server and each bot client).
+-- The plugin only belongs in the edit window: in a test window, cleanup() below would delete the
+-- bot scripts the moment the test starts, and the bots would stand still until someone stops the test.
+if RunService:IsRunning() then
+	return
+end
 
 -- Leftovers from a run that Studio closed in the middle of.
 Runner.cleanup()
