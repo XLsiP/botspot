@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-18: The summary hides errors from Roblox's default scripts, and says so
+Legacy chat (`ChatScript`) errors showed up in normal runs and read like the developer's bug.
+The summary skips errors from Roblox's default scripts by exact path segment and prints how many
+it hid; the raw report keeps them all. Gave up: seeing a real bug inside a developer's fork of
+`PlayerModule` in the summary (it's still in the raw report).
+
 ## 2026-12-18: "Hard to find" is measured by detour, not by how many bots arrive
 Pathfinding bots always find a door, so a hidden entrance never lowers the "reached by" count.
 Bots now report how much longer the walking path was than a straight line; 1.3x or more on

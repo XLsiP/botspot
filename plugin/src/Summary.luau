@@ -5,6 +5,28 @@
 local Summary = {}
 
 local HOTSPOT_CELL = 16
+-- Scripts Roblox puts into every game (chat, camera, controls, sounds). Their errors are Roblox's,
+-- not the developer's, so the summary hides them and says how many it hid. The raw report keeps them.
+local ROBLOX_SCRIPTS = {
+	"ChatScript",
+	"ChatServiceRunner",
+	"BubbleChat",
+	"PlayerModule",
+	"PlayerScriptsLoader",
+	"RbxCharacterSounds",
+}
+
+local function fromRobloxScript(message: string): boolean
+	if string.find(message, "^CoreGui%.") or string.find(message, "^CorePackages%.") then
+		return true
+	end
+	for _, name in ROBLOX_SCRIPTS do
+		if string.find(message, "%." .. name .. "[%.:]") then
+			return true
+		end
+	end
+	return false
+end
 -- A target whose walking path averages this many times the straight-line distance is hard to find
 -- (a door on the far side, a maze). Open ground is about 1.0 to 1.2.
 local HARD_TO_FIND_DETOUR = 1.3
@@ -161,7 +183,12 @@ function Summary.build(report: any): { string }
 	-- Errors, server and client, de-duplicated.
 	local seen: { [string]: boolean } = {}
 	local errors: { string } = {}
+	local hidden = 0
 	local function addError(message: any)
+		if fromRobloxScript(tostring(message)) then
+			hidden += 1
+			return
+		end
 		-- The same bug hit by different bots differs only in the player's name.
 		local text = string.gsub(tostring(message), "Players%.[%w_]+", "Players.<player>")
 		if not seen[text] then
@@ -182,6 +209,12 @@ function Summary.build(report: any): { string }
 		for i = 1, math.min(5, #errors) do
 			table.insert(lines, "    " .. errors[i])
 		end
+	end
+	if hidden > 0 then
+		table.insert(
+			lines,
+			"  Hidden: " .. plural(hidden, "error") .. " from Roblox's own scripts (chat, camera, controls)"
+		)
 	end
 
 	-- UI problems the bots saw on screen.
