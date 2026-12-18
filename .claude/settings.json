@@ -6,6 +6,7 @@
       "Bash(rojo sourcemap*)",
       "Bash(stylua*)",
       "Bash(selene*)",
+      "Bash(lune run tests/run*)",
       "Bash(luau-lsp analyze*)",
       "Bash(git status*)",
       "Bash(git diff*)",
@@ -28,5 +29,8 @@
       "Edit(./.env*)",
       "Write(./.env*)"
     ]
+  },
+  "env": {
+    "CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH": "1"
   }
 }

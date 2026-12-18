@@ -8,3 +8,5 @@ roblox.yml
 .env*
 node_modules/
 .DS_Store
+.claude/tmp/
+globalTypes*.d.luau

@@ -20,5 +20,12 @@ Steps Alex runs in Studio, and the Output lines expected.
 ## Out of scope
 - Things this ship must not touch
 
+## Reviews required
+- reviewer (always)
+- roblox-api-checker: yes/no
+- playtest-designer: yes/no
+- security-auditor: yes/no
+- silent-failure-hunter: yes/no
+
 ## Open questions
 - Anything needing Alex's decision (leave empty if none)

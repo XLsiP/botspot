@@ -10,7 +10,7 @@ A Studio plugin button runs 4 bots through the practice game and prints where th
 - The Output window shows the summary and `Full report saved to ServerStorage.PlaytesterReports.Report_...`.
 - After the run, `ServerScriptService.__PlaytesterServer` and
   `StarterPlayer.StarterPlayerScripts.__PlaytesterBot` no longer exist.
-- StyLua check passes; luau-lsp shows no errors in `plugin/src`.
+- `/verify` passes: 7 Summary unit tests, StyLua, Selene, luau-lsp, banned APIs.
 
 ## Playtest checks
 1. Open the practice game, click **Run bots** -> 4 test windows open, bots walk to coins and the Guide.
@@ -26,10 +26,18 @@ A Studio plugin button runs 4 bots through the practice game and prints where th
 ## Files in scope
 - plugin/src/**
 - testgame/src/**
+- tests/**
 - plugin.project.json, testgame.project.json, rokit.toml
 
 ## Out of scope
 - The report website, LLM summaries, uploading reports
+
+## Reviews required
+- reviewer (always)
+- roblox-api-checker: yes (StudioTestService, ProximityPrompt:InputHoldBegin)
+- playtest-designer: yes
+- security-auditor: yes (payload + remote)
+- silent-failure-hunter: yes
 
 ## Open questions
 - Does `ExecuteMultiplayerTestAsync` open one window per bot on Alex's machine, and is 4 smooth?

@@ -29,10 +29,38 @@ games and have no testers. Roblox first, web games later.
 ## How work gets done
 
 - Every change is a ship with a spec in `docs/ships/` (template: `TEMPLATE.md`).
-- One ship = one branch = one PR. Claude never merges or pushes to `main`. Alex reviews and merges.
+- Build ships with `/run-ship NNN`; the **orchestrator** delegates to the agents in
+  `.claude/agents/` (table below). New ideas start with `/new-ship <idea>`.
+- Agents never merge or push to `main`. Alex reviews and merges every PR.
 - Area rules load from `.claude/rules/` (`luau.md`, `payload.md`).
+- Start with `/resume-session`, end with `/save-session`, check with `/verify`.
 - Non-obvious decisions go in `docs/decisions.md`, newest first.
 - Teammates (outreach, research, testing) don't code. Anything they need lives in `docs/`, in plain English.
+
+### Agents
+
+| Agent | Model | Job | When |
+| --- | --- | --- | --- |
+| orchestrator | opus | Runs one ship end to end, delegates, verifies, opens the PR | `/run-ship NNN` |
+| planner | opus | Splits a big idea into ordered one-session ships | Idea too big for one ship |
+| spec-writer | opus | Writes `docs/ships/NNN-*.md` with Done means + Playtest checks | Before any build without a spec |
+| test-author | sonnet | Failing Lune unit tests for pure logic (tests/ only) | First build step |
+| implementer | sonnet | Luau until tests, StyLua, Selene, luau-lsp pass (never edits tests/) | After test-author, and for fixes |
+| check-fixer | sonnet | Smallest diff to turn red format/lint/type checks green | Only checks failing |
+| reviewer | opus | Diff vs spec and product rules; BLOCKING / NON-BLOCKING | Every ship |
+| roblox-api-checker | opus | Checks each engine API against create.roblox.com (security, side, yields) | New engine API in the diff |
+| playtest-designer | sonnet | Adds `-- TRAP:` cases to testgame/ and writes the Studio steps | Bot behavior, Summary or testgame/ changes |
+| security-auditor | opus | Platform rules, remote validation, leftovers, secrets, data | Payload, remotes, uploads, website, config |
+| silent-failure-hunter | opus | Swallowed errors, hangs, fallbacks that fake a clean report | Payload, Runner or Summary changes |
+| scribe | haiku | decisions.md, trap list, spec status, PR body | Last step before the PR |
+
+Pipeline: spec-writer -> test-author -> implementer (-> check-fixer) -> reviewers in parallel ->
+fix loop (max 2) -> scribe -> PR. No agent can run Studio: every PR ends with the spec's
+Playtest checks unchecked, for Alex.
+
+### Skills
+
+`/run-ship NNN` · `/new-ship <idea>` · `/verify [quick]` · `/save-session` · `/resume-session [NNN]`
 
 ---
 
@@ -40,7 +68,7 @@ games and have no testers. Roblox first, web games later.
 
 **Game side**: Luau, Roblox Studio plugin, `StudioTestService` (multiplayer tests, 1 to 8 bots)
 **Tooling**: Rokit (toolchain), Rojo 7.8 (files to Studio), StyLua (format), Selene (lint),
-luau-lsp (types)
+luau-lsp (types), Lune (unit tests outside Studio)
 **Report site (Week 1, day 4+)**: Next.js + TypeScript on Vercel; Claude API for the plain-English summary
 **Later**: web-game bots (Playwright), an LLM "brain" for bots through Studio's MCP server
 
@@ -53,6 +81,9 @@ ai-playtester/
 ├── CLAUDE.md                     # this file
 ├── .claude/
 │   ├── settings.json             # permissions
+│   ├── agents/                   # orchestrator + specialist agents
+│   ├── skills/                   # /run-ship, /new-ship, /verify, /save-session, /resume-session
+│   ├── sessions/                 # session notes (committed on ship branches)
 │   └── rules/                    # luau.md, payload.md
 ├── plugin/src/                   # the Studio plugin (built with plugin.project.json)
 │   ├── init.server.luau          # toolbar button, saves report, prints summary
@@ -63,6 +94,7 @@ ai-playtester/
 │       ├── BotServer.luau        # becomes a Script: personas, logging, EndTest(report)
 │       └── BotClient.luau        # becomes a LocalScript: one bot's brain
 ├── testgame/src/                 # practice game with deliberate traps (built with testgame.project.json)
+├── tests/                        # Lune unit tests for pure modules (run.luau + *.spec.luau)
 ├── docs/
 │   ├── ships/                    # one spec per ship
 │   ├── decisions.md              # why things are the way they are
@@ -90,15 +122,18 @@ rokit install                                          # install pinned tools
 rojo build plugin.project.json --plugin AIPlaytester.rbxm   # build + install the plugin into Studio
 rojo build testgame.project.json -o testgame.rbxl      # build the practice game, open it in Studio
 rojo serve testgame.project.json                       # live-sync the practice game while editing
-stylua plugin testgame                                 # format
-stylua --check plugin testgame                         # format check (CI)
+lune run tests/run                                     # unit tests (pure modules)
+stylua plugin testgame tests                           # format
+stylua --check plugin testgame tests                   # format check (CI)
 selene plugin testgame                                 # lint
 rojo sourcemap plugin.project.json -o sourcemap.json && \
-  luau-lsp analyze --sourcemap=sourcemap.json --definitions=<roblox defs> plugin/src   # types
+  luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.PluginSecurity.d.luau plugin/src   # types
 ```
 
-Before opening any PR: StyLua check, Selene and luau-lsp pass, and the ship's playtest checks
-were run in Studio. Paste the outputs and the summary lines from the Output window in the PR.
+Type definitions: download `globalTypes.PluginSecurity.d.luau` from the luau-lsp repo's
+`scripts/` folder into the repo root (gitignored). Before opening any PR, `/verify` must PASS
+(unit tests, StyLua, Selene, luau-lsp, banned APIs, secrets). Paste its table in the PR. The
+Playtest checks stay unchecked until Alex runs them in Studio.
 
 ---
 
@@ -127,8 +162,17 @@ were run in Studio. Paste the outputs and the summary lines from the Output wind
 
 ## Testing Guidelines
 
-- Pure logic (`Summary.luau`, anything that turns events into findings) gets unit tests with
-  hand-written report tables as fixtures, once the test runner lands (planned ship).
+- Pure logic (`Summary.luau`, anything that turns events into findings) gets Lune unit tests in
+  `tests/*.spec.luau` with hand-written report tables as fixtures. Tests come first.
+
+```lua
+["groups deaths into 16-stud squares, most first"] = function(t)
+	-- x 3 and 5 -> square 0..16 -> center 8; z 64 and 66 -> square 64..80 -> center 72
+	local lines = Summary.build({ bots = { bot({ events = { death(3, 64), death(5, 66) } }) } })
+	t.contains(lines, "Death spots (x, z): near (8, 72) x2")
+end,
+```
+- Logic that needs `game` can't be unit tested: move the decision into a pure module and test that.
 - Bot behavior is tested in Studio against `testgame/`. Every trap in the practice game must
   show up in the summary. Current traps:
   - Gap to the bonus island is too wide: deaths in the lava (z 60 to 69), chest rarely or never reached
@@ -160,9 +204,11 @@ were run in Studio. Paste the outputs and the summary lines from the Output wind
 ## Common Tasks
 
 ### Building a ship (the only way work happens)
-1. Spec exists in `docs/ships/NNN-name.md`, copied from `TEMPLATE.md`.
-2. Branch `ship/NNN-short-name`, work only on files the spec lists as in scope.
-3. Run the checks above, run the practice game in Studio, paste results in the PR.
+1. Spec exists in `docs/ships/NNN-name.md` (create one with `/new-ship <idea>`).
+2. Run `/run-ship NNN`. The orchestrator delegates: test-author -> implementer -> reviewer
+   (+ roblox-api-checker / playtest-designer / security-auditor / silent-failure-hunter) ->
+   scribe -> PR.
+3. Work only on files the spec lists as in scope.
 4. If the spec is ambiguous or needs a product decision, stop and ask in the PR.
 
 ### Adding a bot behavior
@@ -211,5 +257,5 @@ Never read, print or commit `.env` files.
 
 ---
 
-**Last Updated**: 2026-12-17
+**Last Updated**: 2026-12-18
 **Maintained By**: Alex
