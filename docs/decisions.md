@@ -2,6 +2,21 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-18: "Hard to find" is measured by detour, not by how many bots arrive
+Pathfinding bots always find a door, so a hidden entrance never lowers the "reached by" count.
+Bots now report how much longer the walking path was than a straight line; 1.3x or more on
+average is flagged. Gave up: catching things that are hard to *notice* but easy to walk to.
+
+## 2026-12-18: The plugin does nothing inside playtest windows
+Studio loads plugins in the test server and every bot client too. The load-time cleanup was
+deleting the bot scripts the moment a test started. The plugin now returns early when
+`RunService:IsRunning()`. Gave up: nothing.
+
+## 2026-12-18: "Close enough" counts as reaching a target
+NPC bodies and shop counters are solid, so the exact target point can't be stood on or pathed to.
+Bots stop within 6 studs and, with no path, try spots 5 studs around the target. Gave up: a bot
+standing next to a target behind a thin wall could count it as reached.
+
 ## 2026-12-17: Bots run inside Studio tests, not live servers
 Uses `StudioTestService:ExecuteMultiplayerTestAsync` (up to 8 simulated players) started from a
 plugin. Joining live servers with bot accounts breaks Roblox's terms. Gave up: testing a game

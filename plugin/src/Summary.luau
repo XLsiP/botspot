@@ -5,6 +5,9 @@
 local Summary = {}
 
 local HOTSPOT_CELL = 16
+-- A target whose walking path averages this many times the straight-line distance is hard to find
+-- (a door on the far side, a maze). Open ground is about 1.0 to 1.2.
+local HARD_TO_FIND_DETOUR = 1.3
 
 local function count(t: any): number
 	local n = 0
@@ -84,6 +87,43 @@ function Summary.build(report: any): { string }
 	end
 	if #some > 0 then
 		table.insert(lines, "  Reached by only some bots: " .. table.concat(some, "; "))
+	end
+
+	-- Targets the bots had to walk far around to reach.
+	local detours: { [string]: { number } } = {}
+	for _, bot in bots do
+		for _, event in (if type(bot.events) == "table" then bot.events else {}) do
+			local detour = tonumber(event.detour)
+			if event.kind == "reached" and type(event.target) == "string" and detour then
+				detours[event.target] = detours[event.target] or {}
+				table.insert(detours[event.target], detour)
+			end
+		end
+	end
+	type HardToFind = { name: string, average: number, bots: number }
+	local hard: { HardToFind } = {}
+	for _, name in sortedKeys(detours) do
+		local total = 0
+		for _, d in detours[name] do
+			total += d
+		end
+		local average = total / #detours[name]
+		if average >= HARD_TO_FIND_DETOUR then
+			table.insert(hard, { name = name, average = average, bots = #detours[name] })
+		end
+	end
+	table.sort(hard, function(a: HardToFind, b: HardToFind): boolean
+		return a.average > b.average
+	end)
+	if #hard > 0 then
+		local parts = {}
+		for _, h in hard do
+			table.insert(parts, string.format("%s (%.1fx, %s)", h.name, h.average, plural(h.bots, "bot")))
+		end
+		table.insert(
+			lines,
+			"  Hard to find (walk much longer than a straight line): " .. table.concat(parts, "; ")
+		)
 	end
 
 	-- Where bots stalled and died, grouped into 16-stud squares.

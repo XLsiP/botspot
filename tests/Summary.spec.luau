@@ -82,6 +82,31 @@ return {
 		t.contains(lines, "UI: Hud.ShopButton is partly off screen")
 	end,
 
+	["flags targets whose walking path is much longer than a straight line"] = function(t)
+		-- Shop: (1.6 + 1.4) / 2 = 1.5x -> flagged. Guide: 1.1x -> not flagged.
+		local function reached(target: string, detour: number)
+			return { kind = "reached", target = target, detour = detour }
+		end
+		local lines = Summary.build({
+			bots = {
+				bot({ events = { reached("Shop @ 35,-33", 1.6), reached("Guide @ -25,10", 1.1) } }),
+				bot({ id = 2, events = { reached("Shop @ 35,-33", 1.4) } }),
+			},
+		})
+		t.contains(
+			lines,
+			"Hard to find (walk much longer than a straight line): Shop @ 35,-33 (1.5x, 2 bots)"
+		)
+		t.notContains(lines, "Guide @ -25,10 (")
+	end,
+
+	["ignores reached events without a detour"] = function(t)
+		local lines = Summary.build({
+			bots = { bot({ events = { { kind = "reached", target = "Coin1 @ 6,20" } } }) },
+		})
+		t.notContains(lines, "Hard to find")
+	end,
+
 	["accepts empty objects encoded as arrays"] = function(t)
 		local lines = Summary.build({ bots = { bot({ reached = {} }) }, targets = {}, ui = {}, errors = {} })
 		t.contains(lines, "No problems found")

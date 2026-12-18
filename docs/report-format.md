@@ -1,4 +1,4 @@
-# Raw report format (version 1)
+# Raw report format (version 2)
 
 `BotServer` builds this table, `EndTest` returns it as one JSON string, and the plugin saves it
 to `ServerStorage.PlaytesterReports.Report_<time>` as `return [==[ <json> ]==]`.
@@ -6,7 +6,7 @@ Positions are `[x, y, z]` in studs, rounded to 0.1. Times `t` are seconds since 
 
 ```jsonc
 {
-  "version": 1,
+  "version": 2,
   "place": "PlaytesterTestGame", "placeId": 0,
   "timeLimit": 180, "stallSeconds": 20,
   "endReason": "all_bots_done",          // or "time_limit"
@@ -31,3 +31,9 @@ Positions are `[x, y, z]` in studs, rounded to 0.1. Times `t` are seconds since 
 
 Event kinds in `bots[].events`: `note`, `reached`, `unreachable`, `hazard`, `stall`, `death`,
 `stat`, `done`. Empty objects may encode as `[]`; readers must accept both.
+
+A `reached` event looks like
+`{ "t": 24.1, "kind": "reached", "target": "Shop @ 35,-33", "via": "path", "detour": 1.4 }`.
+`detour` (new in version 2) is the walking path's length divided by the straight-line distance,
+both measured flat (x, z). It is left out when the bot walked straight at the target or the target
+was under 15 studs away. Summary flags targets that average 1.3 or more as hard to find.

@@ -172,6 +172,20 @@ local chest = part({
 	BrickColor = BrickColor.new("Gold"),
 })
 addPrompt(chest, "Bonus Chest", "Open").Triggered:Connect(function(player)
+	local coins = coinsOf(player)
+	if coins then
+		coins.Value += 10
+	end
+end)
+
+-- Daily reward crate near the spawn, easy to reach.
+local crate = part({
+	Name = "DailyRewardCrate",
+	Size = Vector3.new(3, 3, 3),
+	Position = Vector3.new(-30, 2.5, -25),
+	BrickColor = BrickColor.new("Reddish brown"),
+})
+addPrompt(crate, "Daily Reward", "Claim").Triggered:Connect(function(player)
 	-- TRAP: a real-looking bug. There is no Gems stat, so this errors every time.
 	local gems = (player :: any).leaderstats.Gems
 	gems.Value += 10

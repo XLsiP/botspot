@@ -176,9 +176,9 @@ end,
 - Bot behavior is tested in Studio against `testgame/`. Every trap in the practice game must
   show up in the summary. Current traps:
   - Gap to the bonus island is too wide: deaths in the lava (z 60 to 69), chest rarely or never reached
-  - Bonus chest prompt errors: one unique error about `Gems`
+  - Daily Reward crate prompt errors: one unique error about `Gems`
   - `Hud.ShopButton` partly off screen; `Hud.HelpButton` small to tap (20x20)
-  - Shop door faces away from spawn: shop reached by fewer bots than the guide
+  - Shop door faces away from spawn: `Hard to find` line lists the Shop
 - Adding a bot behavior means adding a trap to `testgame/` that proves it, in the same PR.
 - Never weaken a check or remove a trap to make a run look clean.
 
