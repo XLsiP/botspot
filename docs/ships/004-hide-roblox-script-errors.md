@@ -34,3 +34,12 @@ CoreGuiChatConnections ...`, which is Roblox's legacy chat failing, not the game
 
 ## Open questions
 - None.
+
+## Added after Alex's run of 2026-12-18 22:31 UTC: detour measured from spawn
+That run flagged `Coin4` as hard to find (1.3x). Every bot reached Coin4 right after the Shop, so
+the walk back out of the hut's back door was charged to the coin. `detour` is now the walking path
+from the bot's spawn point to the target over the straight line, computed when the target is
+reached. Report format goes to version 3 (`Runner.luau`, `docs/report-format.md`).
+
+Extra playtest check: the `Hard to find` line lists the Shop and no coins.
+Extra files in scope: plugin/src/Payload/BotClient.luau, plugin/src/Runner.luau, docs/report-format.md

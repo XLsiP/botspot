@@ -11,7 +11,7 @@ local Config = require(script.Parent.Config)
 
 local SERVER_NAME = "__PlaytesterServer"
 local CLIENT_NAME = "__PlaytesterBot"
-local REPORT_VERSION = 2
+local REPORT_VERSION = 3
 
 export type RunResult = {
 	ok: boolean,
