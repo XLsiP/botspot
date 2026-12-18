@@ -81,6 +81,36 @@ return {
 		t.contains(lines, 'Gems is not a valid member of Folder "Players.<player>.leaderstats"')
 	end,
 
+	["hides errors from Roblox's own default scripts and says how many"] = function(t)
+		local lines = Summary.build({
+			errors = {
+				{ message = "ServerScriptService.ChatServiceRunner.ChatService:200: oops" },
+				{ message = 'Gems is not a valid member of Folder "Players.Player1.leaderstats"' },
+			},
+			bots = {
+				bot({
+					errors = {
+						{
+							message = "Players.Player4.PlayerScripts.ChatScript:116: Error calling SetCore CoreGuiChatConnections",
+						},
+						{ message = "Players.Player4.PlayerScripts.PlayerModule.CameraModule:10: x" },
+					},
+				}),
+			},
+		})
+		t.contains(lines, "1 unique error:")
+		t.notContains(lines, "ChatScript")
+		t.contains(lines, "Hidden: 3 errors from Roblox's own scripts (chat, camera, controls)")
+	end,
+
+	["does not hide a developer script that only has a similar name"] = function(t)
+		local lines = Summary.build({
+			errors = { { message = "ServerScriptService.MyChatScriptHelper:3: bug" } },
+		})
+		t.contains(lines, "1 unique error:")
+		t.notContains(lines, "Hidden:")
+	end,
+
 	["reports UI issues"] = function(t)
 		local lines = Summary.build({
 			bots = { bot({}) },
