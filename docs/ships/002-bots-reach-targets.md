@@ -29,6 +29,7 @@ UI check stops flagging buttons that draw nothing.
 ## Files in scope
 - plugin/src/Payload/BotClient.luau
 - plugin/src/init.server.luau (the playtest-window fix from the same branch)
+- plugin/src/Payload/BotServer.luau (time limit starts once all bots joined; test windows may each wait at a sign-in prompt)
 
 ## Out of scope
 - The practice game's traps (unchanged).

@@ -21,6 +21,7 @@ local PERSONAS = if type(args.personas) == "table" and #args.personas > 0
 	then args.personas
 	else { "goal_seeker" }
 local GRACE_SECONDS = 5
+local JOIN_WAIT_SECONDS = 180 -- never wait longer than this for every bot to join
 local MAX_EVENTS_PER_BOT = 500
 local MAX_ERRORS = 100
 local ALLOWED_KINDS = {
@@ -279,8 +280,10 @@ local function finish(reason: string)
 	StudioTestService:EndTest(json)
 end
 
--- End when every bot is done, or when time runs out.
+-- End when every bot is done, or when time runs out. The time limit starts once every bot has
+-- joined (each test window can sit at a sign-in prompt first), or after JOIN_WAIT_SECONDS at most.
 task.spawn(function()
+	local clockStart: number? = nil
 	while not ended do
 		task.wait(1)
 		local total, done = 0, 0
@@ -290,7 +293,10 @@ task.spawn(function()
 				done += 1
 			end
 		end
-		if os.clock() - started > TIME_LIMIT + GRACE_SECONDS then
+		if clockStart == nil and (total >= EXPECTED_BOTS or os.clock() - started > JOIN_WAIT_SECONDS) then
+			clockStart = os.clock()
+		end
+		if clockStart ~= nil and os.clock() - clockStart > TIME_LIMIT + GRACE_SECONDS then
 			finish("time_limit")
 		elseif total >= EXPECTED_BOTS and done == total then
 			finish("all_bots_done")
