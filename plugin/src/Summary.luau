@@ -162,7 +162,8 @@ function Summary.build(report: any): { string }
 	local seen: { [string]: boolean } = {}
 	local errors: { string } = {}
 	local function addError(message: any)
-		local text = tostring(message)
+		-- The same bug hit by different bots differs only in the player's name.
+		local text = string.gsub(tostring(message), "Players%.[%w_]+", "Players.<player>")
 		if not seen[text] then
 			seen[text] = true
 			table.insert(errors, text)

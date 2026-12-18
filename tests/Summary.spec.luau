@@ -69,6 +69,18 @@ return {
 		t.contains(lines, "2 unique errors:")
 	end,
 
+	["counts an error once when only the player name differs"] = function(t)
+		local lines = Summary.build({
+			errors = {
+				{ message = 'Gems is not a valid member of Folder "Players.Player1.leaderstats"' },
+				{ message = 'Gems is not a valid member of Folder "Players.Player3.leaderstats"' },
+			},
+			bots = { bot({ errors = { { message = "Players.Player2.PlayerScripts.Hud:4: boom" } } }) },
+		})
+		t.contains(lines, "2 unique errors:")
+		t.contains(lines, 'Gems is not a valid member of Folder "Players.<player>.leaderstats"')
+	end,
+
 	["reports UI issues"] = function(t)
 		local lines = Summary.build({
 			bots = { bot({}) },
