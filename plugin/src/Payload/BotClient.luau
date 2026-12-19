@@ -326,7 +326,7 @@ local function detourFromSpawn(goal: Vector3): number?
 	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
 end
 
-local walkToInner: (Vector3) -> (boolean, string)
+local walkToInner: (Vector3, number) -> (boolean, string)
 
 -- The game's own walk speed, remembered so the bot can always go back to it. If the game changes
 -- WalkSpeed (a speed upgrade), that becomes the new base.
@@ -354,6 +354,62 @@ local function groundAhead(from: Vector3, to: Vector3): boolean
 	return true
 end
 
+-- A real jump. Setting Humanoid.Jump alone does nothing here: Roblox's control script resets it
+-- every frame (seen in Studio on 2026-12-19). Changing state is what the jump button does.
+local function jump(humanoid: Humanoid)
+	humanoid.Jump = true
+	pcall(function()
+		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end)
+end
+
+-- Nothing to stand on just in front of the bot: the edge of a gap or ledge.
+local function edgeRightAhead(root: BasePart, direction: Vector3): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(root.Position + direction * 1.5, Vector3.new(0, -8, 0), params)
+	return hit == nil or hit.Instance:FindFirstChildOfClass("TouchTransmitter") ~= nil
+end
+
+-- At a drop (a gap the path planner routes down into, like a lava pit), a player runs to the edge
+-- and jumps across. Returns "landed" (try again from here), "died", or "timeout".
+local function jumpAcross(humanoid: Humanoid, root: BasePart, toward: Vector3): string
+	local flat = Vector3.new(toward.X - root.Position.X, 0, toward.Z - root.Position.Z)
+	if flat.Magnitude < 0.5 then
+		return "timeout"
+	end
+	local direction = flat.Unit
+	humanoid:MoveTo(root.Position + direction * 30)
+	local deadline = os.clock() + 4
+	while os.clock() < deadline and running do
+		local h, r = getCharacter()
+		if not h or not r then
+			return "died"
+		end
+		if edgeRightAhead(r, direction) then
+			jump(h)
+			break
+		end
+		task.wait(0.03)
+	end
+	-- Airborne now; wait to land (or fall).
+	task.wait(0.2)
+	deadline = os.clock() + 3
+	while os.clock() < deadline do
+		local h = getCharacter()
+		if not h then
+			return "died"
+		end
+		if h.FloorMaterial ~= Enum.Material.Air then
+			h:MoveTo(h.RootPart and h.RootPart.Position or root.Position) -- stop running on
+			return "landed"
+		end
+		task.wait(0.05)
+	end
+	return "timeout"
+end
+
 local function setFast(humanoid: Humanoid, fast: boolean)
 	if SPEED <= 1 then
 		return
@@ -376,7 +432,7 @@ local function walkTo(goal: Vector3): (boolean, string)
 	if not humanoid or not root then
 		return false, "no_character"
 	end
-	local ok, how = walkToInner(goal)
+	local ok, how = walkToInner(goal, 0)
 	humanoid = getCharacter()
 	if humanoid then
 		setFast(humanoid, false)
@@ -384,7 +440,7 @@ local function walkTo(goal: Vector3): (boolean, string)
 	return ok, how
 end
 
-walkToInner = function(goal: Vector3): (boolean, string)
+walkToInner = function(goal: Vector3, depth: number): (boolean, string)
 	local humanoid, root = getCharacter()
 	if not humanoid or not root then
 		return false, "no_character"
@@ -411,9 +467,19 @@ walkToInner = function(goal: Vector3): (boolean, string)
 			local level = (previous == nil or math.abs(waypoint.Position.Y - previous.Position.Y) < 1.5)
 				and waypoint.Action ~= Enum.PathWaypointAction.Jump
 				and not (nextPoint and nextPoint.Action == Enum.PathWaypointAction.Jump)
-			setFast(humanoid, level and groundAhead(root.Position, waypoint.Position))
+			local safe = groundAhead(root.Position, waypoint.Position)
+			setFast(humanoid, level and safe)
+			if not safe and waypoint.Position.Y < root.Position.Y - 6 and depth < 2 then
+				-- The route drops into a pit. Jump it like a player, then plan again from wherever we are.
+				setFast(humanoid, false)
+				local result = jumpAcross(humanoid, root :: BasePart, goal)
+				if result == "died" then
+					return false, "died"
+				end
+				return walkToInner(goal, depth + 1)
+			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
-				humanoid.Jump = true
+				jump(humanoid)
 			end
 			humanoid:MoveTo(waypoint.Position)
 			if not waitMoveFinished(humanoid, 4) then
@@ -445,7 +511,7 @@ walkToInner = function(goal: Vector3): (boolean, string)
 		local atEdge = toGoal.Magnitude > 1
 			and not groundAhead(root.Position, root.Position + toGoal.Unit * 3)
 		if atEdge or rng:NextNumber() < 0.3 then
-			humanoid.Jump = true
+			jump(humanoid)
 		end
 		task.wait(if atEdge then 0.05 else 0.3)
 	end
