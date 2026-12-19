@@ -61,15 +61,26 @@ local function cellKey(x: any, z: any): string
 	return string.format("near (%d, %d)", cx + HOTSPOT_CELL // 2, cz + HOTSPOT_CELL // 2)
 end
 
--- "near (8, 72) x2" for the 3 squares with the most hits, most first.
+-- "near (8, 72) x2" for the 3 squares with the most hits, most first, then a count of the rest.
 local function topCells(cells: { [string]: number }): { string }
 	local keys = sortedKeys(cells)
 	table.sort(keys, function(a: string, b: string): boolean
-		return cells[a] > cells[b]
+		if cells[a] ~= cells[b] then
+			return cells[a] > cells[b]
+		end
+		return a < b -- same count: stable order, so the same report always prints the same line
 	end)
 	local out = {}
 	for i = 1, math.min(3, #keys) do
 		table.insert(out, string.format("%s x%d", keys[i], cells[keys[i]]))
+	end
+	-- Never drop spots silently: say how many more there were.
+	local rest = 0
+	for i = 4, #keys do
+		rest += cells[keys[i]]
+	end
+	if rest > 0 then
+		table.insert(out, string.format("%d more elsewhere", rest))
 	end
 	return out
 end

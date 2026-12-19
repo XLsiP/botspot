@@ -451,10 +451,20 @@ end
 -- Main loop.
 task.wait(2) -- let the game load like a real player would
 do
+	-- The character can load late on a slow machine. Without a spawn point there is no detour, so
+	-- say so instead of letting "Hard to find" go quiet.
+	local deadline = os.clock() + 10
 	local _, root = getCharacter()
+	while not root and os.clock() < deadline do
+		task.wait(0.5)
+		_, root = getCharacter()
+	end
 	spawnPosition = if root then root.Position else nil
 end
 send("note", { message = "started", persona = persona })
+if not spawnPosition then
+	send("note", { message = "spawn point unknown: no detour measured this run" })
+end
 task.delay(5, checkUi)
 task.delay(30, checkUi)
 

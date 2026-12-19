@@ -222,4 +222,24 @@ return {
 		t.contains(lines, "Stat Coins:")
 		t.contains(lines, "No problems found")
 	end,
+
+	["counts spots beyond the top 3 instead of dropping them"] = function(t)
+		local quitter = function(id: number, x: number): { [string]: any }
+			return bot({ id = id, endReason = "gave_up", path = { { 1, x, 0, 0 } } })
+		end
+		local lines = Summary.build({
+			bots = {
+				quitter(1, 0),
+				quitter(2, 0),
+				quitter(3, 20),
+				quitter(4, 40),
+				quitter(5, 60),
+				quitter(6, 80),
+			},
+		})
+		t.contains(
+			lines,
+			"Gave up spots (x, z): near (8, 8) x2; near (24, 8) x1; near (40, 8) x1; 2 more elsewhere"
+		)
+	end,
 }
