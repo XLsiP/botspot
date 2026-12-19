@@ -141,6 +141,10 @@ local function statLines(bots: { any }, unit: string): { string }
 		if missing > 0 then
 			line ..= string.format(" (%s had no reading)", plural(missing, unit))
 		end
+		if unit == "run" and #bots > 1 then
+			-- Solo runs keep one player, so a coin collected in run 1 can't pay again in run 2.
+			line ..= " (runs share one player, so things collected earlier don't pay again)"
+		end
 		table.insert(out, line)
 	end
 	return out

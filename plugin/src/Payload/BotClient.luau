@@ -380,7 +380,9 @@ walkToInner = function(goal: Vector3): (boolean, string)
 			end
 			-- Game speed for this step if it, or the step after it, jumps or changes height.
 			local nextPoint = waypoints[i + 1]
-			local level = math.abs(waypoint.Position.Y - root.Position.Y) < 2
+			-- Waypoints sit on the ground, so compare with the previous waypoint, not the bot's body.
+			local previous = waypoints[i - 1]
+			local level = (previous == nil or math.abs(waypoint.Position.Y - previous.Position.Y) < 1.5)
 				and waypoint.Action ~= Enum.PathWaypointAction.Jump
 				and not (nextPoint and nextPoint.Action == Enum.PathWaypointAction.Jump)
 			setFast(humanoid, level)
@@ -428,7 +430,29 @@ local function interact(target)
 			prompt:InputHoldEnd()
 		end)
 	end
-	return true -- walking into a coin or up to an NPC is the interaction
+	if target.kind == "touch" and target.part then
+		-- A coin only counts when the bot actually walks into it, like a player has to.
+		local part: BasePart = target.part
+		local humanoid, root = getCharacter()
+		if not humanoid or not root then
+			return false
+		end
+		humanoid:MoveTo(Vector3.new(part.Position.X, root.Position.Y, part.Position.Z))
+		local deadline = os.clock() + 2
+		while os.clock() < deadline and running do
+			_, root = getCharacter()
+			if not part.Parent or not root then
+				break
+			end
+			local flat = Vector3.new(part.Position.X - root.Position.X, 0, part.Position.Z - root.Position.Z)
+			if flat.Magnitude < part.Size.Magnitude / 2 + 1 then
+				return true
+			end
+			task.wait(0.1)
+		end
+		return part.Parent == nil -- the game removed it on touch
+	end
+	return true -- walking up to an NPC is the interaction
 end
 
 local function wanderPoint(root: BasePart): Vector3?
@@ -572,8 +596,11 @@ local function playPhase()
 			local ok, how = walkTo(target.position)
 			local _, rootNow = getCharacter()
 			local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
-			if ok and close then
-				interact(target)
+			local interacted = ok and close and interact(target) ~= false
+			if ok and close and not interacted then
+				how = "interact_failed"
+			end
+			if interacted then
 				reached[target.key] = true
 				progress()
 				send("reached", {

@@ -22,7 +22,8 @@ Play session). Staff said in Aug 2026 that a focus-stealing fix is coming, not h
 - `Config.Mode = "multi"` keeps the old multiplayer run unchanged.
 - Report format version 4 adds `mode`. Summary says `1 bot, 3 runs (one window)`, labels lines
   `Run N`, and says `Reached in only some runs` in solo.
-- Unit tests: 28 pass. StyLua, Selene, luau-lsp pass.
+- Coins count as reached only when the bot walks into them. Solo stat lines say the runs share one player.
+- Unit tests: 29 pass. StyLua, Selene, luau-lsp pass.
 
 ## Playtest checks
 1. Click **Run bots** -> no extra windows open; Studio enters Play once and stops by itself

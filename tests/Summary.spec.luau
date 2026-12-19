@@ -270,4 +270,15 @@ return {
 		})
 		t.contains(lines, "Reached in only some runs: Guide @ -25,10 (1/2)")
 	end,
+
+	["solo stat lines say the runs share one player"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			bots = {
+				bot({ statsStart = { Coins = 0 }, statsEnd = { Coins = 3 } }),
+				bot({ id = 2, statsStart = { Coins = 3 }, statsEnd = { Coins = 3 } }),
+			},
+		})
+		t.contains(lines, "Stat Coins: changed for 1 of 2 runs (+3) (runs share one player")
+	end,
 }
