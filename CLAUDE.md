@@ -175,8 +175,8 @@ end,
 - Logic that needs `game` can't be unit tested: move the decision into a pure module and test that.
 - Bot behavior is tested in Studio against `testgame/`. Every trap in the practice game must
   show up in the summary. Current traps:
-  - Gap to the bonus island is too wide (14 studs; bots really jump it): deaths in the lava
-    (z 60 to 74), chest never reached
+  - Gap to the bonus island is too wide (18 studs; bots really jump it): deaths in the lava
+    (z 60 to 78), chest never reached
   - Daily Reward crate prompt errors: one unique error about `Gems`
   - `Hud.ShopButton` partly off screen; `Hud.HelpButton` small to tap (20x20)
   - Shop door faces away from spawn: `Hard to find` line lists the Shop

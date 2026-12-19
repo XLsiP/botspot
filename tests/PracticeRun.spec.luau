@@ -3,7 +3,7 @@
 -- It can't prove the bots behave: that still needs a Studio run. It proves the summary would say so.
 local Summary = require("../plugin/src/Summary")
 
-local CHEST = "Bonus Chest @ 0,85"
+local CHEST = "Bonus Chest @ 0,89"
 local CRATE = "Daily Reward @ -30,-25"
 local SHOP = "Shop @ 35,-33"
 local GUIDE = "Guide @ -25,10"

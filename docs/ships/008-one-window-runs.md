@@ -23,11 +23,14 @@ Play session). Staff said in Aug 2026 that a focus-stealing fix is coming, not h
 - Report format version 4 adds `mode`. Summary says `1 bot, 3 runs (one window)`, labels lines
   `Run N`, and says `Reached in only some runs` in solo.
 - Coins count as reached only when the bot walks into them. Solo stat lines say the runs share one player.
+- Bots really jump (`ChangeState(Jumping)`); at a drop the path planner routes into, they run
+  to the edge, jump, and plan again. The practice lava gap is 18 studs (was 9, which a bot cleared).
+- The explorer ends 10 s after its last target instead of using its whole time limit.
 - Unit tests: 29 pass. StyLua, Selene, luau-lsp pass.
 
 ## Playtest checks
 1. Click **Run bots** -> no extra windows open; Studio enters Play once and stops by itself
-   within about 4.5 minutes.
+   within about 4.5 minutes (2 min 32 s on Alex's Mac, 2026-12-19).
 2. Output header: `[AI Playtester] 1 bot, 3 runs (one window), ...` and lines `Run 1 (goal_seeker)`,
    `Run 2 (explorer)`, `Run 3 (impatient)`.
 3. Every trap line still shows (Bonus Chest never reached, lava deaths, Gems error, both HUD lines,

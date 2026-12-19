@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-19: Bots jump with ChangeState, and jump gaps at the edge
+`Humanoid.Jump = true` from a LocalScript did nothing in Studio (the default control script resets
+it), and the path planner routes down into pits, so bots walked into the lava without ever jumping.
+They now jump the way the jump button does and, at a drop, run to the edge and jump. With real
+jumps a bot cleared the old 9-stud practice gap, so it is now 18 studs. Gave up: nothing.
+
 ## 2026-12-19: Bots travel fast, but jump at the game's speed
 Faster walking makes runs shorter, but a faster run-up jumps farther, which would hide gaps that
 are too wide. Bots go 2x only on level, path-found steps and use the game's own speed for jumps,
