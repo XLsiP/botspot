@@ -2,6 +2,21 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-19: A bot's quit spot is the last point of its path
+The server already records every bot's position once a second until it finishes, so the summary
+uses the last point as where it gave up instead of adding a position to the `done` event. No
+report format change. Gave up: up to one second of accuracy.
+
+## 2026-12-19: Leaderstat changes are facts, not problems
+The summary prints how many bots' Coins (or any leaderstat) moved, but those lines don't cancel
+"No problems found". Whether a gain is too slow needs real runs before we pick a threshold.
+
+## 2026-12-18: Detour is measured from the spawn point
+Measuring from the bot's previous stop blamed the walk out of the shop hut on the coin picked up
+next. From spawn, the number answers a new player's question ("how roundabout is it to get
+there from where I start?") and doesn't depend on the order a bot visits things. Gave up:
+noticing targets that are only awkward from somewhere other than spawn.
+
 ## 2026-12-18: The summary hides errors from Roblox's default scripts, and says so
 Legacy chat (`ChatScript`) errors showed up in normal runs and read like the developer's bug.
 The summary skips errors from Roblox's default scripts by exact path segment and prints how many

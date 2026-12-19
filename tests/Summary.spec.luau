@@ -159,4 +159,87 @@ return {
 			Summary.build({ bots = { bot({ events = { { kind = "stall", pos = { 0, 0, 0 } } } }) } })
 		t.notContains(lines, "No problems found")
 	end,
+
+	["groups where bots gave up by their last path point"] = function(t)
+		-- last points x 3 and 5 -> center 8; z 64 and 66 -> center 72. The first path point is ignored.
+		local lines = Summary.build({
+			bots = {
+				bot({ endReason = "gave_up", path = { { 1, 100, 0, 100 }, { 30, 3, 0, 64 } } }),
+				bot({ id = 2, endReason = "gave_up", path = { { 34, 5, 0, 66 } } }),
+				bot({ id = 3, endReason = "nothing_left_to_try", path = { { 50, 200, 0, 200 } } }),
+			},
+		})
+		t.contains(lines, "Gave up spots (x, z): near (8, 72) x2")
+		t.notContains(lines, "(200")
+	end,
+
+	["counts a bot that gave up with no path as spot unknown"] = function(t)
+		local lines = Summary.build({ bots = { bot({ endReason = "gave_up", path = {} }) } })
+		t.contains(lines, "Gave up spots (x, z): spot unknown x1")
+	end,
+
+	["prints no gave-up line when no bot gave up"] = function(t)
+		local lines = Summary.build({ bots = { bot({ path = { { 1, 0, 0, 0 } } }) } })
+		t.notContains(lines, "Gave up spots")
+	end,
+
+	["says how many bots' stats changed, with the signed range"] = function(t)
+		local lines = Summary.build({
+			bots = {
+				bot({ statsStart = { Coins = 0 }, statsEnd = { Coins = 5 } }),
+				bot({ id = 2, statsStart = { Coins = 0 }, statsEnd = { Coins = 15 } }),
+				bot({ id = 3, statsStart = { Coins = 10 }, statsEnd = { Coins = 8 } }),
+				bot({ id = 4, statsStart = { Coins = 0 }, statsEnd = { Coins = 0 } }),
+			},
+		})
+		t.contains(lines, "Stat Coins: changed for 3 of 4 bots (-2 to +15)")
+	end,
+
+	["says when no bot's stat changed"] = function(t)
+		local lines = Summary.build({
+			bots = {
+				bot({ statsStart = { Coins = 0, Level = 1 }, statsEnd = { Coins = 0, Level = 1 } }),
+			},
+		})
+		t.contains(lines, "Stat Coins: no bot's value changed")
+		t.contains(lines, "Stat Level: no bot's value changed")
+	end,
+
+	["leaves out bots with no stat reading and says how many"] = function(t)
+		local lines = Summary.build({
+			bots = {
+				bot({ statsStart = { Coins = 0 }, statsEnd = { Coins = 5 } }),
+				bot({ id = 2, statsStart = {}, statsEnd = { Coins = 5 } }),
+			},
+		})
+		t.contains(lines, "Stat Coins: changed for 1 of 1 bot (+5) (1 bot had no reading)")
+	end,
+
+	["stat lines alone are not problems"] = function(t)
+		local lines = Summary.build({
+			bots = { bot({ statsStart = { Coins = 0 }, statsEnd = { Coins = 5 } }) },
+		})
+		t.contains(lines, "Stat Coins:")
+		t.contains(lines, "No problems found")
+	end,
+
+	["counts spots beyond the top 3 instead of dropping them"] = function(t)
+		local quitter = function(id: number, x: number): { [string]: any }
+			return bot({ id = id, endReason = "gave_up", path = { { 1, x, 0, 0 } } })
+		end
+		local lines = Summary.build({
+			bots = {
+				quitter(1, 0),
+				quitter(2, 0),
+				quitter(3, 20),
+				quitter(4, 40),
+				quitter(5, 60),
+				quitter(6, 80),
+			},
+		})
+		t.contains(
+			lines,
+			"Gave up spots (x, z): near (8, 8) x2; near (24, 8) x1; near (40, 8) x1; 2 more elsewhere"
+		)
+	end,
 }

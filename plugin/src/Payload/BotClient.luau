@@ -301,17 +301,27 @@ local function detourOf(from: Vector3, goal: Vector3, waypoints: { PathWaypoint 
 	return round(length / straight)
 end
 
-local function walkTo(goal: Vector3): (boolean, string, number?)
+-- How hard a target is to get to for a new player: the walking path from where the bot first
+-- spawned, divided by the straight line. Measured from spawn, not from the bot's last stop, so a
+-- detour out of one building isn't blamed on the next target.
+local spawnPosition: Vector3? = nil
+local function detourFromSpawn(goal: Vector3): number?
+	if not spawnPosition then
+		return nil
+	end
+	local path = computePath(spawnPosition, goal)
+	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
+end
+
+local function walkTo(goal: Vector3): (boolean, string)
 	local humanoid, root = getCharacter()
 	if not humanoid or not root then
-		return false, "no_character", nil
+		return false, "no_character"
 	end
 
 	local path = computePath(root.Position, goal)
 	if path then
-		local waypoints = path:GetWaypoints()
-		local detour = detourOf(root.Position, goal, waypoints)
-		for _, waypoint in waypoints do
+		for _, waypoint in path:GetWaypoints() do
 			if not running then
 				return false, "stopped"
 			end
@@ -320,7 +330,7 @@ local function walkTo(goal: Vector3): (boolean, string, number?)
 				return false, "died"
 			end
 			if closeTo(goal, ARRIVE_DISTANCE) then
-				return true, "path", detour
+				return true, "path"
 			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				humanoid.Jump = true
@@ -329,12 +339,12 @@ local function walkTo(goal: Vector3): (boolean, string, number?)
 			if not waitMoveFinished(humanoid, 4) then
 				-- Bumping into the thing we walked up to is arriving, not being blocked.
 				if closeTo(goal, ARRIVE_DISTANCE) then
-					return true, "path", detour
+					return true, "path"
 				end
-				return false, "blocked", nil
+				return false, "blocked"
 			end
 		end
-		return true, "path", detour
+		return true, "path"
 	end
 
 	-- No path: do what a new player does, walk straight at it and jump now and then.
@@ -440,7 +450,21 @@ end
 
 -- Main loop.
 task.wait(2) -- let the game load like a real player would
+do
+	-- The character can load late on a slow machine. Without a spawn point there is no detour, so
+	-- say so instead of letting "Hard to find" go quiet.
+	local deadline = os.clock() + 10
+	local _, root = getCharacter()
+	while not root and os.clock() < deadline do
+		task.wait(0.5)
+		_, root = getCharacter()
+	end
+	spawnPosition = if root then root.Position else nil
+end
 send("note", { message = "started", persona = persona })
+if not spawnPosition then
+	send("note", { message = "spawn point unknown: no detour measured this run" })
+end
 task.delay(5, checkUi)
 task.delay(30, checkUi)
 
@@ -485,14 +509,19 @@ while running do
 			walkTo(point)
 		end
 	elseif target then
-		local ok, how, detour = walkTo(target.position)
+		local ok, how = walkTo(target.position)
 		local _, rootNow = getCharacter()
 		local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
 		if ok and close then
 			interact(target)
 			reached[target.key] = true
 			progress()
-			send("reached", { target = target.key, kind = target.kind, via = how, detour = detour })
+			send("reached", {
+				target = target.key,
+				kind = target.kind,
+				via = how,
+				detour = if how == "path" then detourFromSpawn(target.position) else nil,
+			})
 		else
 			failures[target.key] = (failures[target.key] or 0) + 1
 			if failures[target.key] >= MAX_FAILURES then
