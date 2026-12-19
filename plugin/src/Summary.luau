@@ -93,7 +93,7 @@ local function signed(n: number): string
 end
 
 -- One line per leaderstat: how many bots' value moved between the start and end of the run.
-local function statLines(bots: { any }): { string }
+local function statLines(bots: { any }, unit: string): { string }
 	local names: { [string]: boolean } = {}
 	for _, bot in bots do
 		for _, side in { bot.statsStart, bot.statsEnd } do
@@ -132,14 +132,14 @@ local function statLines(bots: { any }): { string }
 				"  Stat %s: changed for %d of %s (%s)",
 				name,
 				changed,
-				plural(measured, "bot"),
+				plural(measured, unit),
 				range
 			)
 		else
 			line = string.format("  Stat %s: no bot's value changed", name)
 		end
 		if missing > 0 then
-			line ..= string.format(" (%s had no reading)", plural(missing, "bot"))
+			line ..= string.format(" (%s had no reading)", plural(missing, unit))
 		end
 		table.insert(out, line)
 	end
@@ -150,12 +150,15 @@ function Summary.build(report: any): { string }
 	local lines: { string } = {}
 	local bots = if type(report.bots) == "table" then report.bots else {}
 	local botCount = #bots
+	-- Solo runs: one bot played each persona in turn, so each record is a run, not a separate bot.
+	local solo = report.mode == "solo"
+	local unit = if solo then "run" else "bot"
 
 	table.insert(
 		lines,
 		string.format(
 			"[AI Playtester] %s, %.0f s (limit %d s), ended: %s",
-			plural(botCount, "bot"),
+			if solo then "1 bot, " .. plural(botCount, "run") .. " (one window)" else plural(botCount, "bot"),
 			tonumber(report.duration) or 0,
 			tonumber(report.timeLimit) or 0,
 			tostring(report.endReason or "unknown")
@@ -167,7 +170,8 @@ function Summary.build(report: any): { string }
 		table.insert(
 			lines,
 			string.format(
-				"  Bot %d (%s): %s at %.0f s, %s, %s explored, reached %s",
+				"  %s %d (%s): %s at %.0f s, %s, %s explored, reached %s",
+				if solo then "Run" else "Bot",
 				tonumber(bot.id) or 0,
 				tostring(bot.persona),
 				tostring(bot.endReason or "time_limit"),
@@ -179,7 +183,7 @@ function Summary.build(report: any): { string }
 		)
 	end
 
-	local stats = statLines(bots)
+	local stats = statLines(bots, unit)
 	for _, line in stats do
 		table.insert(lines, line)
 	end
@@ -205,7 +209,11 @@ function Summary.build(report: any): { string }
 		table.insert(lines, "  Never reached by any bot: " .. table.concat(never, "; "))
 	end
 	if #some > 0 then
-		table.insert(lines, "  Reached by only some bots: " .. table.concat(some, "; "))
+		table.insert(
+			lines,
+			(if solo then "  Reached in only some runs: " else "  Reached by only some bots: ")
+				.. table.concat(some, "; ")
+		)
 	end
 
 	-- Targets the bots had to walk far around to reach.
@@ -237,7 +245,7 @@ function Summary.build(report: any): { string }
 	if #hard > 0 then
 		local parts = {}
 		for _, h in hard do
-			table.insert(parts, string.format("%s (%.1fx, %s)", h.name, h.average, plural(h.bots, "bot")))
+			table.insert(parts, string.format("%s (%.1fx, %s)", h.name, h.average, plural(h.bots, unit)))
 		end
 		table.insert(
 			lines,

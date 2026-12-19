@@ -22,11 +22,8 @@ end
 Runner.cleanup()
 
 local toolbar = plugin:CreateToolbar("AI Playtester")
-local runButton = toolbar:CreateButton(
-	"Run bots",
-	string.format("Run %d bots through this game and print where they get stuck", Config.BotCount),
-	""
-)
+local runButton =
+	toolbar:CreateButton("Run bots", "Run bots through this game and print where new players get stuck", "")
 runButton.ClickableWhenViewportHidden = true
 
 local busy = false
@@ -58,13 +55,25 @@ runButton.Click:Connect(function()
 		return
 	end
 	busy = true
-	print(
-		string.format(
-			"[AI Playtester] Starting %d bots for up to %d s...",
-			Config.BotCount,
-			Config.TimeLimitSeconds
+	if Config.Mode == "multi" then
+		print(
+			string.format(
+				"[AI Playtester] Starting %d bots in %d windows for up to %d s...",
+				Config.BotCount,
+				Config.BotCount,
+				Config.TimeLimitSeconds
+			)
 		)
-	)
+	else
+		print(
+			string.format(
+				"[AI Playtester] Starting 1 bot in one Play window: %d runs (%s), up to %d s each...",
+				#Config.Personas,
+				table.concat(Config.Personas, ", "),
+				Config.TimeLimitSeconds
+			)
+		)
+	end
 
 	local ok, result = pcall(Runner.run, PAYLOAD)
 	busy = false

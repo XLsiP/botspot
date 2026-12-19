@@ -1,4 +1,4 @@
-# Raw report format (version 3)
+# Raw report format (version 4)
 
 `BotServer` builds this table, `EndTest` returns it as one JSON string, and the plugin saves it
 to `ServerStorage.PlaytesterReports.Report_<time>` as `return [==[ <json> ]==]`.
@@ -6,7 +6,8 @@ Positions are `[x, y, z]` in studs, rounded to 0.1. Times `t` are seconds since 
 
 ```jsonc
 {
-  "version": 3,
+  "version": 4,
+  "mode": "solo",                        // solo | multi (new in version 4)
   "place": "PlaytesterTestGame", "placeId": 0,
   "timeLimit": 180, "stallSeconds": 20,
   "endReason": "all_bots_done",          // or "time_limit"
@@ -39,3 +40,9 @@ straight-line distance, both measured flat (x, z). Version 3 measures from spawn
 measured from the bot's previous stop, which blamed one building's detour on the next target.
 It is left out when the bot walked straight at the target or the target is under 15 studs from
 spawn. Summary flags targets that average 1.3 or more as hard to find.
+
+`mode` (new in version 4): `solo` means one player played each persona in turn in one Play
+window; each entry in `bots` is one run (same player, respawned at spawn, leaderstats carried
+over, `statsStart` read when the run began). `multi` means one player per entry, all at once.
+`timeLimit` is the whole run's limit (per-bot limit x runs in solo). Reports without `mode` are multi.
+

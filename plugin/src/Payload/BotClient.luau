@@ -29,6 +29,7 @@ end
 local TIME_LIMIT = player:GetAttribute("PlaytesterTimeLimit") or 180
 local STALL_SECONDS = player:GetAttribute("PlaytesterStallSeconds") or 20
 local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+local NEXT_PHASE_WAIT = 20 -- seconds to wait for the server to hand out the next persona (solo runs)
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
 local REACH_DISTANCE = 10
@@ -104,10 +105,11 @@ task.spawn(function()
 end)
 
 -- Reaching a part of the map not visited before counts as progress.
+local alive = true -- false once the last phase is done
 task.spawn(function()
-	while running do
+	while alive do
 		local _, root = getCharacter()
-		if root then
+		if root and running then
 			local key = math.floor(root.Position.X / CELL) .. "," .. math.floor(root.Position.Z / CELL)
 			if not visitedCells[key] then
 				visitedCells[key] = true
@@ -448,95 +450,139 @@ local function finish(reason: string)
 	send("done", { reason = reason, cellsVisited = cellsVisited, reachedCount = count })
 end
 
--- Main loop.
-task.wait(2) -- let the game load like a real player would
-do
-	-- The character can load late on a slow machine. Without a spawn point there is no detour, so
-	-- say so instead of letting "Hard to find" go quiet.
-	local deadline = os.clock() + 10
-	local _, root = getCharacter()
-	while not root and os.clock() < deadline do
-		task.wait(0.5)
-		_, root = getCharacter()
-	end
-	spawnPosition = if root then root.Position else nil
-end
-send("note", { message = "started", persona = persona })
-if not spawnPosition then
-	send("note", { message = "spawn point unknown: no detour measured this run" })
-end
-task.delay(5, checkUi)
-task.delay(30, checkUi)
-
-while running do
-	local idle = os.clock() - lastProgress
-	if os.clock() - started > TIME_LIMIT then
-		finish("time_limit")
-		break
-	end
-	if idle > STALL_SECONDS and not stallReported then
-		stallReported = true
+-- One phase: play as `persona` until done, out of time, or gave up.
+local function playPhase()
+	do
+		-- The character can load late on a slow machine. Without a spawn point there is no detour, so
+		-- say so instead of letting "Hard to find" go quiet.
+		local deadline = os.clock() + 10
 		local _, root = getCharacter()
-		send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
-	end
-	if idle > GIVE_UP_SECONDS then
-		finish("gave_up")
-		break
-	end
-
-	local humanoid, root = getCharacter()
-	if not humanoid or not root then
-		task.wait(0.5)
-		continue
-	end
-
-	knownTargets = scanTargets()
-	local newTargets = {}
-	for _, target in knownTargets do
-		if not sentTargets[target.key] then
-			sentTargets[target.key] = true
-			table.insert(newTargets, { name = target.key, kind = target.kind, pos = arr(target.position) })
+		while not root and os.clock() < deadline do
+			task.wait(0.5)
+			_, root = getCharacter()
 		end
+		spawnPosition = if root then root.Position else nil
 	end
-	if #newTargets > 0 then
-		send("targets", { list = newTargets })
+	send("note", { message = "started", persona = persona })
+	if not spawnPosition then
+		send("note", { message = "spawn point unknown: no detour measured this run" })
 	end
-
-	local target = chooseTarget(knownTargets, root)
-	if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
-		local point = wanderPoint(root)
-		if point then
-			walkTo(point)
+	task.delay(5, checkUi)
+	task.delay(30, function()
+		if running then
+			checkUi()
 		end
-	elseif target then
-		local ok, how = walkTo(target.position)
-		local _, rootNow = getCharacter()
-		local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
-		if ok and close then
-			interact(target)
-			reached[target.key] = true
-			progress()
-			send("reached", {
-				target = target.key,
-				kind = target.kind,
-				via = how,
-				detour = if how == "path" then detourFromSpawn(target.position) else nil,
-			})
-		else
-			failures[target.key] = (failures[target.key] or 0) + 1
-			if failures[target.key] >= MAX_FAILURES then
-				send("unreachable", {
-					target = target.key,
-					kind = target.kind,
-					reason = how,
-					pos = if rootNow then arr(rootNow.Position) else nil,
-				})
+	end)
+
+	while running do
+		local idle = os.clock() - lastProgress
+		if os.clock() - started > TIME_LIMIT then
+			finish("time_limit")
+			break
+		end
+		if idle > STALL_SECONDS and not stallReported then
+			stallReported = true
+			local _, root = getCharacter()
+			send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
+		end
+		if idle > GIVE_UP_SECONDS then
+			finish("gave_up")
+			break
+		end
+
+		local humanoid, root = getCharacter()
+		if not humanoid or not root then
+			task.wait(0.5)
+			continue
+		end
+
+		knownTargets = scanTargets()
+		local newTargets = {}
+		for _, target in knownTargets do
+			if not sentTargets[target.key] then
+				sentTargets[target.key] = true
+				table.insert(
+					newTargets,
+					{ name = target.key, kind = target.kind, pos = arr(target.position) }
+				)
 			end
 		end
-	elseif persona ~= "explorer" then
-		finish("nothing_left_to_try")
+		if #newTargets > 0 then
+			send("targets", { list = newTargets })
+		end
+
+		local target = chooseTarget(knownTargets, root)
+		if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
+			local point = wanderPoint(root)
+			if point then
+				walkTo(point)
+			end
+		elseif target then
+			local ok, how = walkTo(target.position)
+			local _, rootNow = getCharacter()
+			local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
+			if ok and close then
+				interact(target)
+				reached[target.key] = true
+				progress()
+				send("reached", {
+					target = target.key,
+					kind = target.kind,
+					via = how,
+					detour = if how == "path" then detourFromSpawn(target.position) else nil,
+				})
+			else
+				failures[target.key] = (failures[target.key] or 0) + 1
+				if failures[target.key] >= MAX_FAILURES then
+					send("unreachable", {
+						target = target.key,
+						kind = target.kind,
+						reason = how,
+						pos = if rootNow then arr(rootNow.Position) else nil,
+					})
+				end
+			end
+		elseif persona ~= "explorer" then
+			finish("nothing_left_to_try")
+			break
+		end
+
+		task.wait(0.2)
+	end
+end
+
+-- Start from a clean slate, like a different new player joining.
+local function resetPhase()
+	GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+	started = os.clock()
+	lastProgress = os.clock()
+	stallReported = false
+	visitedCells = {}
+	cellsVisited = 0
+	reached = {}
+	failures = {}
+	hazards = {}
+	spawnPosition = nil
+	running = true
+end
+
+task.wait(2) -- let the game load like a real player would
+local phase = player:GetAttribute("PlaytesterPhase") or 1
+while true do
+	playPhase()
+	-- Solo runs: the server respawns this player and hands out the next persona. Multiplayer runs
+	-- never change the phase, so the wait times out and the bot is done.
+	local deadline = os.clock() + NEXT_PHASE_WAIT
+	while player:GetAttribute("PlaytesterPhase") == phase and os.clock() < deadline do
+		task.wait(0.25)
+	end
+	local nextPhase = player:GetAttribute("PlaytesterPhase")
+	if nextPhase == phase or nextPhase == nil then
 		break
 	end
-
-	task.wait(0.2)
+	phase = nextPhase
+	persona = player:GetAttribute("PlaytesterPersona") or persona
+	resetPhase()
+	task.wait(2) -- the new character loads
 end
+alive = false

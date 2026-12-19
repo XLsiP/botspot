@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-19: Default runs use one bot in one Play window
+Each multiplayer test client is its own Studio window, and Roblox has no hidden or shared-window
+option. One player playing each persona in turn (`ExecutePlayModeAsync`) opens nothing extra.
+Server-side NPC bots were rejected: game scripts reward real players only, so NPCs would hide
+bugs. Gave up: bots bumping into each other, and some speed (personas run one after another).
+`Config.Mode = "multi"` keeps the old way.
+
 ## 2026-12-19: A bot's quit spot is the last point of its path
 The server already records every bot's position once a second until it finishes, so the summary
 uses the last point as where it gave up instead of adding a position to the `done` event. No

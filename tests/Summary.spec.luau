@@ -242,4 +242,32 @@ return {
 			"Gave up spots (x, z): near (8, 8) x2; near (24, 8) x1; near (40, 8) x1; 2 more elsewhere"
 		)
 	end,
+
+	["solo runs say one bot played each persona in turn"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			duration = 200,
+			timeLimit = 450,
+			endReason = "all_bots_done",
+			bots = {
+				bot({ id = 1 }),
+				bot({ id = 2, persona = "explorer" }),
+				bot({ id = 3, persona = "impatient" }),
+			},
+		})
+		t.equal(
+			lines[1],
+			"[AI Playtester] 1 bot, 3 runs (one window), 200 s (limit 450 s), ended: all_bots_done"
+		)
+		t.contains(lines, "  Run 2 (explorer):")
+	end,
+
+	["solo runs count targets by run, not by bot"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			bots = { bot({ reached = { ["Guide @ -25,10"] = 5 } }), bot({ id = 2 }) },
+			targets = { ["Guide @ -25,10"] = { kind = "prompt" } },
+		})
+		t.contains(lines, "Reached in only some runs: Guide @ -25,10 (1/2)")
+	end,
 }
