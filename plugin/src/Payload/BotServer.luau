@@ -27,6 +27,7 @@ if SOLO then
 	EXPECTED_BOTS = 1
 end
 local PHASES = if SOLO then #PERSONAS else 1
+local SPEED = math.clamp(tonumber(args.speed) or 1, 1, 4)
 local GRACE_SECONDS = 5
 local JOIN_WAIT_SECONDS = 180 -- never wait longer than this for every bot to join
 local MAX_EVENTS_PER_BOT = 500
@@ -67,6 +68,7 @@ local report = {
 	place = game.Name,
 	placeId = game.PlaceId,
 	mode = if SOLO then "solo" else "multi",
+	speed = SPEED,
 	timeLimit = TIME_LIMIT * PHASES,
 	stallSeconds = STALL_SECONDS,
 	bots = {},
@@ -183,6 +185,7 @@ local function onPlayerAdded(player: Player)
 	player:SetAttribute("PlaytesterPhase", 1)
 	player:SetAttribute("PlaytesterTimeLimit", TIME_LIMIT)
 	player:SetAttribute("PlaytesterStallSeconds", STALL_SECONDS)
+	player:SetAttribute("PlaytesterSpeed", SPEED)
 
 	watchStats(player)
 	if player.Character then

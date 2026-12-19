@@ -8,6 +8,7 @@ Positions are `[x, y, z]` in studs, rounded to 0.1. Times `t` are seconds since 
 {
   "version": 4,
   "mode": "solo",                        // solo | multi (new in version 4)
+  "speed": 2,                            // travel speed factor, 1 to 4 (new in version 4)
   "place": "PlaytesterTestGame", "placeId": 0,
   "timeLimit": 180, "stallSeconds": 20,
   "endReason": "all_bots_done",          // or "time_limit"
@@ -45,4 +46,8 @@ spawn. Summary flags targets that average 1.3 or more as hard to find.
 window; each entry in `bots` is one run (same player, respawned at spawn, leaderstats carried
 over, `statsStart` read when the run began). `multi` means one player per entry, all at once.
 `timeLimit` is the whole run's limit (per-bot limit x runs in solo). Reports without `mode` are multi.
+
+`speed` (new in version 4): bots walked this many times the game's WalkSpeed on flat path-found
+ground, and at the game's speed for jumps, drops, climbs and straight-line walks. `stallSeconds`
+is the configured value; bots divide it (and the 60 s / 30 s give-up time) by `speed`.
 

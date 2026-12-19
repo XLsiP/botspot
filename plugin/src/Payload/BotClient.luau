@@ -29,6 +29,13 @@ end
 local TIME_LIMIT = player:GetAttribute("PlaytesterTimeLimit") or 180
 local STALL_SECONDS = player:GetAttribute("PlaytesterStallSeconds") or 20
 local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+-- Fast travel: the bot walks SPEED times faster on flat, path-found ground, and at the game's own
+-- speed for every jump, drop, climb and straight-line walk (no path), so gaps and ledges are judged
+-- exactly as a real player meets them. Idle timers shrink by the same factor, since the bot covers
+-- the same ground in less time.
+local SPEED = math.clamp(tonumber(player:GetAttribute("PlaytesterSpeed")) or 1, 1, 4)
+STALL_SECONDS /= SPEED
+GIVE_UP_SECONDS /= SPEED
 local NEXT_PHASE_WAIT = 20 -- seconds to wait for the server to hand out the next persona (solo runs)
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
@@ -315,7 +322,43 @@ local function detourFromSpawn(goal: Vector3): number?
 	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
 end
 
+local walkToInner: (Vector3) -> (boolean, string)
+
+-- The game's own walk speed, remembered so the bot can always go back to it. If the game changes
+-- WalkSpeed (a speed upgrade), that becomes the new base.
+local baseSpeed: number? = nil
+local boostedTo: number? = nil
+local function setFast(humanoid: Humanoid, fast: boolean)
+	if SPEED <= 1 then
+		return
+	end
+	if humanoid.WalkSpeed ~= boostedTo then
+		baseSpeed = humanoid.WalkSpeed
+	end
+	local base = baseSpeed or humanoid.WalkSpeed
+	if fast then
+		boostedTo = base * SPEED
+		humanoid.WalkSpeed = boostedTo
+	else
+		boostedTo = nil
+		humanoid.WalkSpeed = base
+	end
+end
+
 local function walkTo(goal: Vector3): (boolean, string)
+	local humanoid, root = getCharacter()
+	if not humanoid or not root then
+		return false, "no_character"
+	end
+	local ok, how = walkToInner(goal)
+	humanoid = getCharacter()
+	if humanoid then
+		setFast(humanoid, false)
+	end
+	return ok, how
+end
+
+walkToInner = function(goal: Vector3): (boolean, string)
 	local humanoid, root = getCharacter()
 	if not humanoid or not root then
 		return false, "no_character"
@@ -323,7 +366,8 @@ local function walkTo(goal: Vector3): (boolean, string)
 
 	local path = computePath(root.Position, goal)
 	if path then
-		for _, waypoint in path:GetWaypoints() do
+		local waypoints = path:GetWaypoints()
+		for i, waypoint in waypoints do
 			if not running then
 				return false, "stopped"
 			end
@@ -334,6 +378,12 @@ local function walkTo(goal: Vector3): (boolean, string)
 			if closeTo(goal, ARRIVE_DISTANCE) then
 				return true, "path"
 			end
+			-- Game speed for this step if it, or the step after it, jumps or changes height.
+			local nextPoint = waypoints[i + 1]
+			local level = math.abs(waypoint.Position.Y - root.Position.Y) < 2
+				and waypoint.Action ~= Enum.PathWaypointAction.Jump
+				and not (nextPoint and nextPoint.Action == Enum.PathWaypointAction.Jump)
+			setFast(humanoid, level)
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				humanoid.Jump = true
 			end
@@ -350,6 +400,7 @@ local function walkTo(goal: Vector3): (boolean, string)
 	end
 
 	-- No path: do what a new player does, walk straight at it and jump now and then.
+	setFast(humanoid, false)
 	humanoid:MoveTo(goal)
 	local t0 = os.clock()
 	while os.clock() - t0 < 6 and running do
@@ -553,7 +604,7 @@ end
 
 -- Start from a clean slate, like a different new player joining.
 local function resetPhase()
-	GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+	GIVE_UP_SECONDS = (if persona == "impatient" then 30 else 60) / SPEED
 	started = os.clock()
 	lastProgress = os.clock()
 	stallReported = false

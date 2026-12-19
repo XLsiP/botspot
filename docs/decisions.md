@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-19: Bots travel fast, but jump at the game's speed
+Faster walking makes runs shorter, but a faster run-up jumps farther, which would hide gaps that
+are too wide. Bots go 2x only on level, path-found steps and use the game's own speed for jumps,
+height changes and straight-line walks. Flying or teleporting was rejected: it skips exactly the
+places new players get stuck. Gave up: some realism in stall timing (timers scale with speed).
+
 ## 2026-12-19: Default runs use one bot in one Play window
 Each multiplayer test client is its own Studio window, and Roblox has no hidden or shared-window
 option. One player playing each persona in turn (`ExecutePlayModeAsync`) opens nothing extra.

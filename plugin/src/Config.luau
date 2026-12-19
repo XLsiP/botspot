@@ -5,6 +5,7 @@ export type Config = {
 	Mode: string,
 	BotCount: number,
 	TimeLimitSeconds: number,
+	TravelSpeed: number,
 	StallSeconds: number,
 	Personas: { string },
 }
@@ -18,7 +19,11 @@ local Config: Config = {
 	-- Simulated players in a "multi" run. StudioTestService allows 1 to 8. Ignored in "solo".
 	BotCount = 4,
 	-- Hard stop for each bot (each persona in "solo"), in seconds.
-	TimeLimitSeconds = 150,
+	TimeLimitSeconds = 90,
+	-- Bots walk this many times faster on flat, path-found ground (1 to 4; 1 = normal). Jumps, drops,
+	-- climbs and straight-line walks always use the game's own speed, so gaps are judged fairly.
+	-- Stall and give-up timers shrink by the same factor.
+	TravelSpeed = 2,
 	-- A bot that makes no progress for this long logs a "stall".
 	StallSeconds = 20,
 	-- Handed out in order, one per bot, wrapping around.

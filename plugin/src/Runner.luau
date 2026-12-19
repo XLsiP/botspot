@@ -75,6 +75,7 @@ function Runner.run(payload: Instance): RunResult
 		botCount = Config.BotCount,
 		timeLimit = Config.TimeLimitSeconds,
 		stallSeconds = Config.StallSeconds,
+		speed = Config.TravelSpeed,
 		personas = Config.Personas,
 	}
 

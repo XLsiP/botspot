@@ -4,7 +4,7 @@ Status: in-progress
 
 ## Goal
 By default a run opens no extra Studio windows: one bot plays every persona in turn inside the
-normal Play window, and a full run takes at most about 8 minutes.
+normal Play window, walking twice as fast on flat ground, and a full run takes at most about 4.5 minutes.
 
 ## Why (Alex, 2026-12-19)
 Multiplayer tests open a server window plus one window per bot, and each one slows the computer
@@ -15,7 +15,10 @@ Play session). Staff said in Aug 2026 that a focus-stealing fix is coming, not h
 ## Done means
 - `Config.Mode = "solo"` (default) runs `ExecutePlayModeAsync`. One player plays `goal_seeker`,
   then `explorer`, then `impatient`; between runs the server respawns it at spawn
-  (`LoadCharacterAsync`) and starts a fresh record. Each persona has `TimeLimitSeconds` (150 s).
+  (`LoadCharacterAsync`) and starts a fresh record. Each persona has `TimeLimitSeconds` (90 s).
+- `Config.TravelSpeed = 2`: bots walk 2x the game's WalkSpeed on level, path-found steps, and at
+  the game's speed for every jump, height change and no-path walk (so the lava gap is judged at
+  real speed). Stall and give-up timers are divided by the same factor. Report key `speed`.
 - `Config.Mode = "multi"` keeps the old multiplayer run unchanged.
 - Report format version 4 adds `mode`. Summary says `1 bot, 3 runs (one window)`, labels lines
   `Run N`, and says `Reached in only some runs` in solo.
@@ -23,7 +26,7 @@ Play session). Staff said in Aug 2026 that a focus-stealing fix is coming, not h
 
 ## Playtest checks
 1. Click **Run bots** -> no extra windows open; Studio enters Play once and stops by itself
-   within about 8 minutes.
+   within about 4.5 minutes.
 2. Output header: `[AI Playtester] 1 bot, 3 runs (one window), ...` and lines `Run 1 (goal_seeker)`,
    `Run 2 (explorer)`, `Run 3 (impatient)`.
 3. Every trap line still shows (Bonus Chest never reached, lava deaths, Gems error, both HUD lines,
