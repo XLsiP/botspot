@@ -54,6 +54,87 @@ local function sortedKeys(t: { [string]: any }): { string }
 	return keys
 end
 
+-- The 16-stud square a point falls in, named by its center.
+local function cellKey(x: any, z: any): string
+	local cx = math.floor((tonumber(x) or 0) / HOTSPOT_CELL) * HOTSPOT_CELL
+	local cz = math.floor((tonumber(z) or 0) / HOTSPOT_CELL) * HOTSPOT_CELL
+	return string.format("near (%d, %d)", cx + HOTSPOT_CELL // 2, cz + HOTSPOT_CELL // 2)
+end
+
+-- "near (8, 72) x2" for the 3 squares with the most hits, most first.
+local function topCells(cells: { [string]: number }): { string }
+	local keys = sortedKeys(cells)
+	table.sort(keys, function(a: string, b: string): boolean
+		return cells[a] > cells[b]
+	end)
+	local out = {}
+	for i = 1, math.min(3, #keys) do
+		table.insert(out, string.format("%s x%d", keys[i], cells[keys[i]]))
+	end
+	return out
+end
+
+local function signed(n: number): string
+	if n == math.floor(n) then
+		return string.format("%+d", n)
+	end
+	return string.format("%+.1f", n)
+end
+
+-- One line per leaderstat: how many bots' value moved between the start and end of the run.
+local function statLines(bots: { any }): { string }
+	local names: { [string]: boolean } = {}
+	for _, bot in bots do
+		for _, side in { bot.statsStart, bot.statsEnd } do
+			if type(side) == "table" then
+				for name in side do
+					if type(name) == "string" then
+						names[name] = true
+					end
+				end
+			end
+		end
+	end
+	local out = {}
+	for _, name in sortedKeys(names) do
+		local measured, changed, missing = 0, 0, 0
+		local low, high = math.huge, -math.huge
+		for _, bot in bots do
+			local before = if type(bot.statsStart) == "table" then tonumber(bot.statsStart[name]) else nil
+			local after = if type(bot.statsEnd) == "table" then tonumber(bot.statsEnd[name]) else nil
+			if before and after then
+				measured += 1
+				local delta = after - before
+				if delta ~= 0 then
+					changed += 1
+					low = math.min(low, delta)
+					high = math.max(high, delta)
+				end
+			else
+				missing += 1
+			end
+		end
+		local line
+		if changed > 0 then
+			local range = if low == high then signed(low) else signed(low) .. " to " .. signed(high)
+			line = string.format(
+				"  Stat %s: changed for %d of %s (%s)",
+				name,
+				changed,
+				plural(measured, "bot"),
+				range
+			)
+		else
+			line = string.format("  Stat %s: no bot's value changed", name)
+		end
+		if missing > 0 then
+			line ..= string.format(" (%s had no reading)", plural(missing, "bot"))
+		end
+		table.insert(out, line)
+	end
+	return out
+end
+
 function Summary.build(report: any): { string }
 	local lines: { string } = {}
 	local bots = if type(report.bots) == "table" then report.bots else {}
@@ -85,6 +166,11 @@ function Summary.build(report: any): { string }
 				plural(count(bot.reached), "target")
 			)
 		)
+	end
+
+	local stats = statLines(bots)
+	for _, line in stats do
+		table.insert(lines, line)
 	end
 
 	-- How many bots reached each target.
@@ -154,22 +240,12 @@ function Summary.build(report: any): { string }
 		for _, bot in bots do
 			for _, event in (if type(bot.events) == "table" then bot.events else {}) do
 				if event.kind == kind and type(event.pos) == "table" then
-					local x = math.floor((tonumber(event.pos[1]) or 0) / HOTSPOT_CELL) * HOTSPOT_CELL
-					local z = math.floor((tonumber(event.pos[3]) or 0) / HOTSPOT_CELL) * HOTSPOT_CELL
-					local key = string.format("near (%d, %d)", x + HOTSPOT_CELL // 2, z + HOTSPOT_CELL // 2)
+					local key = cellKey(event.pos[1], event.pos[3])
 					cells[key] = (cells[key] or 0) + 1
 				end
 			end
 		end
-		local keys = sortedKeys(cells)
-		table.sort(keys, function(a, b)
-			return cells[a] > cells[b]
-		end)
-		local out = {}
-		for i = 1, math.min(3, #keys) do
-			table.insert(out, string.format("%s x%d", keys[i], cells[keys[i]]))
-		end
-		return out
+		return topCells(cells)
 	end
 	local stalls = hotspots("stall")
 	if #stalls > 0 then
@@ -178,6 +254,21 @@ function Summary.build(report: any): { string }
 	local deaths = hotspots("death")
 	if #deaths > 0 then
 		table.insert(lines, "  Death spots (x, z): " .. table.concat(deaths, "; "))
+	end
+
+	-- Where bots gave up: the last point of each quitter's path.
+	local quitCells: { [string]: number } = {}
+	for _, bot in bots do
+		if bot.endReason == "gave_up" then
+			local path = if type(bot.path) == "table" then bot.path else {}
+			local last = path[#path]
+			local key = if type(last) == "table" then cellKey(last[2], last[4]) else "spot unknown"
+			quitCells[key] = (quitCells[key] or 0) + 1
+		end
+	end
+	local quits = topCells(quitCells)
+	if #quits > 0 then
+		table.insert(lines, "  Gave up spots (x, z): " .. table.concat(quits, "; "))
 	end
 
 	-- Errors, server and client, de-duplicated.
@@ -224,7 +315,7 @@ function Summary.build(report: any): { string }
 		table.insert(lines, string.format("  UI: %s is %s", tostring(issue.name), tostring(issue.issue)))
 	end
 
-	if #lines == 1 + botCount then
+	if #lines == 1 + botCount + #stats then
 		table.insert(lines, "  No problems found. Try more bots or a longer time limit.")
 	end
 
