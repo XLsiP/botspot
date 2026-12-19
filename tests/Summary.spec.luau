@@ -192,7 +192,7 @@ return {
 				bot({ id = 4, statsStart = { Coins = 0 }, statsEnd = { Coins = 0 } }),
 			},
 		})
-		t.contains(lines, "Stat Coins: changed for 3 of 4 bots (-2 to +15)")
+		t.contains(lines, "Stat Coins: changed for 3 of 4 bots: 2 up (+5 to +15), 1 down (-2)")
 	end,
 
 	["says when no bot's stat changed"] = function(t)
@@ -212,7 +212,7 @@ return {
 				bot({ id = 2, statsStart = {}, statsEnd = { Coins = 5 } }),
 			},
 		})
-		t.contains(lines, "Stat Coins: changed for 1 of 1 bot (+5) (1 bot had no reading)")
+		t.contains(lines, "Stat Coins: changed for 1 of 1 bot: 1 up (+5) (1 bot had no reading)")
 	end,
 
 	["stat lines alone are not problems"] = function(t)
@@ -279,6 +279,6 @@ return {
 				bot({ id = 2, statsStart = { Coins = 3 }, statsEnd = { Coins = 3 } }),
 			},
 		})
-		t.contains(lines, "Stat Coins: changed for 1 of 2 runs (+3) (runs share one player")
+		t.contains(lines, "Stat Coins: changed for 1 of 2 runs: 1 up (+3) (runs share one player")
 	end,
 }

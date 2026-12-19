@@ -36,7 +36,8 @@ local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
 local SPEED = math.clamp(tonumber(player:GetAttribute("PlaytesterSpeed")) or 1, 1, 4)
 STALL_SECONDS /= SPEED
 GIVE_UP_SECONDS /= SPEED
-local NEXT_PHASE_WAIT = 20 -- seconds to wait for the server to hand out the next persona (solo runs)
+local NEXT_PHASE_WAIT = 20
+local EXPLORER_DONE_SECONDS = 10 -- explorer with nothing left to try ends after this long with no new area -- seconds to wait for the server to hand out the next persona (solo runs)
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
 local REACH_DISTANCE = 10
@@ -328,6 +329,28 @@ local walkToInner: (Vector3) -> (boolean, string)
 -- WalkSpeed (a speed upgrade), that becomes the new base.
 local baseSpeed: number? = nil
 local boostedTo: number? = nil
+-- Solid ground under every point of the next few studs of travel? An edge, gap or lava means no:
+-- a fast run-up there would jump farther than a real player can.
+local function groundAhead(from: Vector3, to: Vector3): boolean
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local reach = math.min(flat.Magnitude + 4, 12)
+	if flat.Magnitude < 0.5 then
+		return true
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local dir = flat.Unit
+	for d = 2, reach, 2 do
+		local origin = from + dir * d
+		local hit = Workspace:Raycast(origin, Vector3.new(0, -8, 0), params)
+		if not hit or hit.Instance:FindFirstChildOfClass("TouchTransmitter") then
+			return false -- nothing to stand on, or a touch part (lava, traps) underfoot
+		end
+	end
+	return true
+end
+
 local function setFast(humanoid: Humanoid, fast: boolean)
 	if SPEED <= 1 then
 		return
@@ -336,7 +359,7 @@ local function setFast(humanoid: Humanoid, fast: boolean)
 		baseSpeed = humanoid.WalkSpeed
 	end
 	local base = baseSpeed or humanoid.WalkSpeed
-	if fast then
+	if fast and humanoid.FloorMaterial ~= Enum.Material.Air then
 		boostedTo = base * SPEED
 		humanoid.WalkSpeed = boostedTo
 	else
@@ -385,7 +408,7 @@ walkToInner = function(goal: Vector3): (boolean, string)
 			local level = (previous == nil or math.abs(waypoint.Position.Y - previous.Position.Y) < 1.5)
 				and waypoint.Action ~= Enum.PathWaypointAction.Jump
 				and not (nextPoint and nextPoint.Action == Enum.PathWaypointAction.Jump)
-			setFast(humanoid, level)
+			setFast(humanoid, level and groundAhead(root.Position, waypoint.Position))
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
 				humanoid.Jump = true
 			end
@@ -525,6 +548,24 @@ local function finish(reason: string)
 	send("done", { reason = reason, cellsVisited = cellsVisited, reachedCount = count })
 end
 
+-- While fast, keep checking: the moment the ground ahead ends or the bot leaves the floor, go back
+-- to the game's speed, before any jump or fall.
+task.spawn(function()
+	while alive do
+		local humanoid, root = getCharacter()
+		if humanoid and root and boostedTo ~= nil and humanoid.WalkSpeed == boostedTo then
+			local v = root.AssemblyLinearVelocity
+			if
+				humanoid.FloorMaterial == Enum.Material.Air
+				or not groundAhead(root.Position, root.Position + Vector3.new(v.X, 0, v.Z) * 0.4)
+			then
+				setFast(humanoid, false)
+			end
+		end
+		task.wait(0.05)
+	end
+end)
+
 -- One phase: play as `persona` until done, out of time, or gave up.
 local function playPhase()
 	do
@@ -587,6 +628,11 @@ local function playPhase()
 		end
 
 		local target = chooseTarget(knownTargets, root)
+		if persona == "explorer" and target == nil and idle > EXPLORER_DONE_SECONDS / SPEED then
+			-- Tried every target and wandering stopped finding new places: done, don't burn the clock.
+			finish("nothing_left_to_try")
+			break
+		end
 		if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
 			local point = wanderPoint(root)
 			if point then

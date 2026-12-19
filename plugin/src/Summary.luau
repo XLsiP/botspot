@@ -108,32 +108,46 @@ local function statLines(bots: { any }, unit: string): { string }
 	end
 	local out = {}
 	for _, name in sortedKeys(names) do
-		local measured, changed, missing = 0, 0, 0
-		local low, high = math.huge, -math.huge
+		local measured, missing = 0, 0
+		-- Ups and downs apart: spending coins in a shop is a drop, not a loss.
+		local ups: { number } = {}
+		local downs: { number } = {}
 		for _, bot in bots do
 			local before = if type(bot.statsStart) == "table" then tonumber(bot.statsStart[name]) else nil
 			local after = if type(bot.statsEnd) == "table" then tonumber(bot.statsEnd[name]) else nil
 			if before and after then
 				measured += 1
 				local delta = after - before
-				if delta ~= 0 then
-					changed += 1
-					low = math.min(low, delta)
-					high = math.max(high, delta)
+				if delta > 0 then
+					table.insert(ups, delta)
+				elseif delta < 0 then
+					table.insert(downs, delta)
 				end
 			else
 				missing += 1
 			end
 		end
 		local line
-		if changed > 0 then
+		local function group(values: { number }, word: string): string
+			table.sort(values)
+			local low, high = values[1], values[#values]
 			local range = if low == high then signed(low) else signed(low) .. " to " .. signed(high)
+			return string.format("%d %s (%s)", #values, word, range)
+		end
+		if #ups + #downs > 0 then
+			local parts = {}
+			if #ups > 0 then
+				table.insert(parts, group(ups, "up"))
+			end
+			if #downs > 0 then
+				table.insert(parts, group(downs, "down"))
+			end
 			line = string.format(
-				"  Stat %s: changed for %d of %s (%s)",
+				"  Stat %s: changed for %d of %s: %s",
 				name,
-				changed,
+				#ups + #downs,
 				plural(measured, unit),
-				range
+				table.concat(parts, ", ")
 			)
 		else
 			line = string.format("  Stat %s: no bot's value changed", name)

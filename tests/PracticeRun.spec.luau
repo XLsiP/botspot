@@ -113,7 +113,7 @@ return {
 	["practice run: the impatient bot's quit spot and the coins are reported"] = function(t)
 		local lines = Summary.build(practiceRun())
 		t.contains(lines, "Gave up spots (x, z): near (8, 72) x1")
-		t.contains(lines, "Stat Coins: changed for 4 of 4 bots (+5)")
+		t.contains(lines, "Stat Coins: changed for 4 of 4 bots: 4 up (+5)")
 		t.notContains(lines, "No problems found")
 	end,
 }
