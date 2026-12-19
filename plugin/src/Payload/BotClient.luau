@@ -29,6 +29,17 @@ end
 local TIME_LIMIT = player:GetAttribute("PlaytesterTimeLimit") or 180
 local STALL_SECONDS = player:GetAttribute("PlaytesterStallSeconds") or 20
 local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
+-- Fast travel: the bot walks SPEED times faster on flat, path-found ground, and at the game's own
+-- speed for every jump, drop, climb and straight-line walk (no path), so gaps and ledges are judged
+-- exactly as a real player meets them. Idle timers shrink by the same factor, since the bot covers
+-- the same ground in less time.
+local SPEED = math.clamp(tonumber(player:GetAttribute("PlaytesterSpeed")) or 1, 1, 4)
+STALL_SECONDS /= SPEED
+GIVE_UP_SECONDS /= SPEED
+local NEXT_PHASE_WAIT = 20 -- seconds to wait for the server to hand out the next persona (solo runs)
+-- An explorer with no targets left ends this many seconds after it last reached one. Wandering into
+-- new areas doesn't extend it: those are progress for stalls, not something left to try.
+local EXPLORER_DONE_SECONDS = 10
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
 local REACH_DISTANCE = 10
@@ -43,6 +54,7 @@ local started = os.clock()
 local lastProgress = os.clock()
 local stallReported = false
 local running = true
+local lastReached = os.clock()
 
 local visitedCells: { [string]: boolean } = {}
 local cellsVisited = 0
@@ -104,10 +116,11 @@ task.spawn(function()
 end)
 
 -- Reaching a part of the map not visited before counts as progress.
+local alive = true -- false once the last phase is done
 task.spawn(function()
-	while running do
+	while alive do
 		local _, root = getCharacter()
-		if root then
+		if root and running then
 			local key = math.floor(root.Position.X / CELL) .. "," .. math.floor(root.Position.Z / CELL)
 			if not visitedCells[key] then
 				visitedCells[key] = true
@@ -313,7 +326,121 @@ local function detourFromSpawn(goal: Vector3): number?
 	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
 end
 
+local walkToInner: (Vector3, number) -> (boolean, string)
+
+-- The game's own walk speed, remembered so the bot can always go back to it. If the game changes
+-- WalkSpeed (a speed upgrade), that becomes the new base.
+local baseSpeed: number? = nil
+local boostedTo: number? = nil
+-- Solid ground under every point of the next few studs of travel? An edge, gap or lava means no:
+-- a fast run-up there would jump farther than a real player can.
+local function groundAhead(from: Vector3, to: Vector3): boolean
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	local reach = math.min(flat.Magnitude + 4, 12)
+	if flat.Magnitude < 0.5 then
+		return true
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local dir = flat.Unit
+	for d = 2, reach, 2 do
+		local origin = from + dir * d
+		local hit = Workspace:Raycast(origin, Vector3.new(0, -8, 0), params)
+		if not hit or hit.Instance:FindFirstChildOfClass("TouchTransmitter") then
+			return false -- nothing to stand on, or a touch part (lava, traps) underfoot
+		end
+	end
+	return true
+end
+
+-- A real jump. Setting Humanoid.Jump alone does nothing here: Roblox's control script resets it
+-- every frame (seen in Studio on 2026-12-19). Changing state is what the jump button does.
+local function jump(humanoid: Humanoid)
+	humanoid.Jump = true
+	pcall(function()
+		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	end)
+end
+
+-- Nothing to stand on just in front of the bot: the edge of a gap or ledge.
+local function edgeRightAhead(root: BasePart, direction: Vector3): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	local hit = Workspace:Raycast(root.Position + direction * 1.5, Vector3.new(0, -8, 0), params)
+	return hit == nil or hit.Instance:FindFirstChildOfClass("TouchTransmitter") ~= nil
+end
+
+-- At a drop (a gap the path planner routes down into, like a lava pit), a player runs to the edge
+-- and jumps across. Returns "landed" (try again from here), "died", or "timeout".
+local function jumpAcross(humanoid: Humanoid, root: BasePart, toward: Vector3): string
+	local flat = Vector3.new(toward.X - root.Position.X, 0, toward.Z - root.Position.Z)
+	if flat.Magnitude < 0.5 then
+		return "timeout"
+	end
+	local direction = flat.Unit
+	humanoid:MoveTo(root.Position + direction * 30)
+	local deadline = os.clock() + 4
+	while os.clock() < deadline and running do
+		local h, r = getCharacter()
+		if not h or not r then
+			return "died"
+		end
+		if edgeRightAhead(r, direction) then
+			jump(h)
+			break
+		end
+		task.wait(0.03)
+	end
+	-- Airborne now; wait to land (or fall).
+	task.wait(0.2)
+	deadline = os.clock() + 3
+	while os.clock() < deadline do
+		local h = getCharacter()
+		if not h then
+			return "died"
+		end
+		if h.FloorMaterial ~= Enum.Material.Air then
+			h:MoveTo(h.RootPart and h.RootPart.Position or root.Position) -- stop running on
+			return "landed"
+		end
+		task.wait(0.05)
+	end
+	return "timeout"
+end
+
+local function setFast(humanoid: Humanoid, fast: boolean)
+	if SPEED <= 1 then
+		return
+	end
+	if humanoid.WalkSpeed ~= boostedTo then
+		baseSpeed = humanoid.WalkSpeed
+	end
+	local base = baseSpeed or humanoid.WalkSpeed
+	if fast and humanoid.FloorMaterial ~= Enum.Material.Air then
+		boostedTo = base * SPEED
+		humanoid.WalkSpeed = boostedTo
+	else
+		boostedTo = nil
+		humanoid.WalkSpeed = base
+	end
+end
+
 local function walkTo(goal: Vector3): (boolean, string)
+	local humanoid, root = getCharacter()
+	if not humanoid or not root then
+		return false, "no_character"
+	end
+	local ok, how = walkToInner(goal, 0)
+	humanoid = getCharacter()
+	if humanoid then
+		setFast(humanoid, false)
+	end
+	return ok, how
+end
+
+walkToInner = function(goal: Vector3, depth: number): (boolean, string)
 	local humanoid, root = getCharacter()
 	if not humanoid or not root then
 		return false, "no_character"
@@ -321,7 +448,8 @@ local function walkTo(goal: Vector3): (boolean, string)
 
 	local path = computePath(root.Position, goal)
 	if path then
-		for _, waypoint in path:GetWaypoints() do
+		local waypoints = path:GetWaypoints()
+		for i, waypoint in waypoints do
 			if not running then
 				return false, "stopped"
 			end
@@ -332,8 +460,26 @@ local function walkTo(goal: Vector3): (boolean, string)
 			if closeTo(goal, ARRIVE_DISTANCE) then
 				return true, "path"
 			end
+			-- Game speed for this step if it, or the step after it, jumps or changes height.
+			local nextPoint = waypoints[i + 1]
+			-- Waypoints sit on the ground, so compare with the previous waypoint, not the bot's body.
+			local previous = waypoints[i - 1]
+			local level = (previous == nil or math.abs(waypoint.Position.Y - previous.Position.Y) < 1.5)
+				and waypoint.Action ~= Enum.PathWaypointAction.Jump
+				and not (nextPoint and nextPoint.Action == Enum.PathWaypointAction.Jump)
+			local safe = groundAhead(root.Position, waypoint.Position)
+			setFast(humanoid, level and safe)
+			if not safe and waypoint.Position.Y < root.Position.Y - 6 and depth < 2 then
+				-- The route drops into a pit. Jump it like a player, then plan again from wherever we are.
+				setFast(humanoid, false)
+				local result = jumpAcross(humanoid, root :: BasePart, goal)
+				if result == "died" then
+					return false, "died"
+				end
+				return walkToInner(goal, depth + 1)
+			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
-				humanoid.Jump = true
+				jump(humanoid)
 			end
 			humanoid:MoveTo(waypoint.Position)
 			if not waitMoveFinished(humanoid, 4) then
@@ -348,6 +494,7 @@ local function walkTo(goal: Vector3): (boolean, string)
 	end
 
 	-- No path: do what a new player does, walk straight at it and jump now and then.
+	setFast(humanoid, false)
 	humanoid:MoveTo(goal)
 	local t0 = os.clock()
 	while os.clock() - t0 < 6 and running do
@@ -358,10 +505,15 @@ local function walkTo(goal: Vector3): (boolean, string)
 		if (root.Position - goal).Magnitude < ARRIVE_DISTANCE then
 			return true, "direct"
 		end
-		if rng:NextNumber() < 0.3 then
-			humanoid.Jump = true
+		-- At an edge, jump like a player would, so a gap that can be jumped isn't reported as
+		-- impossible. Otherwise hop now and then, as players do when walking into something.
+		local toGoal = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
+		local atEdge = toGoal.Magnitude > 1
+			and not groundAhead(root.Position, root.Position + toGoal.Unit * 3)
+		if atEdge or rng:NextNumber() < 0.3 then
+			jump(humanoid)
 		end
-		task.wait(0.3)
+		task.wait(if atEdge then 0.05 else 0.3)
 	end
 	return false, "no_path"
 end
@@ -375,7 +527,29 @@ local function interact(target)
 			prompt:InputHoldEnd()
 		end)
 	end
-	return true -- walking into a coin or up to an NPC is the interaction
+	if target.kind == "touch" and target.part then
+		-- A coin only counts when the bot actually walks into it, like a player has to.
+		local part: BasePart = target.part
+		local humanoid, root = getCharacter()
+		if not humanoid or not root then
+			return false
+		end
+		humanoid:MoveTo(Vector3.new(part.Position.X, root.Position.Y, part.Position.Z))
+		local deadline = os.clock() + 2
+		while os.clock() < deadline and running do
+			_, root = getCharacter()
+			if not part.Parent or not root then
+				break
+			end
+			local flat = Vector3.new(part.Position.X - root.Position.X, 0, part.Position.Z - root.Position.Z)
+			if flat.Magnitude < part.Size.Magnitude / 2 + 1 then
+				return true
+			end
+			task.wait(0.1)
+		end
+		return part.Parent == nil -- the game removed it on touch
+	end
+	return true -- walking up to an NPC is the interaction
 end
 
 local function wanderPoint(root: BasePart): Vector3?
@@ -448,95 +622,167 @@ local function finish(reason: string)
 	send("done", { reason = reason, cellsVisited = cellsVisited, reachedCount = count })
 end
 
--- Main loop.
-task.wait(2) -- let the game load like a real player would
-do
-	-- The character can load late on a slow machine. Without a spawn point there is no detour, so
-	-- say so instead of letting "Hard to find" go quiet.
-	local deadline = os.clock() + 10
-	local _, root = getCharacter()
-	while not root and os.clock() < deadline do
-		task.wait(0.5)
-		_, root = getCharacter()
-	end
-	spawnPosition = if root then root.Position else nil
-end
-send("note", { message = "started", persona = persona })
-if not spawnPosition then
-	send("note", { message = "spawn point unknown: no detour measured this run" })
-end
-task.delay(5, checkUi)
-task.delay(30, checkUi)
-
-while running do
-	local idle = os.clock() - lastProgress
-	if os.clock() - started > TIME_LIMIT then
-		finish("time_limit")
-		break
-	end
-	if idle > STALL_SECONDS and not stallReported then
-		stallReported = true
-		local _, root = getCharacter()
-		send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
-	end
-	if idle > GIVE_UP_SECONDS then
-		finish("gave_up")
-		break
-	end
-
-	local humanoid, root = getCharacter()
-	if not humanoid or not root then
-		task.wait(0.5)
-		continue
-	end
-
-	knownTargets = scanTargets()
-	local newTargets = {}
-	for _, target in knownTargets do
-		if not sentTargets[target.key] then
-			sentTargets[target.key] = true
-			table.insert(newTargets, { name = target.key, kind = target.kind, pos = arr(target.position) })
-		end
-	end
-	if #newTargets > 0 then
-		send("targets", { list = newTargets })
-	end
-
-	local target = chooseTarget(knownTargets, root)
-	if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
-		local point = wanderPoint(root)
-		if point then
-			walkTo(point)
-		end
-	elseif target then
-		local ok, how = walkTo(target.position)
-		local _, rootNow = getCharacter()
-		local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
-		if ok and close then
-			interact(target)
-			reached[target.key] = true
-			progress()
-			send("reached", {
-				target = target.key,
-				kind = target.kind,
-				via = how,
-				detour = if how == "path" then detourFromSpawn(target.position) else nil,
-			})
-		else
-			failures[target.key] = (failures[target.key] or 0) + 1
-			if failures[target.key] >= MAX_FAILURES then
-				send("unreachable", {
-					target = target.key,
-					kind = target.kind,
-					reason = how,
-					pos = if rootNow then arr(rootNow.Position) else nil,
-				})
+-- While fast, keep checking: the moment the ground ahead ends or the bot leaves the floor, go back
+-- to the game's speed, before any jump or fall.
+task.spawn(function()
+	while alive do
+		local humanoid, root = getCharacter()
+		if humanoid and root and boostedTo ~= nil and humanoid.WalkSpeed == boostedTo then
+			local v = root.AssemblyLinearVelocity
+			if
+				humanoid.FloorMaterial == Enum.Material.Air
+				or not groundAhead(root.Position, root.Position + Vector3.new(v.X, 0, v.Z) * 0.4)
+			then
+				setFast(humanoid, false)
 			end
 		end
-	elseif persona ~= "explorer" then
-		finish("nothing_left_to_try")
+		task.wait(0.05)
+	end
+end)
+
+-- One phase: play as `persona` until done, out of time, or gave up.
+local function playPhase()
+	do
+		-- The character can load late on a slow machine. Without a spawn point there is no detour, so
+		-- say so instead of letting "Hard to find" go quiet.
+		local deadline = os.clock() + 10
+		local _, root = getCharacter()
+		while not root and os.clock() < deadline do
+			task.wait(0.5)
+			_, root = getCharacter()
+		end
+		spawnPosition = if root then root.Position else nil
+	end
+	send("note", { message = "started", persona = persona })
+	if not spawnPosition then
+		send("note", { message = "spawn point unknown: no detour measured this run" })
+	end
+	task.delay(5, checkUi)
+	task.delay(30, function()
+		if running then
+			checkUi()
+		end
+	end)
+
+	while running do
+		local idle = os.clock() - lastProgress
+		if os.clock() - started > TIME_LIMIT then
+			finish("time_limit")
+			break
+		end
+		if idle > STALL_SECONDS and not stallReported then
+			stallReported = true
+			local _, root = getCharacter()
+			send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
+		end
+		if idle > GIVE_UP_SECONDS then
+			finish("gave_up")
+			break
+		end
+
+		local humanoid, root = getCharacter()
+		if not humanoid or not root then
+			task.wait(0.5)
+			continue
+		end
+
+		knownTargets = scanTargets()
+		local newTargets = {}
+		for _, target in knownTargets do
+			if not sentTargets[target.key] then
+				sentTargets[target.key] = true
+				table.insert(
+					newTargets,
+					{ name = target.key, kind = target.kind, pos = arr(target.position) }
+				)
+			end
+		end
+		if #newTargets > 0 then
+			send("targets", { list = newTargets })
+		end
+
+		local target = chooseTarget(knownTargets, root)
+		if persona == "explorer" and target == nil and os.clock() - lastReached > EXPLORER_DONE_SECONDS then
+			-- Tried every target and wandering stopped finding new places: done, don't burn the clock.
+			finish("nothing_left_to_try")
+			break
+		end
+		if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
+			local point = wanderPoint(root)
+			if point then
+				walkTo(point)
+			end
+		elseif target then
+			local ok, how = walkTo(target.position)
+			local _, rootNow = getCharacter()
+			local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
+			local interacted = ok and close and interact(target) ~= false
+			if ok and close and not interacted then
+				how = "interact_failed"
+			end
+			if interacted then
+				reached[target.key] = true
+				lastReached = os.clock()
+				progress()
+				send("reached", {
+					target = target.key,
+					kind = target.kind,
+					via = how,
+					detour = if how == "path" then detourFromSpawn(target.position) else nil,
+				})
+			else
+				failures[target.key] = (failures[target.key] or 0) + 1
+				if failures[target.key] >= MAX_FAILURES then
+					send("unreachable", {
+						target = target.key,
+						kind = target.kind,
+						reason = how,
+						pos = if rootNow then arr(rootNow.Position) else nil,
+					})
+				end
+			end
+		elseif persona ~= "explorer" then
+			finish("nothing_left_to_try")
+			break
+		end
+
+		task.wait(0.2)
+	end
+end
+
+-- Start from a clean slate, like a different new player joining.
+local function resetPhase()
+	GIVE_UP_SECONDS = (if persona == "impatient" then 30 else 60) / SPEED
+	started = os.clock()
+	lastProgress = os.clock()
+	lastReached = os.clock()
+	stallReported = false
+	visitedCells = {}
+	cellsVisited = 0
+	reached = {}
+	failures = {}
+	hazards = {}
+	spawnPosition = nil
+	running = true
+end
+
+task.wait(2) -- let the game load like a real player would
+local phase = player:GetAttribute("PlaytesterPhase") or 1
+while true do
+	playPhase()
+	-- Solo runs: the server respawns this player and hands out the next persona. Multiplayer runs
+	-- never change the phase, so the wait times out and the bot is done.
+	local deadline = os.clock() + NEXT_PHASE_WAIT
+	while player:GetAttribute("PlaytesterPhase") == phase and os.clock() < deadline do
+		task.wait(0.25)
+	end
+	local nextPhase = player:GetAttribute("PlaytesterPhase")
+	if nextPhase == phase or nextPhase == nil then
 		break
 	end
-
-	task.wait(0.2)
+	phase = nextPhase
+	persona = player:GetAttribute("PlaytesterPersona") or persona
+	resetPhase()
+	task.wait(2) -- the new character loads
 end
+alive = false

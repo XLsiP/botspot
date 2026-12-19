@@ -2,6 +2,25 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-19: Bots jump with ChangeState, and jump gaps at the edge
+`Humanoid.Jump = true` from a LocalScript did nothing in Studio (the default control script resets
+it), and the path planner routes down into pits, so bots walked into the lava without ever jumping.
+They now jump the way the jump button does and, at a drop, run to the edge and jump. With real
+jumps a bot cleared the old 9-stud practice gap, so it is now 18 studs. Gave up: nothing.
+
+## 2026-12-19: Bots travel fast, but jump at the game's speed
+Faster walking makes runs shorter, but a faster run-up jumps farther, which would hide gaps that
+are too wide. Bots go 2x only on level, path-found steps and use the game's own speed for jumps,
+height changes and straight-line walks. Flying or teleporting was rejected: it skips exactly the
+places new players get stuck. Gave up: some realism in stall timing (timers scale with speed).
+
+## 2026-12-19: Default runs use one bot in one Play window
+Each multiplayer test client is its own Studio window, and Roblox has no hidden or shared-window
+option. One player playing each persona in turn (`ExecutePlayModeAsync`) opens nothing extra.
+Server-side NPC bots were rejected: game scripts reward real players only, so NPCs would hide
+bugs. Gave up: bots bumping into each other, and some speed (personas run one after another).
+`Config.Mode = "multi"` keeps the old way.
+
 ## 2026-12-19: A bot's quit spot is the last point of its path
 The server already records every bot's position once a second until it finishes, so the summary
 uses the last point as where it gave up instead of adding a position to the `done` event. No

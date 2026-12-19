@@ -3,7 +3,7 @@
 -- It can't prove the bots behave: that still needs a Studio run. It proves the summary would say so.
 local Summary = require("../plugin/src/Summary")
 
-local CHEST = "Bonus Chest @ 0,80"
+local CHEST = "Bonus Chest @ 0,89"
 local CRATE = "Daily Reward @ -30,-25"
 local SHOP = "Shop @ 35,-33"
 local GUIDE = "Guide @ -25,10"
@@ -113,7 +113,7 @@ return {
 	["practice run: the impatient bot's quit spot and the coins are reported"] = function(t)
 		local lines = Summary.build(practiceRun())
 		t.contains(lines, "Gave up spots (x, z): near (8, 72) x1")
-		t.contains(lines, "Stat Coins: changed for 4 of 4 bots (+5)")
+		t.contains(lines, "Stat Coins: changed for 4 of 4 bots: 4 up (+5)")
 		t.notContains(lines, "No problems found")
 	end,
 }

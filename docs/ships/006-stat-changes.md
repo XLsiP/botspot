@@ -12,7 +12,7 @@ and `statsEnd` per bot, but the summary never reads them.
 
 ## Done means
 - For each stat name seen in any bot's `statsStart` or `statsEnd`, Summary prints one line:
-  - `Stat Coins: changed for 3 of 4 bots (+5 to +15)` when some bots' value changed (range over
+  - `Stat Coins: changed for 3 of 4 bots: 2 up (+5 to +15), 1 down (-2)` when some bots' value changed (range over
     the bots that changed, signed; one number when they all changed by the same amount), or
   - `Stat Coins: no bot's value changed`.
 - A bot counts toward a stat only if it has a number for it in both `statsStart` and `statsEnd`.

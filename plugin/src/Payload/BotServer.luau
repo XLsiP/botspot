@@ -20,6 +20,14 @@ local EXPECTED_BOTS = tonumber(args.botCount) or 1
 local PERSONAS = if type(args.personas) == "table" and #args.personas > 0
 	then args.personas
 	else { "goal_seeker" }
+-- "solo": one player plays every persona in turn, in one Play window (Studio opens no extra
+-- windows). "multi": one player per persona at once, one window each.
+local SOLO = args.mode == "solo"
+if SOLO then
+	EXPECTED_BOTS = 1
+end
+local PHASES = if SOLO then #PERSONAS else 1
+local SPEED = math.clamp(tonumber(args.speed) or 1, 1, 4)
 local GRACE_SECONDS = 5
 local JOIN_WAIT_SECONDS = 180 -- never wait longer than this for every bot to join
 local MAX_EVENTS_PER_BOT = 500
@@ -59,7 +67,9 @@ local report = {
 	version = tonumber(args.reportVersion) or 1,
 	place = game.Name,
 	placeId = game.PlaceId,
-	timeLimit = TIME_LIMIT,
+	mode = if SOLO then "solo" else "multi",
+	speed = SPEED,
+	timeLimit = TIME_LIMIT * PHASES,
 	stallSeconds = STALL_SECONDS,
 	bots = {},
 	targets = {},
@@ -98,11 +108,14 @@ local function readStats(player: Player)
 	return out
 end
 
-local function watchStats(player: Player, bot)
+local function watchStats(player: Player)
 	local function hookValue(value: Instance)
 		if value:IsA("IntValue") or value:IsA("NumberValue") then
 			value.Changed:Connect(function(newValue)
-				addEvent(bot, "stat", { name = value.Name, value = newValue })
+				local bot = bots[player]
+				if bot and not bot.finished then
+					addEvent(bot, "stat", { name = value.Name, value = newValue })
+				end
 			end)
 		end
 	end
@@ -123,21 +136,25 @@ local function watchStats(player: Player, bot)
 	end)
 end
 
-local function watchCharacter(bot, character: Model)
+local function watchCharacter(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if not humanoid or not humanoid:IsA("Humanoid") then
 		return
 	end
 	humanoid.Died:Connect(function()
+		local bot = bots[player]
+		if not bot or bot.finished then
+			return
+		end
 		bot.deaths += 1
 		local root = character:FindFirstChild("HumanoidRootPart")
 		addEvent(bot, "death", if root and root:IsA("BasePart") then { pos = vec(root.Position) } else nil)
 	end)
 end
 
-local function onPlayerAdded(player: Player)
+-- A fresh record for one bot run. Solo runs make one per phase for the same player.
+local function newRecord(player: Player, persona: string)
 	nextId += 1
-	local persona = tostring(PERSONAS[((nextId - 1) % #PERSONAS) + 1])
 	local bot = {
 		id = nextId,
 		persona = persona,
@@ -155,21 +172,47 @@ local function onPlayerAdded(player: Player)
 	}
 	bots[player] = bot
 	table.insert(report.bots, bot)
-
 	player:SetAttribute("PlaytesterPersona", persona)
+	return bot
+end
+
+local function onPlayerAdded(player: Player)
+	local persona = tostring(PERSONAS[(nextId % #PERSONAS) + 1])
+	if SOLO and nextId > 0 then
+		return -- solo runs have one player; ignore anyone else
+	end
+	local bot = newRecord(player, persona)
+	player:SetAttribute("PlaytesterPhase", 1)
 	player:SetAttribute("PlaytesterTimeLimit", TIME_LIMIT)
 	player:SetAttribute("PlaytesterStallSeconds", STALL_SECONDS)
+	player:SetAttribute("PlaytesterSpeed", SPEED)
 
-	watchStats(player, bot)
+	watchStats(player)
 	if player.Character then
-		task.spawn(watchCharacter, bot, player.Character)
+		task.spawn(watchCharacter, player, player.Character)
 	end
 	player.CharacterAdded:Connect(function(character)
-		watchCharacter(bot, character)
+		watchCharacter(player, character)
 	end)
 	task.delay(3, function()
-		bot.statsStart = readStats(player)
+		if bots[player] == bot then
+			bot.statsStart = readStats(player)
+		end
 	end)
+end
+
+-- Solo runs: after one persona is done, respawn the player and start the next one.
+local function startNextPhase(player: Player)
+	local phase = (tonumber(player:GetAttribute("PlaytesterPhase")) or 1) + 1
+	if not SOLO or phase > PHASES or ended then
+		return
+	end
+	local bot = newRecord(player, tostring(PERSONAS[phase]))
+	pcall(function()
+		player:LoadCharacterAsync() -- back to spawn, like a new player joining
+	end)
+	bot.statsStart = readStats(player)
+	player:SetAttribute("PlaytesterPhase", phase)
 end
 
 Players.PlayerAdded:Connect(onPlayerAdded)
@@ -230,11 +273,17 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 			bot.reached[data.target] = now()
 		end
 	elseif kind == "done" then
+		if bot.finished then
+			return
+		end
 		bot.finished = true
 		bot.endReason = tostring(data.reason or "done")
 		bot.endedAt = now()
 		bot.cellsVisited = tonumber(data.cellsVisited) or 0
 		bot.statsEnd = readStats(player)
+		addEvent(bot, kind, data)
+		task.spawn(startNextPhase, player)
+		return
 	end
 
 	addEvent(bot, kind, data)
@@ -296,9 +345,9 @@ task.spawn(function()
 		if clockStart == nil and (total >= EXPECTED_BOTS or os.clock() - started > JOIN_WAIT_SECONDS) then
 			clockStart = os.clock()
 		end
-		if clockStart ~= nil and os.clock() - clockStart > TIME_LIMIT + GRACE_SECONDS then
+		if clockStart ~= nil and os.clock() - clockStart > TIME_LIMIT * PHASES + GRACE_SECONDS then
 			finish("time_limit")
-		elseif total >= EXPECTED_BOTS and done == total then
+		elseif total >= EXPECTED_BOTS and done == total and #report.bots >= EXPECTED_BOTS * PHASES then
 			finish("all_bots_done")
 		end
 	end

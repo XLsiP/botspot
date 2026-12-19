@@ -145,17 +145,19 @@ addPrompt(counter, "Shop", "Buy Speed (5 coins)").Triggered:Connect(function(pla
 	end
 end)
 
--- Bonus island across a gap that is a little too wide to jump (TRAP), with lava below.
+-- Bonus island across a gap too wide to jump (TRAP), with lava below. The gap is 18 studs (z 60 to
+-- 78). In Studio on 2026-12-19 bots jumping at the edge landed about z 69 at normal speed (16) and
+-- about z 72 with the shop's Speed (24). It was 9 studs before that day, and a bot cleared it.
 part({
 	Name = "BonusIsland",
 	Size = Vector3.new(16, 2, 16),
-	Position = Vector3.new(0, 0, 77),
+	Position = Vector3.new(0, 0, 86),
 	BrickColor = BrickColor.new("Sand yellow"),
 })
 local lava = part({
 	Name = "Lava",
-	Size = Vector3.new(120, 1, 9),
-	Position = Vector3.new(0, -6, 64.5),
+	Size = Vector3.new(120, 1, 18),
+	Position = Vector3.new(0, -6, 69),
 	BrickColor = BrickColor.new("Really red"),
 	Material = Enum.Material.Neon,
 })
@@ -168,7 +170,7 @@ end)
 local chest = part({
 	Name = "BonusChest",
 	Size = Vector3.new(3, 2, 2),
-	Position = Vector3.new(0, 2, 80),
+	Position = Vector3.new(0, 2, 89),
 	BrickColor = BrickColor.new("Gold"),
 })
 addPrompt(chest, "Bonus Chest", "Open").Triggered:Connect(function(player)

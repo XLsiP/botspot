@@ -192,7 +192,7 @@ return {
 				bot({ id = 4, statsStart = { Coins = 0 }, statsEnd = { Coins = 0 } }),
 			},
 		})
-		t.contains(lines, "Stat Coins: changed for 3 of 4 bots (-2 to +15)")
+		t.contains(lines, "Stat Coins: changed for 3 of 4 bots: 2 up (+5 to +15), 1 down (-2)")
 	end,
 
 	["says when no bot's stat changed"] = function(t)
@@ -212,7 +212,7 @@ return {
 				bot({ id = 2, statsStart = {}, statsEnd = { Coins = 5 } }),
 			},
 		})
-		t.contains(lines, "Stat Coins: changed for 1 of 1 bot (+5) (1 bot had no reading)")
+		t.contains(lines, "Stat Coins: changed for 1 of 1 bot: 1 up (+5) (1 bot had no reading)")
 	end,
 
 	["stat lines alone are not problems"] = function(t)
@@ -241,5 +241,44 @@ return {
 			lines,
 			"Gave up spots (x, z): near (8, 8) x2; near (24, 8) x1; near (40, 8) x1; 2 more elsewhere"
 		)
+	end,
+
+	["solo runs say one bot played each persona in turn"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			duration = 200,
+			timeLimit = 450,
+			endReason = "all_bots_done",
+			bots = {
+				bot({ id = 1 }),
+				bot({ id = 2, persona = "explorer" }),
+				bot({ id = 3, persona = "impatient" }),
+			},
+		})
+		t.equal(
+			lines[1],
+			"[AI Playtester] 1 bot, 3 runs (one window), 200 s (limit 450 s), ended: all_bots_done"
+		)
+		t.contains(lines, "  Run 2 (explorer):")
+	end,
+
+	["solo runs count targets by run, not by bot"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			bots = { bot({ reached = { ["Guide @ -25,10"] = 5 } }), bot({ id = 2 }) },
+			targets = { ["Guide @ -25,10"] = { kind = "prompt" } },
+		})
+		t.contains(lines, "Reached in only some runs: Guide @ -25,10 (1/2)")
+	end,
+
+	["solo stat lines say the runs share one player"] = function(t)
+		local lines = Summary.build({
+			mode = "solo",
+			bots = {
+				bot({ statsStart = { Coins = 0 }, statsEnd = { Coins = 3 } }),
+				bot({ id = 2, statsStart = { Coins = 3 }, statsEnd = { Coins = 3 } }),
+			},
+		})
+		t.contains(lines, "Stat Coins: changed for 1 of 2 runs: 1 up (+3) (runs share one player")
 	end,
 }

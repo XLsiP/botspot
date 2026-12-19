@@ -11,7 +11,7 @@ local Config = require(script.Parent.Config)
 
 local SERVER_NAME = "__PlaytesterServer"
 local CLIENT_NAME = "__PlaytesterBot"
-local REPORT_VERSION = 3
+local REPORT_VERSION = 4
 
 export type RunResult = {
 	ok: boolean,
@@ -67,16 +67,23 @@ function Runner.run(payload: Instance): RunResult
 
 	insertPayload(payload)
 
+	local solo = Config.Mode ~= "multi"
 	local args = {
 		playtester = true,
+		mode = if solo then "solo" else "multi",
 		reportVersion = REPORT_VERSION,
 		botCount = Config.BotCount,
 		timeLimit = Config.TimeLimitSeconds,
 		stallSeconds = Config.StallSeconds,
+		speed = Config.TravelSpeed,
 		personas = Config.Personas,
 	}
 
 	local ok, result = pcall(function()
+		if solo then
+			-- One Play window, the same one Studio's own Play button uses.
+			return StudioTestService:ExecutePlayModeAsync(args)
+		end
 		return StudioTestService:ExecuteMultiplayerTestAsync(Config.BotCount, args)
 	end)
 
