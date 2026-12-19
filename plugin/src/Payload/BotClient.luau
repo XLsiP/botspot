@@ -36,8 +36,10 @@ local GIVE_UP_SECONDS = if persona == "impatient" then 30 else 60
 local SPEED = math.clamp(tonumber(player:GetAttribute("PlaytesterSpeed")) or 1, 1, 4)
 STALL_SECONDS /= SPEED
 GIVE_UP_SECONDS /= SPEED
-local NEXT_PHASE_WAIT = 20
-local EXPLORER_DONE_SECONDS = 10 -- explorer with nothing left to try ends after this long with no new area -- seconds to wait for the server to hand out the next persona (solo runs)
+local NEXT_PHASE_WAIT = 20 -- seconds to wait for the server to hand out the next persona (solo runs)
+-- An explorer with no targets left ends this many seconds after it last reached one. Wandering into
+-- new areas doesn't extend it: those are progress for stalls, not something left to try.
+local EXPLORER_DONE_SECONDS = 10
 local IMPATIENT_RANGE = 120 -- studs; impatient bots ignore anything farther
 local CELL = 8 -- studs; one "area" for exploration tracking
 local REACH_DISTANCE = 10
@@ -52,6 +54,7 @@ local started = os.clock()
 local lastProgress = os.clock()
 local stallReported = false
 local running = true
+local lastReached = os.clock()
 
 local visitedCells: { [string]: boolean } = {}
 local cellsVisited = 0
@@ -436,10 +439,15 @@ walkToInner = function(goal: Vector3): (boolean, string)
 		if (root.Position - goal).Magnitude < ARRIVE_DISTANCE then
 			return true, "direct"
 		end
-		if rng:NextNumber() < 0.3 then
+		-- At an edge, jump like a player would, so a gap that can be jumped isn't reported as
+		-- impossible. Otherwise hop now and then, as players do when walking into something.
+		local toGoal = Vector3.new(goal.X - root.Position.X, 0, goal.Z - root.Position.Z)
+		local atEdge = toGoal.Magnitude > 1
+			and not groundAhead(root.Position, root.Position + toGoal.Unit * 3)
+		if atEdge or rng:NextNumber() < 0.3 then
 			humanoid.Jump = true
 		end
-		task.wait(0.3)
+		task.wait(if atEdge then 0.05 else 0.3)
 	end
 	return false, "no_path"
 end
@@ -628,7 +636,7 @@ local function playPhase()
 		end
 
 		local target = chooseTarget(knownTargets, root)
-		if persona == "explorer" and target == nil and idle > EXPLORER_DONE_SECONDS / SPEED then
+		if persona == "explorer" and target == nil and os.clock() - lastReached > EXPLORER_DONE_SECONDS then
 			-- Tried every target and wandering stopped finding new places: done, don't burn the clock.
 			finish("nothing_left_to_try")
 			break
@@ -648,6 +656,7 @@ local function playPhase()
 			end
 			if interacted then
 				reached[target.key] = true
+				lastReached = os.clock()
 				progress()
 				send("reached", {
 					target = target.key,
@@ -680,6 +689,7 @@ local function resetPhase()
 	GIVE_UP_SECONDS = (if persona == "impatient" then 30 else 60) / SPEED
 	started = os.clock()
 	lastProgress = os.clock()
+	lastReached = os.clock()
 	stallReported = false
 	visitedCells = {}
 	cellsVisited = 0
