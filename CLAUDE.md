@@ -69,7 +69,9 @@ Playtest checks unchecked, for Alex.
 **Game side**: Luau, Roblox Studio plugin, `StudioTestService` (multiplayer tests, 1 to 8 bots)
 **Tooling**: Rokit (toolchain), Rojo 7.8 (files to Studio), StyLua (format), Selene (lint),
 luau-lsp (types), Lune (unit tests outside Studio)
-**Report site (Week 1, day 4+)**: Next.js + TypeScript on Vercel; Claude API for the plain-English summary
+**Landing page**: `site/`, Next.js + TypeScript static export on Vercel. Design plan in `site/DESIGN.md`;
+follow `.claude/skills/frontend-design/SKILL.md` for any visual change.
+**Report site (later)**: Next.js + TypeScript on Vercel; Claude API for the plain-English summary
 **Later**: web-game bots (Playwright), an LLM "brain" for bots through Studio's MCP server
 
 ---
@@ -94,6 +96,7 @@ ai-playtester/
 │       ├── BotServer.luau        # becomes a Script: personas, logging, EndTest(report)
 │       └── BotClient.luau        # becomes a LocalScript: one bot's brain
 ├── testgame/src/                 # practice game with deliberate traps (built with testgame.project.json)
+├── site/                         # landing page (Next.js static export): app/, public/AIPlaytester.rbxm, DESIGN.md
 ├── tests/                        # Lune unit tests for pure modules (run.luau + *.spec.luau)
 ├── docs/
 │   ├── ships/                    # one spec per ship
@@ -128,6 +131,9 @@ stylua --check plugin testgame tests                   # format check (CI)
 selene plugin testgame                                 # lint
 rojo sourcemap plugin.project.json -o sourcemap.json && \
   luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.PluginSecurity.d.luau plugin/src   # types
+cd site && npm install && npm run dev                 # landing page at localhost:3000
+cd site && npm run plugin                             # rebuild the downloadable plugin after plugin/ changes
+cd site && npm run build                              # static export to site/out (must pass before a site PR)
 ```
 
 Type definitions: download `globalTypes.PluginSecurity.d.luau` from the luau-lsp repo's
@@ -258,5 +264,5 @@ Never read, print or commit `.env` files.
 
 ---
 
-**Last Updated**: 2026-12-18
+**Last Updated**: 2026-12-20
 **Maintained By**: Alex
