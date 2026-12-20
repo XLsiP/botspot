@@ -70,7 +70,9 @@ Playtest checks unchecked, for Alex.
 **Tooling**: Rokit (toolchain), Rojo 7.8 (files to Studio), StyLua (format), Selene (lint),
 luau-lsp (types), Lune (unit tests outside Studio)
 **Report site (Week 1, day 4+)**: Next.js + TypeScript on Vercel; Claude API for the plain-English summary
-**Later**: web-game bots (Playwright), an LLM "brain" for bots through Studio's MCP server
+**Browser games (indie version)**: `web/`, Node 22.18+ TypeScript (run directly, no build), Playwright,
+`node --test`. Rules: bots only play local games unless `--i-own-this-game`; real mouse/keyboard input only.
+**Later**: an LLM "brain" for bots, desktop games
 
 ---
 
@@ -95,6 +97,7 @@ ai-playtester/
 │       └── BotClient.luau        # becomes a LocalScript: one bot's brain
 ├── testgame/src/                 # practice game with deliberate traps (built with testgame.project.json)
 ├── tests/                        # Lune unit tests for pure modules (run.luau + *.spec.luau)
+├── web/                          # browser-game bots (indie version): src/, test/, practice-game/
 ├── docs/
 │   ├── ships/                    # one spec per ship
 │   ├── decisions.md              # why things are the way they are
@@ -128,6 +131,11 @@ stylua --check plugin testgame tests                   # format check (CI)
 selene plugin testgame                                 # lint
 rojo sourcemap plugin.project.json -o sourcemap.json && \
   luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.PluginSecurity.d.luau plugin/src   # types
+```
+
+```bash
+cd web && npm install && npm test && npm run typecheck  # browser bots: unit tests + types
+cd web && npm run practice                             # real run on the practice web game (~3 min)
 ```
 
 Type definitions: download `globalTypes.PluginSecurity.d.luau` from the luau-lsp repo's

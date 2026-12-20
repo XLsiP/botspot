@@ -10,3 +10,4 @@ node_modules/
 .DS_Store
 .claude/tmp/
 globalTypes*.d.luau
+playtester-reports/
