@@ -1,18 +1,18 @@
-// Turns the static export (out/) into one self-contained HTML file for a phone-friendly preview
+// Turns the prerendered landing page (.next/server/app/index.html) into one self-contained HTML file for a phone-friendly preview
 // (a claude.ai artifact). Next's JS is dropped and a few lines of plain JS redo the map hover.
-// Usage: npm run build && node scripts/preview-html.mjs <output.html>
+// Usage: npm run build && node scripts/preview-html.mjs <output.html>  (or: npm run preview-html)
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const out = join(import.meta.dirname, "..", "out");
+const out = join(import.meta.dirname, "..", ".next");
 // The map captions live in app/content.ts; read the FINDING_NOTES block as key: "text" pairs.
 const content = readFileSync(join(import.meta.dirname, "..", "app", "content.ts"), "utf8");
 const block = content.split("FINDING_NOTES")[1].split("};")[0];
 const FINDING_NOTES_JSON = JSON.stringify(
 	Object.fromEntries([...block.matchAll(/(\w+): "([^"]*)"/g)].map((m) => [m[1], m[2]])),
 );
-let html = readFileSync(join(out, "index.html"), "utf8");
-const cssDir = join(out, "_next", "static", "chunks");
+let html = readFileSync(join(out, "server", "app", "index.html"), "utf8");
+const cssDir = join(out, "static", "chunks");
 const css = readdirSync(cssDir, { recursive: true })
 	.filter((f) => String(f).endsWith(".css"))
 	.map((f) => readFileSync(join(cssDir, String(f)), "utf8"))

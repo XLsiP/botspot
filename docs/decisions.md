@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-20: Accounts on Supabase, billing on Stripe, plans per workspace
+Alex chose Free, Pro and Studio. Supabase gives sign-in, Postgres and row-level security in one
+service, so the rule "people only see their own reports" lives in the database and is tested
+(`npm run test:db`), not just in page code. Stripe Checkout and its billing portal mean the site
+never touches card details. A plan belongs to a workspace, not a person: everyone gets a personal
+one, and a Studio team is just a workspace with up to 5 members, so reports never move when
+someone joins a team. Uploads carry the summary lines the tool already printed, so the site can't
+show a finding the developer didn't see. The site stopped being a static export (it needs a
+server). Gave up: hosting anywhere static; one vendor fewer (Clerk + Neon was the alternative).
+
 ## 2026-12-20: The landing page ships the built plugin file
 The site is a Next.js static export in `site/` (Vercel to start). The host has no Rojo, so
 `npm run plugin` builds `site/public/AIPlaytester.rbxm` and the file is committed; rebuild it after

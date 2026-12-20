@@ -1,4 +1,5 @@
 import ReportDemo from "./ReportDemo";
+import { PLANS } from "@/lib/plans.ts";
 import { CHECKS, DOWNLOAD_URL, INSTALL, PERSONAS, RULES } from "./content";
 
 export default function Home() {
@@ -10,9 +11,8 @@ export default function Home() {
 				</a>
 				<nav aria-label="Main">
 					<a href="#install">Install</a>
-					<a href={DOWNLOAD_URL} download>
-						Download
-					</a>
+					<a href="#pricing">Pricing</a>
+					<a href="/login">Sign in</a>
 				</nav>
 			</header>
 
@@ -87,6 +87,40 @@ export default function Home() {
 					<a className="button" href={DOWNLOAD_URL} download>
 						Download the plugin
 					</a>
+				</section>
+
+				<section className="section" id="pricing" aria-labelledby="pricing-title">
+					<h2 id="pricing-title">Pricing</h2>
+					<p className="section-lede">
+						The bots are free to run. Pay when you want your reports kept online, with the history of every run
+						and a place your team can read them.
+					</p>
+					<div className="plans">
+						{Object.values(PLANS).map((p) => (
+							<div key={p.id} className={p.id === "pro" ? "plan plan-pro" : "plan"}>
+								<h3>{p.name}</h3>
+								<p className="plan-price">
+									{p.priceMonthly === 0 ? "Free" : `$${p.priceMonthly}`}
+									{p.priceMonthly ? <span> a month</span> : null}
+								</p>
+								<p className="muted">{p.blurb}</p>
+								<ul>
+									{p.features.map((f) => (
+										<li key={f}>{f}</li>
+									))}
+								</ul>
+								{p.id === "free" ? (
+									<a className="button secondary" href={DOWNLOAD_URL} download>
+										Download the plugin
+									</a>
+								) : (
+									<a className="button" href="/login?next=/dashboard">
+										Start {p.name}
+									</a>
+								)}
+							</div>
+						))}
+					</div>
 				</section>
 
 				<section className="section rules" aria-labelledby="rules">

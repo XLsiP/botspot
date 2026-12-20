@@ -1,0 +1,78 @@
+-- Run: see site/supabase/tests/run.sh. Each check raises if the policy is wrong.
+\set ON_ERROR_STOP 1
+insert into auth.users values
+	('00000000-0000-0000-0000-00000000000a', 'Ana@Example.com'),
+	('00000000-0000-0000-0000-00000000000b', 'bo@example.com');
+
+-- Ana owns a team; invite Cy before Cy signs up, and Bo (already a user).
+do $$ declare ws uuid; begin
+	insert into public.workspaces (name, created_by, plan) values ('Ana Studio', '00000000-0000-0000-0000-00000000000a', 'studio') returning id into ws;
+	insert into public.workspace_members values (ws, '00000000-0000-0000-0000-00000000000a', 'owner', 'ana@example.com');
+	insert into public.workspace_invites (workspace_id, email, invited_by) values (ws, 'cy@example.com', '00000000-0000-0000-0000-00000000000a');
+	insert into public.workspace_invites (workspace_id, email, invited_by) values (ws, 'bo@example.com', '00000000-0000-0000-0000-00000000000a');
+	insert into public.reports (workspace_id, platform, game, summary, raw) values (ws, 'roblox', 'Obby', '["a"]', '{}');
+end $$;
+insert into auth.users values ('00000000-0000-0000-0000-00000000000c', 'CY@example.com');
+
+create function pg_temp.check(ok boolean, what text) returns void language plpgsql as $$
+begin if not ok then raise exception 'FAIL: %', what; end if; raise notice 'ok: %', what; end $$;
+
+select pg_temp.check((select count(*) from public.workspaces where personal) = 3, 'every new user gets a personal workspace');
+select pg_temp.check((select count(*) from public.workspace_members m join public.workspaces w on w.id = m.workspace_id
+	where w.name = 'Ana Studio' and m.user_id = '00000000-0000-0000-0000-00000000000c') = 1, 'a pending invite is accepted at sign-up');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+select pg_temp.check((select count(*) from public.workspaces) = 1, 'Bo sees only his personal workspace before accepting');
+select pg_temp.check((select count(*) from public.reports) = 0, 'Bo cannot read the team report');
+select public.accept_my_invites();
+select pg_temp.check((select count(*) from public.workspaces) = 2, 'Bo joins the team on sign-in');
+select pg_temp.check((select count(*) from public.reports) = 1, 'Bo now reads the team report');
+select pg_temp.check((select count(*) from public.workspace_invites) = 0, 'members cannot read invites');
+
+do $$ begin
+	insert into public.reports (workspace_id, platform, game, summary, raw)
+	select id, 'web', 'x', '[]', '{}' from public.workspaces limit 1;
+	raise exception 'FAIL: a client inserted a report';
+exception when insufficient_privilege then raise notice 'ok: clients cannot insert reports';
+end $$;
+
+do $$ begin
+	update public.workspaces set plan = 'studio';
+	if exists (select 1 from public.workspaces where personal and plan = 'studio') then
+		raise exception 'FAIL: a client changed its plan';
+	end if;
+	raise notice 'ok: clients cannot change their plan';
+end $$;
+
+do $$ declare ws uuid; begin
+	select id into ws from public.workspaces where personal;
+	insert into public.api_keys (workspace_id, created_by, name, prefix, key_hash)
+	values (ws, '00000000-0000-0000-0000-00000000000b', 'laptop', 'apt_abcd', 'h1');
+	raise notice 'ok: members create keys';
+end $$;
+do $$ begin
+	update public.api_keys set key_hash = 'stolen';
+	raise exception 'FAIL: a client changed a key hash';
+exception when insufficient_privilege then raise notice 'ok: only revoked_at can change on a key';
+end $$;
+update public.api_keys set revoked_at = now();
+
+-- Bo cannot remove the owner; Ana can remove Bo.
+delete from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+select pg_temp.check((select count(*) from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a' and role = 'owner') = 2, 'members cannot remove the owner');
+
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+delete from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000b'
+	and workspace_id = (select id from public.workspaces where name = 'Ana Studio');
+select pg_temp.check((select count(*) from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000b') = 0, 'owners remove members');
+select pg_temp.check((select count(*) from public.workspace_invites) = 0, 'owner reads invites (none left)');
+delete from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a';
+reset role;
+select pg_temp.check((select count(*) from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a') = 2, 'owners cannot remove themselves');
+
+set role anon;
+select set_config('request.jwt.claim.sub', '', false);
+select pg_temp.check((select count(*) from public.reports) = 0, 'signed-out visitors read nothing');

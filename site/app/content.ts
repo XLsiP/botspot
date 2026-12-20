@@ -103,5 +103,5 @@ export const RULES: string[] = [
 	"Bots play like people: walking, jumping, holding prompts. No exploit tools.",
 	"Your place is the same after a run as before. Everything the plugin adds is removed, even when a run fails.",
 	"Every line in a report comes from something a bot actually did.",
-	"Reports stay on your computer.",
+	"Reports stay on your computer unless you upload them. Uploads go only to your own account.",
 ];
