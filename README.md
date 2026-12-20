@@ -42,3 +42,6 @@ servers. Details in `CLAUDE.md` and `docs/decisions.md`.
 The landing page lives in `site/` (Next.js). `cd site && npm install && npm run dev`, then open
 http://localhost:3000. After changing the plugin, run `npm run plugin` there so the Download button
 serves the new build.
+
+Accounts, subscriptions and cloud reports need Supabase and Stripe: see `docs/cloud-setup.md`.
+Without them the landing page still works and sign-in says it isn't set up.

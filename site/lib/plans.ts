@@ -1,0 +1,62 @@
+// Plans and what each one allows. Prices are shown on the landing page; the Stripe price ids that
+// charge for them come from env (STRIPE_PRICE_PRO, STRIPE_PRICE_STUDIO). Change prices here AND in Stripe.
+
+export type PlanId = "free" | "pro" | "studio";
+
+export type Plan = {
+	id: PlanId;
+	name: string;
+	priceMonthly: number;
+	blurb: string;
+	features: string[];
+	cloudReports: boolean;
+	seats: number;
+};
+
+export const PLANS: Record<PlanId, Plan> = {
+	free: {
+		id: "free",
+		name: "Free",
+		priceMonthly: 0,
+		blurb: "For trying it on your own game.",
+		features: ["Unlimited bot runs in Studio and the browser", "Reports in your Output window and on disk"],
+		cloudReports: false,
+		seats: 1,
+	},
+	pro: {
+		id: "pro",
+		name: "Pro",
+		priceMonthly: 12,
+		blurb: "For a solo developer shipping updates.",
+		features: [
+			"Everything in Free",
+			"Upload reports to your account",
+			"Full report history for every game",
+		],
+		cloudReports: true,
+		seats: 1,
+	},
+	studio: {
+		id: "studio",
+		name: "Studio",
+		priceMonthly: 29,
+		blurb: "For a small team working on the same games.",
+		features: ["Everything in Pro", "A shared team space for up to 5 people", "Everyone sees every upload"],
+		cloudReports: true,
+		seats: 5,
+	},
+};
+
+// Stripe statuses that keep a paid plan's features on. past_due keeps them during Stripe's retries.
+const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
+
+export function effectivePlan(ws: { plan: string; subscription_status: string | null }): Plan {
+	if (ws.plan === "pro" || ws.plan === "studio") {
+		if (ws.subscription_status && PAID_STATUSES.has(ws.subscription_status)) return PLANS[ws.plan];
+	}
+	return PLANS.free;
+}
+
+export function isPaidPlan(id: string): id is "pro" | "studio" {
+	return id === "pro" || id === "studio";
+}

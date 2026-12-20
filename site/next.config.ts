@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
-// Static export: the landing page is plain files, so it can be hosted anywhere (Vercel to start).
+// Runs on Vercel: the landing page is prerendered, accounts, billing and the upload API run on the server.
 const nextConfig: NextConfig = {
-	output: "export",
 	images: { unoptimized: true },
 };
 

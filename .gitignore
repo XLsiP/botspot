@@ -11,3 +11,4 @@ node_modules/
 .claude/tmp/
 globalTypes*.d.luau
 !site/public/AIPlaytester.rbxm
+!site/.env.example
