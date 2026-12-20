@@ -75,7 +75,9 @@ follow `.claude/skills/frontend-design/SKILL.md` for any visual change. Setup: `
 Next 16 differs from older versions (`proxy.ts`, async `params`/`cookies()`): read
 `site/node_modules/next/dist/docs/` before using a Next API.
 **Later**: Claude API for a plain-English summary on the site
-**Later**: web-game bots (Playwright), an LLM "brain" for bots through Studio's MCP server
+**Browser games (indie version)**: `web/`, Node 22.18+ TypeScript (run directly, no build), Playwright,
+`node --test`. Rules: bots only play local games unless `--i-own-this-game`; real mouse/keyboard input only.
+**Later**: an LLM "brain" for bots, desktop games
 
 ---
 
@@ -101,6 +103,7 @@ ai-playtester/
 ├── testgame/src/                 # practice game with deliberate traps (built with testgame.project.json)
 ├── site/                         # website: app/ (pages, API), lib/ (plans, upload, billing), supabase/ (SQL + tests)
 ├── tests/                        # Lune unit tests for pure modules (run.luau + *.spec.luau)
+├── web/                          # browser-game bots (indie version): src/, test/, practice-game/
 ├── docs/
 │   ├── ships/                    # one spec per ship
 │   ├── decisions.md              # why things are the way they are
@@ -138,6 +141,11 @@ cd site && npm install && npm run dev                 # landing page at localhos
 cd site && npm run plugin                             # rebuild the downloadable plugin after plugin/ changes
 cd site && npm test && npm run build                  # site unit tests + build (must pass before a site PR)
 cd site && npm run test:db                            # migration + permission checks on a local Postgres
+```
+
+```bash
+cd web && npm install && npm test && npm run typecheck  # browser bots: unit tests + types
+cd web && npm run practice                             # real run on the practice web game (~3 min)
 ```
 
 Type definitions: download `globalTypes.PluginSecurity.d.luau` from the luau-lsp repo's

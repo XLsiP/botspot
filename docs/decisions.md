@@ -2,6 +2,29 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-20: One product, a thin adapter per platform, shared brain and report
+Alex asked whether Roblox and indie games could be one tool. The parts that touch the game can't be
+shared (a Studio plugin in Luau vs. a browser driven by Playwright), but everything after that can:
+personas, "progress/stall/gave up", the report and the summary. So each platform gets a small
+adapter and the rest becomes one core. Gave up: a single install for both, for now.
+
+## 2026-12-20: The indie version starts with browser games
+Most vibe-coded games run in a browser, and Godot, Unity and GameMaker export to HTML5, so one
+Playwright adapter reaches all of them. Desktop builds would need OS-level input and window
+capture (later ship). Gave up: native .exe/.app games for now.
+
+## 2026-12-20: Web bots see the screen, not the game's code
+With no engine to read, a web bot judges progress by new screens (32x18 brightness grid, ignoring
+cells that move on their own) and learns controls by watching what changes when it holds a key.
+An optional one-line hook (`window.playtester?.emit`) adds deaths and goals. Reading game state
+from JS objects was rejected: every engine stores it differently, and it's how cheats work.
+Gave up: deaths and "never reached" in games without the hook.
+
+## 2026-12-20: Web bots only play local games unless the owner says otherwise
+A folder is served on 127.0.0.1; a URL must be localhost unless `--i-own-this-game` is passed. Same
+rule as Studio-only on Roblox: bots play the developer's own game, never someone else's live site.
+Gave up: zero-friction testing of a deployed itch.io page (one flag).
+
 ## 2026-12-20: Accounts on Supabase, billing on Stripe, plans per workspace
 Alex chose Free, Pro and Studio. Supabase gives sign-in, Postgres and row-level security in one
 service, so the rule "people only see their own reports" lives in the database and is tested

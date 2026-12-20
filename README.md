@@ -27,6 +27,11 @@ rojo build testgame.project.json -o testgame.rbxl           # builds the practic
 The practice game has traps on purpose (a jump that's too far, a buggy chest, a Shop button off screen, a tiny
 help button). The report should find all of them. See `docs/ships/001-first-bot-run.md` for the full checklist.
 
+## Browser games
+
+There's a version for browser games too (Phaser, Three.js, Godot/Unity web exports...). See
+[`web/README.md`](web/README.md).
+
 ## Settings
 
 Edit `plugin/src/Config.luau` (bot count, time limit, stall time, personas), then rebuild the plugin.

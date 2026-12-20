@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Star Hop (AI Playtester practice game)</title>
+<!--
+  A tiny platformer with deliberate traps. The web bots must catch every one of them.
+  TRAP: arrows   - only WASD moves; arrow keys do nothing
+  TRAP: pit      - the gap after the first platform is too wide to jump; deaths at "pit", Star never reached
+  TRAP: chest    - touching the chest throws "Cannot read properties of undefined (reading 'gems')"
+  TRAP: sfx      - sfx/jump.mp3 does not exist (404)
+  TRAP: settings - the Settings button is 18x18 px (small to tap)
+  TRAP: shop     - the Shop button hangs off the right edge
+  TRAP: phone    - the canvas is 800 px wide and doesn't shrink on a phone
+-->
+<style>
+  body { margin: 0; background: #1d2433; font-family: system-ui, sans-serif; color: #fff; overflow-x: auto; }
+  #stage { position: relative; width: 800px; height: 450px; margin: 24px auto; }
+  canvas { display: block; width: 800px; height: 450px; background: #8fd3ff; }
+  #title { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: rgba(20, 28, 45, 0.85); }
+  #title[hidden] { display: none; }
+  #title h1 { margin: 0; font-size: 40px; }
+  #play { font-size: 22px; padding: 12px 40px; border: 0; border-radius: 8px; background: #ffcc33; cursor: pointer; }
+  /* TRAP: settings */
+  #settings { position: absolute; top: 8px; left: 8px; width: 18px; height: 18px; padding: 0; font-size: 12px; border: 0; border-radius: 3px; }
+  /* TRAP: shop */
+  #shop { position: fixed; top: 8px; right: -46px; width: 90px; height: 34px; border: 0; border-radius: 6px; background: #6ee07a; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="800" height="450"></canvas>
+  <button id="settings" aria-label="Settings">⚙</button>
+  <button id="shop">Shop</button>
+  <div id="title" hidden>
+    <h1>Star Hop</h1>
+    <button id="play">Play</button>
+  </div>
+</div>
+<script>
+"use strict";
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const title = document.getElementById("title");
+const hook = (kind, data) => window.playtester?.emit(kind, data);
+
+// TRAP: sfx
+const jumpSound = new Audio("sfx/jump.mp3");
+jumpSound.preload = "auto";
+jumpSound.load();
+
+const GROUND_Y = 360;
+const platforms = [
+  { x: 0, w: 420 },
+  // TRAP: pit (gap 420..600 = 180 px; a full-speed jump covers about 130 px)
+  { x: 600, w: 500 },
+];
+const coin = { x: 160, taken: false };
+const chest = { x: 300 };
+const star = { x: 1000 };
+const player = { x: 40, y: GROUND_Y - 30, vx: 0, vy: 0, onGround: true };
+const keys = {};
+let state = "loading";
+let touchingChest = false;
+let loaded = 0;
+
+addEventListener("keydown", (e) => { keys[e.code] = true; });
+addEventListener("keyup", (e) => { keys[e.code] = false; });
+
+function respawn() {
+  player.x = 40; player.y = GROUND_Y - 30; player.vx = 0; player.vy = 0;
+}
+
+function start() {
+  document.activeElement?.blur();
+  title.hidden = true;
+  state = "playing";
+  respawn();
+  hook("goal", { where: "Coin" });
+  hook("goal", { where: "Chest" });
+  hook("goal", { where: "Star" });
+}
+document.getElementById("play").addEventListener("click", start);
+
+function openChest(save) {
+  // TRAP: chest (save.rewards is never set)
+  return save.rewards.gems + 10;
+}
+
+function onPlatform(x) {
+  return platforms.some((p) => x + 20 > p.x && x < p.x + p.w);
+}
+
+function update(dt) {
+  if (state !== "playing") return;
+  // TRAP: arrows (only WASD and Space)
+  const speed = 180;
+  player.vx = (keys.KeyD ? speed : 0) - (keys.KeyA ? speed : 0);
+  if ((keys.Space || keys.KeyW) && player.onGround) {
+    player.vy = -330;
+    player.onGround = false;
+    jumpSound.play().catch(() => {});
+  }
+  player.vy += 900 * dt;
+  player.x = Math.max(0, player.x + player.vx * dt);
+  player.y += player.vy * dt;
+  if (player.y >= GROUND_Y - 30 && onPlatform(player.x) && player.vy >= 0 && player.y < GROUND_Y) {
+    player.y = GROUND_Y - 30; player.vy = 0; player.onGround = true;
+  } else if (!onPlatform(player.x) || player.y < GROUND_Y - 30) {
+    player.onGround = false;
+  }
+  if (player.y > 470) {
+    hook("death", { where: "pit" });
+    respawn();
+  }
+  if (!coin.taken && Math.abs(player.x - coin.x) < 24 && player.y > GROUND_Y - 80) {
+    coin.taken = true;
+    hook("reached", { where: "Coin" });
+    hook("score", { value: 1 });
+  }
+  const atChest = Math.abs(player.x - chest.x) < 28 && player.onGround;
+  const justArrived = atChest && !touchingChest;
+  touchingChest = atChest;
+  if (justArrived) {
+    hook("reached", { where: "Chest" });
+    openChest({});
+  }
+  if (Math.abs(player.x - star.x) < 24) {
+    hook("reached", { where: "Star" });
+  }
+}
+
+function draw() {
+  const camX = Math.max(0, player.x - 300);
+  ctx.fillStyle = "#8fd3ff";
+  ctx.fillRect(0, 0, 800, 450);
+  // hills, so the screen changes as the camera scrolls
+  ctx.fillStyle = "#b9e6a7";
+  for (let i = 0; i < 12; i++) {
+    const hx = i * 160 - camX * 0.5;
+    ctx.beginPath(); ctx.arc(hx, GROUND_Y, 70 + (i % 3) * 25, Math.PI, 0); ctx.fill();
+  }
+  ctx.fillStyle = "#e0552b";
+  ctx.fillRect(0, GROUND_Y + 40, 800, 50);
+  ctx.fillStyle = "#5b3a1e";
+  for (const p of platforms) ctx.fillRect(p.x - camX, GROUND_Y, p.w, 90);
+  if (!coin.taken) { ctx.fillStyle = "#ffd700"; ctx.beginPath(); ctx.arc(coin.x - camX + 10, GROUND_Y - 40, 10, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#8b5a2b"; ctx.fillRect(chest.x - camX, GROUND_Y - 26, 34, 26);
+  ctx.fillStyle = "#fff35c"; ctx.font = "36px sans-serif"; ctx.fillText("★", star.x - camX, GROUND_Y - 20);
+  ctx.fillStyle = "#3355ff"; ctx.fillRect(player.x - camX, player.y, 20, 30);
+  if (state === "loading") {
+    ctx.fillStyle = "#1d2433"; ctx.fillRect(0, 0, 800, 450);
+    ctx.fillStyle = "#fff"; ctx.font = "20px sans-serif"; ctx.fillText("Loading " + Math.round(loaded * 100) + "%", 340, 230);
+  }
+}
+
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (state === "loading") {
+    loaded = Math.min(1, loaded + dt / 1.5);
+    if (loaded >= 1) { state = "title"; title.hidden = false; }
+  }
+  draw();
+  update(dt);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

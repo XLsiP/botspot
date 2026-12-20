@@ -1,0 +1,22 @@
+{
+  "name": "ai-playtester-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bots play your browser game like brand-new players and report where they get stuck, quit or hit errors.",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "bin": { "ai-playtester-web": "src/cli.ts" },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "practice": "node src/cli.ts practice-game",
+    "practice:watch": "node src/cli.ts practice-game --headed"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.9.0"
+  }
+}
