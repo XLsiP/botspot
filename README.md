@@ -41,3 +41,12 @@ Edit `plugin/src/Config.luau` (bot count, time limit, stall time, personas), the
 The plugin copies two scripts into your place, starts a Studio multiplayer test with
 `StudioTestService`, collects what the bots did, and removes the scripts again. Nothing runs on live
 servers. Details in `CLAUDE.md` and `docs/decisions.md`.
+
+## Website
+
+The landing page lives in `site/` (Next.js). `cd site && npm install && npm run dev`, then open
+http://localhost:3000. After changing the plugin, run `npm run plugin` there so the Download button
+serves the new build.
+
+Accounts, subscriptions and cloud reports need Supabase and Stripe: see `docs/cloud-setup.md`.
+Without them the landing page still works and sign-in says it isn't set up.

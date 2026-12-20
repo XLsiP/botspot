@@ -25,6 +25,24 @@ A folder is served on 127.0.0.1; a URL must be localhost unless `--i-own-this-ga
 rule as Studio-only on Roblox: bots play the developer's own game, never someone else's live site.
 Gave up: zero-friction testing of a deployed itch.io page (one flag).
 
+## 2026-12-20: Accounts on Supabase, billing on Stripe, plans per workspace
+Alex chose Free, Pro and Studio. Supabase gives sign-in, Postgres and row-level security in one
+service, so the rule "people only see their own reports" lives in the database and is tested
+(`npm run test:db`), not just in page code. Stripe Checkout and its billing portal mean the site
+never touches card details. A plan belongs to a workspace, not a person: everyone gets a personal
+one, and a Studio team is just a workspace with up to 5 members, so reports never move when
+someone joins a team. Uploads carry the summary lines the tool already printed, so the site can't
+show a finding the developer didn't see. The site stopped being a static export (it needs a
+server). Gave up: hosting anywhere static; one vendor fewer (Clerk + Neon was the alternative).
+
+## 2026-12-20: The landing page ships the built plugin file
+The site is a Next.js static export in `site/` (Vercel to start). The host has no Rojo, so
+`npm run plugin` builds `site/public/AIPlaytester.rbxm` and the file is committed; rebuild it after
+any change to `plugin/`. The page's example report is copied from what `Summary.luau` prints for
+the practice game, so it can't claim a finding the tool doesn't make. Design rules come from
+Anthropic's frontend-design skill, vendored in `.claude/skills/frontend-design/` (Apache 2.0).
+Gave up: a download that's always current (Creator Store or release builds can replace this later).
+
 ## 2026-12-19: Bots jump with ChangeState, and jump gaps at the edge
 `Humanoid.Jump = true` from a LocalScript did nothing in Studio (the default control script resets
 it), and the path planner routes down into pits, so bots walked into the lava without ever jumping.

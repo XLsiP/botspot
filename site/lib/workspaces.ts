@@ -1,0 +1,40 @@
+import "server-only";
+import { notFound } from "next/navigation";
+import { createClient, currentUser } from "./supabase/server.ts";
+import { effectivePlan, type Plan } from "./plans.ts";
+
+export type Workspace = {
+	id: string;
+	name: string;
+	personal: boolean;
+	plan: string;
+	subscription_status: string | null;
+	current_period_end: string | null;
+	stripe_customer_id: string | null;
+};
+
+export type WorkspaceView = Workspace & { effective: Plan; role: "owner" | "member" };
+
+const COLUMNS = "id, name, personal, plan, subscription_status, current_period_end, stripe_customer_id";
+
+export async function myWorkspaces(): Promise<Workspace[]> {
+	const supabase = await createClient();
+	const { data, error } = await supabase.from("workspaces").select(COLUMNS).order("created_at");
+	if (error) throw new Error(`Could not load workspaces: ${error.message}`);
+	return data as Workspace[];
+}
+
+// The workspace in the URL, checked against the signed-in user's memberships (RLS hides others).
+export async function requireWorkspace(id: string): Promise<WorkspaceView> {
+	const user = await currentUser();
+	if (!user) notFound();
+	if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+	const supabase = await createClient();
+	const [{ data: ws }, { data: me }] = await Promise.all([
+		supabase.from("workspaces").select(COLUMNS).eq("id", id).maybeSingle(),
+		supabase.from("workspace_members").select("role").eq("workspace_id", id).eq("user_id", user.id).maybeSingle(),
+	]);
+	if (!ws || !me) notFound();
+	const w = ws as Workspace;
+	return { ...w, effective: effectivePlan(w), role: me.role as "owner" | "member" };
+}

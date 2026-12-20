@@ -69,7 +69,12 @@ Playtest checks unchecked, for Alex.
 **Game side**: Luau, Roblox Studio plugin, `StudioTestService` (multiplayer tests, 1 to 8 bots)
 **Tooling**: Rokit (toolchain), Rojo 7.8 (files to Studio), StyLua (format), Selene (lint),
 luau-lsp (types), Lune (unit tests outside Studio)
-**Report site (Week 1, day 4+)**: Next.js + TypeScript on Vercel; Claude API for the plain-English summary
+**Website**: `site/`, Next.js 16 + TypeScript on Vercel: landing page, accounts (Supabase), billing
+(Stripe: Free, Pro, Studio), report upload API and report history. Design plan in `site/DESIGN.md`;
+follow `.claude/skills/frontend-design/SKILL.md` for any visual change. Setup: `docs/cloud-setup.md`.
+Next 16 differs from older versions (`proxy.ts`, async `params`/`cookies()`): read
+`site/node_modules/next/dist/docs/` before using a Next API.
+**Later**: Claude API for a plain-English summary on the site
 **Browser games (indie version)**: `web/`, Node 22.18+ TypeScript (run directly, no build), Playwright,
 `node --test`. Rules: bots only play local games unless `--i-own-this-game`; real mouse/keyboard input only.
 **Later**: an LLM "brain" for bots, desktop games
@@ -96,6 +101,7 @@ ai-playtester/
 │       ├── BotServer.luau        # becomes a Script: personas, logging, EndTest(report)
 │       └── BotClient.luau        # becomes a LocalScript: one bot's brain
 ├── testgame/src/                 # practice game with deliberate traps (built with testgame.project.json)
+├── site/                         # website: app/ (pages, API), lib/ (plans, upload, billing), supabase/ (SQL + tests)
 ├── tests/                        # Lune unit tests for pure modules (run.luau + *.spec.luau)
 ├── web/                          # browser-game bots (indie version): src/, test/, practice-game/
 ├── docs/
@@ -131,6 +137,10 @@ stylua --check plugin testgame tests                   # format check (CI)
 selene plugin testgame                                 # lint
 rojo sourcemap plugin.project.json -o sourcemap.json && \
   luau-lsp analyze --sourcemap=sourcemap.json --definitions=globalTypes.PluginSecurity.d.luau plugin/src   # types
+cd site && npm install && npm run dev                 # landing page at localhost:3000
+cd site && npm run plugin                             # rebuild the downloadable plugin after plugin/ changes
+cd site && npm test && npm run build                  # site unit tests + build (must pass before a site PR)
+cd site && npm run test:db                            # migration + permission checks on a local Postgres
 ```
 
 ```bash
@@ -197,6 +207,8 @@ end,
 
 - **Report format** is versioned (`version` in the JSON). Changing a key means bumping the
   version and updating `docs/report-format.md`, `Summary.luau`, and the site in the same ship.
+- **Uploads** (`docs/upload-api.md`) carry the summary lines the tool printed; the site shows them
+  as text and never computes findings of its own. Uploading is always the developer's choice.
 - **Progress** for a bot = a new 8-stud area visited, a target reached, or a leaderstats change.
   **Stall** = no progress for `StallSeconds`. **Gave up** = no progress for 60 s (30 s impatient).
 - **Targets** are what a new player would walk to: enabled ProximityPrompts, NPC Humanoids,
@@ -232,12 +244,9 @@ Reproduce it in the practice game first (add a trap if needed), then fix the roo
 
 ## Environment Variables
 
-None for the plugin. The report site (later) will use:
-
-```bash
-ANTHROPIC_API_KEY=...       # summary writing
-REPORT_UPLOAD_SECRET=...    # shared secret the plugin sends with uploads
-```
+None for the plugin. The site's are listed in `site/.env.example` and explained in
+`docs/cloud-setup.md` (Supabase URL and keys, Stripe keys and price ids, site URL). Uploads use
+per-workspace keys made in the site's Settings, never a shared secret.
 
 Never read, print or commit `.env` files.
 
@@ -266,5 +275,5 @@ Never read, print or commit `.env` files.
 
 ---
 
-**Last Updated**: 2026-12-18
+**Last Updated**: 2026-12-20
 **Maintained By**: Alex
