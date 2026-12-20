@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-20: The landing page ships the built plugin file
+The site is a Next.js static export in `site/` (Vercel to start). The host has no Rojo, so
+`npm run plugin` builds `site/public/AIPlaytester.rbxm` and the file is committed; rebuild it after
+any change to `plugin/`. The page's example report is copied from what `Summary.luau` prints for
+the practice game, so it can't claim a finding the tool doesn't make. Design rules come from
+Anthropic's frontend-design skill, vendored in `.claude/skills/frontend-design/` (Apache 2.0).
+Gave up: a download that's always current (Creator Store or release builds can replace this later).
+
 ## 2026-12-19: Bots jump with ChangeState, and jump gaps at the edge
 `Humanoid.Jump = true` from a LocalScript did nothing in Studio (the default control script resets
 it), and the path planner routes down into pits, so bots walked into the lava without ever jumping.
