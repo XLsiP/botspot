@@ -34,7 +34,7 @@ export default function Home() {
 						</div>
 					</div>
 					<ReportDemo />
-					<p className="hint">Point at a line of the report to see it on the map.</p>
+					<p className="hint">Point at or tap a line of the report to see it on the map.</p>
 					</div>
 				</section>
 
