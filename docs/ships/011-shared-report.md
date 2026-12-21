@@ -1,6 +1,6 @@
 # Ship 011: One shared report for Roblox and web
 
-Status: in-progress
+Status: done (awaiting review)
 
 ## Goal
 The Roblox plugin and the web runner write the same report shape (version 5), and both summaries
