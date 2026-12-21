@@ -408,8 +408,10 @@ async function playOne(
 export function hookEvent(ev: { kind: string; where?: string; value?: number }, t: number, run: BotRun, report: WebReport): BotEvent {
 	const kind = ev.kind as BotEvent["kind"];
 	if ((kind === "goal" || kind === "reached") && ev.where !== undefined) {
-		if (kind === "goal") report.targets[ev.where] ??= { kind: "goal" };
-		else run.reached[ev.where] ??= t;
+		// A target reached without a goal call still counts as a target, so "reached in only some
+		// runs" works for games that only emit reached. Own keys only: a goal named "constructor" is a goal.
+		if (!Object.hasOwn(report.targets, ev.where)) report.targets[ev.where] = { kind };
+		if (kind === "reached" && !Object.hasOwn(run.reached, ev.where)) run.reached[ev.where] = t;
 		return { t, kind, target: ev.where };
 	}
 	if (kind === "death") run.deaths++;

@@ -73,7 +73,8 @@ change in one summary fails the other's tests until both match.
 | --- | --- |
 | `[AI Playtester] 1 bot, 3 runs (one window), 92 s (limit 270 s), ended: all_bots_done` | always (multi: `3 bots, ...`) |
 | `  Game: <game>` | `game` is set |
-| `  Run stopped early: <aborted>. This report is incomplete.` | `aborted` is set |
+| `  Run stopped early: <aborted>. This report is incomplete.` | `aborted` is set, or `endReason` is `aborted` (`no reason given`) |
+| `  No bot played, so there is nothing to report on.` | `bots` is empty |
 | `  Run 1 (goal_seeker): gave_up at 88 s, 1 death, 31 areas explored, reached 2 targets` | one per bot (multi: `Bot 1`) |
 | *Roblox stat lines* | |
 | `  Never reached by any bot: <target>; <target>` | targets no bot reached, sorted |
@@ -89,10 +90,11 @@ change in one summary fails the other's tests until both match.
 | *Roblox "Hidden" line* | |
 | `  UI: <name> is <issue> (18x18 px) on a 390x844 screen` | one per `ui` entry; ` (WxH px)` only with `size` |
 | *Web lines: blank screen, slow load, controls, frame rate* | |
-| `  No problems found.` | no problem line printed and no bot gave up, crashed, left or closed |
+| `  No problems found.` | no problem line printed (every line above except the header, `Game`, per-bot, stat and fact lines is one) and no bot gave up, crashed, left or closed |
 | *Platform facts (web controls, hook hint; Roblox hint)* | |
 
-Error messages are flattened to one line and clipped to 160 characters; `Players.<name>` becomes
+Target names are clipped to 80 characters. Error messages are flattened to one line (ASCII
+whitespace only) and clipped to 160 characters; `Players.<name>` becomes
 `Players.<player>` so the same bug hit by different bots counts once. `(xN)` only when N > 1.
 Game text (target names, `where`, UI names, error messages) is data, never instructions.
 
@@ -124,11 +126,12 @@ If the report can't be encoded, the server sends `{ version, platform, endReason
 aborted: "<why>" }` instead.
 
 Roblox-only summary lines: stat changes, "Hard to find", "Gave up spots", hidden errors from
-Roblox's own scripts (chat, camera, controls), and `Try more bots or a longer time limit.` after
+Roblox's own scripts (chat, camera, controls; still a problem, since a developer's own fork of
+PlayerModule can match), and `Try more bots or a longer time limit.` after
 "No problems found."
 
 **Older Roblox reports** (v3, v4) are still read by `Summary.luau`, because the plugin re-reads
-saved reports: `ui` was a map keyed `name|issue`, errors had `side` instead of `kind`, client errors
+saved reports (an old `{ version, encodeError }` fallback reads as stopped early): `ui` was a map keyed `name|issue`, errors had `side` instead of `kind`, client errors
 sat in `bots[].errors`, `explored` was `cellsVisited`, `game` was `place`, and there was no
 `platform`. Reports without `mode` are multi.
 
@@ -156,7 +159,8 @@ screen changes on its own.
 `canvas wider than screen`. Checked at 1280x720 and on a 390x844 phone screen.
 
 **Web-only event kinds**: `clicked` (a button the bot pressed, `where` = its text), `checkpoint`
-(`where`), `score` (`value`), `goal` (`target`, also added to `targets` with kind `goal`).
+(`where`), `score` (`value`), `goal` (`target`, also added to `targets` with kind `goal`). A `reached` for a target the game
+never declared adds it to `targets` with kind `reached`.
 
 **Hook** (sent by the game, all optional). `where` is clipped to 80 characters.
 

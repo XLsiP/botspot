@@ -303,10 +303,18 @@ function Summary.build(report: any): { string }
 	if type(game) == "string" and game ~= "" then
 		add("  Game: " .. clip(game, 100))
 	end
-	if type(report.aborted) == "string" then
-		addProblem(
-			string.format("  Run stopped early: %s. This report is incomplete.", clip(report.aborted, 160))
-		)
+	-- A report that stopped early never reads as clean. Older Roblox reports said so with encodeError.
+	local aborted = if type(report.aborted) == "string"
+		then report.aborted
+		elseif type(report.encodeError) == "string" then "the report could not be encoded: "
+			.. report.encodeError
+		elseif report.endReason == "aborted" then "no reason given"
+		else nil
+	if aborted then
+		addProblem(string.format("  Run stopped early: %s. This report is incomplete.", clip(aborted, 160)))
+	end
+	if botCount == 0 then
+		addProblem("  No bot played, so there is nothing to report on.")
 	end
 
 	-- One line per bot.
@@ -349,10 +357,13 @@ function Summary.build(report: any): { string }
 		if reachedBy == 0 then
 			table.insert(never, name)
 		elseif reachedBy < botCount then
-			table.insert(some, string.format("%s (%d/%d)", name, reachedBy, botCount))
+			table.insert(some, string.format("%s (%d/%d)", clip(name, 80), reachedBy, botCount))
 		end
 	end
 	if #never > 0 then
+		for i, name in never do
+			never[i] = clip(name, 80)
+		end
 		addProblem("  Never reached by any bot: " .. table.concat(never, "; "))
 	end
 	if #some > 0 then
@@ -502,7 +513,10 @@ function Summary.build(report: any): { string }
 		end
 	end
 	if hidden > 0 then
-		add("  Hidden: " .. plural(hidden, "error") .. " from Roblox's own scripts (chat, camera, controls)")
+		-- Still a problem: a developer's own fork of PlayerModule can match these names.
+		addProblem(
+			"  Hidden: " .. plural(hidden, "error") .. " from Roblox's own scripts (chat, camera, controls)"
+		)
 	end
 
 	-- UI problems the bots saw on screen.

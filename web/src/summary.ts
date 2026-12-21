@@ -19,7 +19,8 @@ const BAD_END = new Set(["gave_up", "crashed", "page_closed", "left"]);
 
 /** Game text is data: one line, clipped, so it can't break or flood the summary. */
 export function clip(text: string, max = MAX_TEXT): string {
-	const flat = text.replace(/\s+/g, " ").trim();
+	// ASCII whitespace only, like Luau's %s, so both summaries clip game text the same way.
+	const flat = text.replace(/[ \t\n\v\f\r]+/g, " ").replace(/^ | $/g, "");
 	const chars = [...flat];
 	return chars.length > max ? chars.slice(0, max - 3).join("") + "..." : flat;
 }
@@ -101,7 +102,10 @@ export function build(report: Report): string[] {
 	const who = solo ? `1 bot, ${plural(bots.length, "run")} (one window)` : plural(bots.length, "bot");
 	add(`${PREFIX} ${who}, ${whole(report.duration)} s (limit ${whole(report.timeLimit)} s), ended: ${report.endReason ?? "unknown"}`);
 	if (typeof report.game === "string" && report.game !== "") add(`  Game: ${clip(report.game, 100)}`);
-	if (typeof report.aborted === "string") addProblem(`  Run stopped early: ${clip(report.aborted)}. This report is incomplete.`);
+	// A report that stopped early never reads as clean.
+	const aborted = typeof report.aborted === "string" ? report.aborted : report.endReason === "aborted" ? "no reason given" : null;
+	if (aborted !== null) addProblem(`  Run stopped early: ${clip(aborted)}. This report is incomplete.`);
+	if (bots.length === 0) addProblem("  No bot played, so there is nothing to report on.");
 
 	// One line per bot.
 	for (const bot of bots) {
@@ -116,9 +120,9 @@ export function build(report: Report): string[] {
 	const never: string[] = [];
 	const some: string[] = [];
 	for (const name of Object.keys(report.targets ?? {}).sort(byteOrder)) {
-		const reachedBy = bots.filter((b) => b.reached && b.reached[name] !== undefined).length;
-		if (reachedBy === 0) never.push(name);
-		else if (reachedBy < bots.length) some.push(`${name} (${reachedBy}/${bots.length})`);
+		const reachedBy = bots.filter((b) => b.reached && typeof b.reached === "object" && Object.hasOwn(b.reached, name)).length;
+		if (reachedBy === 0) never.push(clip(name, 80));
+		else if (reachedBy < bots.length) some.push(`${clip(name, 80)} (${reachedBy}/${bots.length})`);
 	}
 	if (never.length > 0) addProblem(`  Never reached by any bot: ${never.join("; ")}`);
 	if (some.length > 0) addProblem(`  ${solo ? "Reached in only some runs" : "Reached by only some bots"}: ${some.join("; ")}`);

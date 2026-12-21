@@ -120,6 +120,10 @@ test("hook events become shared targets, reached times and deaths", () => {
 	hookEvent({ kind: "reached", where: "Star" }, 8, b, r);
 	hookEvent({ kind: "reached", where: "Star" }, 20, b, r);
 	assert.deepEqual(b.reached, { Star: 8 });
+	hookEvent({ kind: "reached", where: "Chest" }, 9, b, r);
+	assert.deepEqual(r.targets, { Star: { kind: "goal" }, Chest: { kind: "reached" } });
+	hookEvent({ kind: "goal", where: "constructor" }, 10, b, r);
+	assert.ok(Object.hasOwn(r.targets, "constructor"));
 	assert.deepEqual(hookEvent({ kind: "death", where: "pit" }, 9, b, r), { t: 9, kind: "death", where: "pit" });
 	assert.equal(b.deaths, 1);
 	assert.deepEqual(hookEvent({ kind: "score", value: 5 }, 10, b, r), { t: 10, kind: "score", value: 5 });
