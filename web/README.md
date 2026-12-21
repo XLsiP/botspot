@@ -60,4 +60,4 @@ account first: `docs/local-testing.md`.
 
 ## Develop
 
-`npm test` (unit tests), `npm run typecheck`. Report format: `docs/report-format-web.md`.
+`npm test` (unit tests), `npm run typecheck`. Report format: `docs/report-format.md` (shared with Roblox; "Web section").

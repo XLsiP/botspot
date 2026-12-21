@@ -149,6 +149,21 @@ return {
 		t.notContains(lines, "Hard to find")
 	end,
 
+	["an old report whose JSON could not be encoded never reads clean"] = function(t)
+		local lines = Summary.build({ version = 4, encodeError = "cannot encode" })
+		t.contains(lines, "Run stopped early: the report could not be encoded: cannot encode")
+		t.notContains(lines, "No problems found")
+	end,
+
+	["hidden Roblox-script errors still stop a clean verdict"] = function(t)
+		local lines = Summary.build({
+			bots = { bot({}) },
+			errors = { { message = "Players.P1.PlayerScripts.PlayerModule.CameraModule:12: x" } },
+		})
+		t.contains(lines, "Hidden: 1 error")
+		t.notContains(lines, "No problems found")
+	end,
+
 	["accepts empty objects encoded as arrays"] = function(t)
 		local lines = Summary.build({ bots = { bot({ reached = {} }) }, targets = {}, ui = {}, errors = {} })
 		t.contains(lines, "No problems found")

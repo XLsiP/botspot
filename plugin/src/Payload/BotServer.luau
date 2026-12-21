@@ -63,19 +63,26 @@ local function vec(v: Vector3): { number }
 	return { round(v.X), round(v.Y), round(v.Z) }
 end
 
+-- Shared report, version 5 (docs/report-format.md): the same core keys the web runner writes,
+-- plus Roblox's own (placeId, speed, statsStart/statsEnd, path).
 local report = {
 	version = tonumber(args.reportVersion) or 1,
-	place = game.Name,
+	platform = "roblox",
+	game = game.Name,
 	placeId = game.PlaceId,
 	mode = if SOLO then "solo" else "multi",
 	speed = SPEED,
 	timeLimit = TIME_LIMIT * PHASES,
 	stallSeconds = STALL_SECONDS,
+	exploredUnit = "area",
 	bots = {},
 	targets = {},
-	ui = {},
-	errors = {},
+	ui = {}, -- a list; uiSeen keeps it free of repeats
+	errors = {}, -- server and client errors, one list; client ones carry the bot's id
 }
+local uiSeen = {}
+local serverErrors = 0
+local clientErrors = {} -- [bot record] = errors kept, capped per bot
 
 local bots = {} -- [Player] = bot record
 local nextId = 0
@@ -162,9 +169,8 @@ local function newRecord(player: Player, persona: string)
 		finished = false,
 		endReason = nil,
 		endedAt = nil,
-		cellsVisited = 0,
+		explored = 0,
 		reached = {},
-		errors = {},
 		events = {},
 		path = {},
 		statsStart = {},
@@ -231,8 +237,9 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 LogService.MessageOut:Connect(function(message, messageType)
-	if messageType == Enum.MessageType.MessageError and #report.errors < MAX_ERRORS then
-		table.insert(report.errors, { t = now(), side = "server", message = string.sub(message, 1, 300) })
+	if messageType == Enum.MessageType.MessageError and serverErrors < MAX_ERRORS then
+		serverErrors += 1
+		table.insert(report.errors, { t = now(), kind = "server", message = string.sub(message, 1, 300) })
 	end
 end)
 
@@ -256,16 +263,25 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 		for _, issue in (if type(data.issues) == "table" then data.issues else {}) do
 			if type(issue) == "table" and type(issue.name) == "string" then
 				local key = issue.name .. "|" .. tostring(issue.issue)
-				report.ui[key] = { name = issue.name, issue = issue.issue, viewport = data.viewport }
+				if not uiSeen[key] then
+					uiSeen[key] = true
+					table.insert(
+						report.ui,
+						{ name = issue.name, issue = issue.issue, viewport = data.viewport }
+					)
+				end
 			end
 		end
 		return
 	elseif kind == "error" then
-		if #bot.errors < MAX_ERRORS then
-			table.insert(
-				bot.errors,
-				{ t = now(), side = "client", message = string.sub(tostring(data.message), 1, 300) }
-			)
+		if (clientErrors[bot] or 0) < MAX_ERRORS then
+			clientErrors[bot] = (clientErrors[bot] or 0) + 1
+			table.insert(report.errors, {
+				t = now(),
+				kind = "client",
+				bot = bot.id,
+				message = string.sub(tostring(data.message), 1, 300),
+			})
 		end
 		return
 	elseif kind == "reached" and type(data.target) == "string" then
@@ -279,7 +295,7 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 		bot.finished = true
 		bot.endReason = tostring(data.reason or "done")
 		bot.endedAt = now()
-		bot.cellsVisited = tonumber(data.cellsVisited) or 0
+		bot.explored = tonumber(data.cellsVisited) or 0
 		bot.statsEnd = readStats(player)
 		addEvent(bot, kind, data)
 		task.spawn(startNextPhase, player)
@@ -324,7 +340,15 @@ local function finish(reason: string)
 		return HttpService:JSONEncode(report)
 	end)
 	if not ok then
-		json = HttpService:JSONEncode({ version = report.version, encodeError = tostring(json) })
+		-- Still a valid report, so the summary says it is incomplete instead of looking clean.
+		json = HttpService:JSONEncode({
+			version = report.version,
+			platform = "roblox",
+			game = report.game,
+			endReason = "aborted",
+			aborted = "the report could not be encoded: " .. string.sub(tostring(json), 1, 200),
+			encodeError = tostring(json),
+		})
 	end
 	StudioTestService:EndTest(json)
 end

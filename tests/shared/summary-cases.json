@@ -1,0 +1,634 @@
+{
+	"about": "Version 5 reports and the shared summary lines they must (and must not) print. Run by tests/SharedCases.spec.luau (Summary.luau) and web/test/shared.test.ts (summary.ts): every case goes through BOTH summaries. Wording lives in docs/report-format.md, 'Shared summary lines'. Avoid times ending in .5 (Luau and JS round halves differently).",
+	"cases": [
+		{
+			"name": "a clean solo run says so",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "http://127.0.0.1:5000/",
+				"mode": "solo",
+				"duration": 61.2,
+				"timeLimit": 60,
+				"stallSeconds": 15,
+				"endReason": "all_bots_done",
+				"exploredUnit": "screen",
+				"targets": {},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 60.1,
+						"deaths": 0,
+						"explored": 12,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"[AI Playtester] 1 bot, 1 run (one window), 61 s (limit 60 s), ended: all_bots_done",
+				"  Game: http://127.0.0.1:5000/",
+				"  Run 1 (goal_seeker): time_limit at 60 s, 0 deaths, 12 screens explored, reached 0 targets",
+				"  No problems found."
+			],
+			"lacks": [
+				"Never reached",
+				"Death spots",
+				"unique error",
+				"Run stopped early"
+			]
+		},
+		{
+			"name": "multi bots: targets never reached and reached by only some, deaths by square",
+			"report": {
+				"version": 5,
+				"platform": "roblox",
+				"game": "PlaytesterTestGame",
+				"mode": "multi",
+				"duration": 92.4,
+				"timeLimit": 180,
+				"stallSeconds": 20,
+				"endReason": "all_bots_done",
+				"exploredUnit": "area",
+				"targets": {
+					"Bonus Chest @ 0,89": {
+						"kind": "prompt"
+					},
+					"Guide @ -25,10": {
+						"kind": "prompt"
+					},
+					"Shop @ 35,-33": {
+						"kind": "prompt"
+					}
+				},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "nothing_left_to_try",
+						"endedAt": 60,
+						"deaths": 2,
+						"explored": 10,
+						"reached": {
+							"Guide @ -25,10": 5,
+							"Shop @ 35,-33": 9
+						},
+						"events": [
+							{
+								"t": 20,
+								"kind": "death",
+								"pos": [
+									3,
+									-4,
+									64
+								]
+							},
+							{
+								"t": 30,
+								"kind": "death",
+								"pos": [
+									5,
+									-4,
+									66
+								]
+							}
+						]
+					},
+					{
+						"id": 2,
+						"persona": "explorer",
+						"endReason": "time_limit",
+						"endedAt": 90,
+						"deaths": 1,
+						"explored": 1,
+						"reached": {
+							"Shop @ 35,-33": 12
+						},
+						"events": [
+							{
+								"t": 40,
+								"kind": "death",
+								"pos": [
+									40,
+									0,
+									0
+								]
+							}
+						]
+					}
+				]
+			},
+			"has": [
+				"[AI Playtester] 2 bots, 92 s (limit 180 s), ended: all_bots_done",
+				"  Game: PlaytesterTestGame",
+				"  Bot 1 (goal_seeker): nothing_left_to_try at 60 s, 2 deaths, 10 areas explored, reached 2 targets",
+				"  Bot 2 (explorer): time_limit at 90 s, 1 death, 1 area explored, reached 1 target",
+				"  Never reached by any bot: Bonus Chest @ 0,89",
+				"  Reached by only some bots: Guide @ -25,10 (1/2)",
+				"  Death spots (x, z): near (8, 72) x2; near (40, 8) x1"
+			],
+			"lacks": [
+				"No problems found.",
+				"Shop @ 35,-33 (",
+				"Reached in only some runs"
+			]
+		},
+		{
+			"name": "solo runs: deaths by the game's label, stalls without a position, a run that gave up",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "http://127.0.0.1:5000/",
+				"mode": "solo",
+				"duration": 150,
+				"timeLimit": 180,
+				"stallSeconds": 15,
+				"endReason": "all_bots_done",
+				"exploredUnit": "screen",
+				"targets": {
+					"Star": {
+						"kind": "goal"
+					},
+					"Flag": {
+						"kind": "goal"
+					}
+				},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 60,
+						"deaths": 3,
+						"explored": 8,
+						"reached": {
+							"Flag": 30
+						},
+						"events": [
+							{
+								"t": 10,
+								"kind": "death",
+								"where": "pit"
+							},
+							{
+								"t": 20,
+								"kind": "death",
+								"where": "pit"
+							},
+							{
+								"t": 25,
+								"kind": "death",
+								"where": "spikes"
+							},
+							{
+								"t": 30,
+								"kind": "reached",
+								"target": "Flag"
+							},
+							{
+								"t": 40,
+								"kind": "stall",
+								"idleSeconds": 15
+							}
+						]
+					},
+					{
+						"id": 2,
+						"persona": "impatient",
+						"endReason": "gave_up",
+						"endedAt": 31,
+						"deaths": 1,
+						"explored": 2,
+						"reached": {},
+						"events": [
+							{
+								"t": 5,
+								"kind": "death",
+								"where": "pit"
+							},
+							{
+								"t": 16,
+								"kind": "stall",
+								"idleSeconds": 15
+							}
+						]
+					}
+				]
+			},
+			"has": [
+				"[AI Playtester] 1 bot, 2 runs (one window), 150 s (limit 180 s), ended: all_bots_done",
+				"  Run 2 (impatient): gave_up at 31 s, 1 death, 2 screens explored, reached 0 targets",
+				"  Never reached by any bot: Star",
+				"  Reached in only some runs: Flag (1/2)",
+				"  Death spots: \"pit\" x3; \"spikes\" x1",
+				"  Stalls: run 1 (goal_seeker) at 40 s; run 2 (impatient) at 16 s"
+			],
+			"lacks": [
+				"No problems found.",
+				"Death spots (x, z)"
+			]
+		},
+		{
+			"name": "a death with no position or label still counts",
+			"report": {
+				"version": 5,
+				"platform": "roblox",
+				"game": "G",
+				"mode": "solo",
+				"duration": 30,
+				"timeLimit": 60,
+				"stallSeconds": 20,
+				"endReason": "all_bots_done",
+				"exploredUnit": "area",
+				"targets": {},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "nothing_left_to_try",
+						"endedAt": 30,
+						"deaths": 1,
+						"explored": 4,
+						"reached": {},
+						"events": [
+							{
+								"t": 9,
+								"kind": "death"
+							}
+						]
+					}
+				]
+			},
+			"has": [
+				"  Death spots: spot unknown x1"
+			],
+			"lacks": [
+				"No problems found."
+			]
+		},
+		{
+			"name": "errors: counted, most first, the same bug from two players once, at most 5 then the rest counted",
+			"report": {
+				"version": 5,
+				"platform": "roblox",
+				"game": "G",
+				"mode": "multi",
+				"duration": 30,
+				"timeLimit": 60,
+				"stallSeconds": 20,
+				"endReason": "all_bots_done",
+				"exploredUnit": "area",
+				"targets": {},
+				"ui": [],
+				"errors": [
+					{
+						"t": 1,
+						"kind": "server",
+						"message": "Workspace.Door:4: attempt to index nil with 'Open'"
+					},
+					{
+						"t": 2,
+						"kind": "client",
+						"message": "Players.Player1.PlayerGui.Hud:9: bad argument",
+						"bot": 1
+					},
+					{
+						"t": 3,
+						"kind": "client",
+						"message": "Players.Player2.PlayerGui.Hud:9: bad argument",
+						"bot": 2
+					},
+					{
+						"t": 4,
+						"kind": "client",
+						"message": "Players.Player1.PlayerGui.Hud:9: bad argument",
+						"bot": 1
+					},
+					{
+						"t": 5,
+						"kind": "server",
+						"message": "error three"
+					},
+					{
+						"t": 6,
+						"kind": "server",
+						"message": "error four"
+					},
+					{
+						"t": 7,
+						"kind": "server",
+						"message": "error five"
+					},
+					{
+						"t": 8,
+						"kind": "server",
+						"message": "error six"
+					},
+					{
+						"t": 9,
+						"kind": "server",
+						"message": "error seven"
+					}
+				],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "nothing_left_to_try",
+						"endedAt": 30,
+						"deaths": 0,
+						"explored": 4,
+						"reached": {},
+						"events": []
+					},
+					{
+						"id": 2,
+						"persona": "explorer",
+						"endReason": "nothing_left_to_try",
+						"endedAt": 30,
+						"deaths": 0,
+						"explored": 4,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  7 unique errors:",
+				"    Players.<player>.PlayerGui.Hud:9: bad argument (x3)",
+				"    Workspace.Door:4: attempt to index nil with 'Open'",
+				"    and 2 more"
+			],
+			"lacks": [
+				"No problems found.",
+				"Players.Player1",
+				"error seven",
+				"Broken files"
+			]
+		},
+		{
+			"name": "broken files are listed apart from code errors, with URLs cut to their path",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "http://127.0.0.1:5000/",
+				"mode": "solo",
+				"duration": 60,
+				"timeLimit": 60,
+				"stallSeconds": 15,
+				"endReason": "all_bots_done",
+				"exploredUnit": "screen",
+				"targets": {},
+				"ui": [],
+				"errors": [
+					{
+						"t": 1,
+						"kind": "http",
+						"message": "404 http://127.0.0.1:5000/sfx/jump.mp3",
+						"bot": 1
+					},
+					{
+						"t": 2,
+						"kind": "http",
+						"message": "404 http://127.0.0.1:5000/sfx/jump.mp3",
+						"bot": 1
+					},
+					{
+						"t": 3,
+						"kind": "exception",
+						"message": "TypeError: Cannot read properties of undefined (reading 'gems')",
+						"bot": 1
+					}
+				],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 60,
+						"deaths": 0,
+						"explored": 5,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  1 unique error:",
+				"    TypeError: Cannot read properties of undefined (reading 'gems')",
+				"  Broken files: 1",
+				"    404 /sfx/jump.mp3 (x2)"
+			],
+			"lacks": [
+				"No problems found.",
+				"127.0.0.1:5000/sfx"
+			]
+		},
+		{
+			"name": "UI lines name the button, the issue, the size when known and the screen",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "http://127.0.0.1:5000/",
+				"mode": "solo",
+				"duration": 60,
+				"timeLimit": 60,
+				"stallSeconds": 15,
+				"endReason": "all_bots_done",
+				"exploredUnit": "screen",
+				"targets": {},
+				"errors": [],
+				"ui": [
+					{
+						"name": "Settings",
+						"issue": "small to tap",
+						"viewport": [
+							390,
+							844
+						],
+						"size": [
+							18,
+							18
+						]
+					},
+					{
+						"name": "Hud.ShopButton",
+						"issue": "partly off screen",
+						"viewport": [
+							1280,
+							720
+						]
+					}
+				],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 60,
+						"deaths": 0,
+						"explored": 5,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  UI: Settings is small to tap (18x18 px) on a 390x844 screen",
+				"  UI: Hud.ShopButton is partly off screen on a 1280x720 screen"
+			],
+			"lacks": [
+				"No problems found."
+			]
+		},
+		{
+			"name": "a run that stopped early says so and never claims no problems",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "http://127.0.0.1:5000/",
+				"mode": "solo",
+				"duration": 3,
+				"timeLimit": 180,
+				"stallSeconds": 15,
+				"endReason": "aborted",
+				"aborted": "browser crashed",
+				"exploredUnit": "screen",
+				"targets": {},
+				"errors": [],
+				"ui": [],
+				"bots": []
+			},
+			"has": [
+				"[AI Playtester] 1 bot, 0 runs (one window), 3 s (limit 180 s), ended: aborted",
+				"  Run stopped early: browser crashed. This report is incomplete.",
+				"  No bot played, so there is nothing to report on."
+			],
+			"lacks": [
+				"No problems found."
+			]
+		},
+		{
+			"name": "a bot that gave up is a problem even with nothing else wrong",
+			"report": {
+				"version": 5,
+				"platform": "roblox",
+				"game": "G",
+				"mode": "multi",
+				"duration": 40,
+				"timeLimit": 60,
+				"stallSeconds": 20,
+				"endReason": "all_bots_done",
+				"exploredUnit": "area",
+				"targets": {},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "impatient",
+						"endReason": "gave_up",
+						"endedAt": 31,
+						"deaths": 0,
+						"explored": 3,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  Bot 1 (impatient): gave_up at 31 s, 0 deaths, 3 areas explored, reached 0 targets"
+			],
+			"lacks": [
+				"No problems found."
+			]
+		},
+		{
+			"name": "ended aborted with no reason still says the report is incomplete",
+			"report": {
+				"version": 5,
+				"platform": "roblox",
+				"game": "G",
+				"mode": "multi",
+				"duration": 5,
+				"timeLimit": 60,
+				"stallSeconds": 20,
+				"endReason": "aborted",
+				"exploredUnit": "area",
+				"targets": {},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 5,
+						"deaths": 0,
+						"explored": 1,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  Run stopped early: no reason given. This report is incomplete."
+			],
+			"lacks": [
+				"No problems found."
+			]
+		},
+		{
+			"name": "a target named like a built-in property is still a target",
+			"report": {
+				"version": 5,
+				"platform": "web",
+				"game": "g",
+				"mode": "solo",
+				"duration": 60,
+				"timeLimit": 60,
+				"stallSeconds": 15,
+				"endReason": "all_bots_done",
+				"exploredUnit": "screen",
+				"targets": {
+					"constructor": {
+						"kind": "goal"
+					},
+					"toString": {
+						"kind": "goal"
+					}
+				},
+				"errors": [],
+				"ui": [],
+				"bots": [
+					{
+						"id": 1,
+						"persona": "goal_seeker",
+						"endReason": "time_limit",
+						"endedAt": 60,
+						"deaths": 0,
+						"explored": 3,
+						"reached": {},
+						"events": []
+					}
+				]
+			},
+			"has": [
+				"  Never reached by any bot: constructor; toString"
+			],
+			"lacks": [
+				"No problems found."
+			]
+		}
+	]
+}

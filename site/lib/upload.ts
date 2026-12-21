@@ -44,7 +44,7 @@ export function parseUpload(body: unknown): UploadResult {
 	}
 	if (!isObject(report)) return { ok: false, error: "report must be the raw report object." };
 
-	// Roblox reports list bots; web reports list runs (docs/report-format.md, docs/report-format-web.md).
+	// Roblox reports list bots; web reports list runs (docs/report-format.md; "runs" is a pre-version-5 web shape).
 	const bots = Array.isArray(report.bots) ? report.bots : Array.isArray(report.runs) ? report.runs : null;
 	return {
 		ok: true,

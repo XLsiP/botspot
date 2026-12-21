@@ -116,16 +116,21 @@ export async function run(opts: RunOptions): Promise<WebReport> {
 	const report: WebReport = {
 		version: REPORT_VERSION,
 		platform: "web",
+		game: opts.url,
+		mode: "solo",
 		url: opts.url,
 		startedAt: new Date(started).toISOString(),
 		duration: 0,
 		timeLimit: opts.secondsPerPersona * opts.personas.length,
 		stallSeconds: opts.stallSeconds,
+		endReason: "all_bots_done",
+		exploredUnit: "screen",
 		// Unknown until a run gets through loading; a crash before then must not read as "blank screen".
 		load: { firstScreenSeconds: null, blank: false },
 		fps: { average: null, worst: null },
 		controls: { worked: [], nothing: [] },
 		hookUsed: false,
+		targets: {},
 		errors: [],
 		ui: [],
 		bots: [],
@@ -171,6 +176,7 @@ export async function run(opts: RunOptions): Promise<WebReport> {
 		}
 	} catch (e) {
 		report.aborted = e instanceof Error ? e.message : String(e);
+		report.endReason = "aborted";
 	} finally {
 		await eye?.close().catch(() => {});
 		await browser?.close().catch(() => {});
@@ -188,9 +194,9 @@ function secs(since: number): number {
 	return Math.round((Date.now() - since) / 100) / 10;
 }
 
-function watchErrors(page: Page, errors: ErrorEntry[], origin: () => number, persona: Persona | undefined): void {
+function watchErrors(page: Page, errors: ErrorEntry[], origin: () => number, bot: number | undefined): void {
 	const push = (kind: ErrorEntry["kind"], message: string) => {
-		if (errors.length < 2000) errors.push({ t: secs(origin()), kind, message: clip(message, 300), persona });
+		if (errors.length < 2000) errors.push({ t: secs(origin()), kind, message: clip(message, 300), ...(bot ? { bot } : {}) });
 	};
 	page.on("pageerror", (e) => push("exception", e.message.startsWith(e.name) ? e.message : `${e.name}: ${e.message}`));
 	page.on("console", (m) => {
@@ -220,7 +226,7 @@ async function playOne(
 	const runStart = Date.now();
 	const t = () => secs(runStart);
 	const events: BotEvent[] = [];
-	const run: BotRun = { persona, endReason: "time_limit", endedAt: 0, screensSeen: 0, events };
+	const run: BotRun = { id: index + 1, persona, endReason: "time_limit", endedAt: 0, deaths: 0, explored: 0, reached: {}, events };
 	const random = seeded(opts.seed + index * 7919);
 	const context: BrowserContext = await browser.newContext({ viewport: DESKTOP });
 	let closed: BotRun["endReason"] | null = null;
@@ -232,7 +238,7 @@ async function playOne(
 		page.on("close", () => {
 			if (!finishing) closed ??= "page_closed";
 		});
-		watchErrors(page, report.errors, () => started, persona);
+		watchErrors(page, report.errors, () => started, run.id);
 		await page.addInitScript(pageInit, HOOK_KINDS);
 		const origin = new URL(opts.url).origin;
 
@@ -268,7 +274,7 @@ async function playOne(
 				.catch(() => []);
 			for (const ev of got) {
 				report.hookUsed = true;
-				events.push({ t: t(), kind: ev.kind as BotEvent["kind"], where: ev.where, value: ev.value });
+				events.push(hookEvent(ev, t(), run, report));
 				// Progress is something new: a first visit to a goal or checkpoint, or a score that moved.
 				// Reaching the same chest again after every respawn is not progress.
 				if (!PROGRESS_KINDS.has(ev.kind)) continue;
@@ -377,7 +383,7 @@ async function playOne(
 			await lookAndScore();
 			if (Date.now() - lastProgress < before && stalled) stalled = false;
 		}
-		run.screensSeen = seen.length;
+		run.explored = seen.length;
 		const fps = await page
 			.evaluate(() => (window as unknown as { __playtesterFps?: number[] }).__playtesterFps ?? [])
 			.catch(() => [] as number[]);
@@ -391,8 +397,26 @@ async function playOne(
 	}
 	if (closed) run.endReason = closed;
 	run.endedAt = t();
-	events.push({ t: run.endedAt, kind: "done", message: run.endReason });
+	events.push({ t: run.endedAt, kind: "done", reason: run.endReason });
 	return { run, controls };
+}
+
+/**
+ * One hook call as a shared event. goal and reached name a target (`goal` also adds it to the
+ * report's targets); death and checkpoint keep the game's label as `where`.
+ */
+export function hookEvent(ev: { kind: string; where?: string; value?: number }, t: number, run: BotRun, report: WebReport): BotEvent {
+	const kind = ev.kind as BotEvent["kind"];
+	if ((kind === "goal" || kind === "reached") && ev.where !== undefined) {
+		// A target reached without a goal call still counts as a target, so "reached in only some
+		// runs" works for games that only emit reached. Own keys only: a goal named "constructor" is a goal.
+		if (!Object.hasOwn(report.targets, ev.where)) report.targets[ev.where] = { kind };
+		if (kind === "reached" && !Object.hasOwn(run.reached, ev.where)) run.reached[ev.where] = t;
+		return { t, kind, target: ev.where };
+	}
+	if (kind === "death") run.deaths++;
+	if (kind === "score") return { t, kind, value: ev.value };
+	return { t, kind, where: ev.where };
 }
 
 /** Waits (up to 1.5 s) until the screen stops changing, e.g. a jump has landed. */

@@ -20,7 +20,7 @@ Content-Type: application/json
     "[AI Playtester] 3 bots, 125 s (limit 270 s), ended: all_bots_done",
     "  Never reached by any bot: Bonus Chest @ 0,89"
   ],
-  "report": { "version": 4, "...": "the raw report" }   // docs/report-format.md or docs/report-format-web.md
+  "report": { "version": 5, "...": "the raw report" }   // docs/report-format.md (shared by Roblox and web)
 }
 ```
 
