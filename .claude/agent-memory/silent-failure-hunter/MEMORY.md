@@ -1,0 +1,1 @@
+- [Summary "No problems" traps](summary-no-problems-patterns.md) — zero bots, legacy encodeError, hidden-error lines, silent caps, undeclared web targets

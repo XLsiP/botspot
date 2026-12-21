@@ -1,0 +1,1 @@
+- [Shared summary parity](shared-summary-parity.md) — Luau vs TS summary divergences the shared fixtures miss (proto keys, whitespace, -0)
