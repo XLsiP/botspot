@@ -97,6 +97,8 @@ ai-playtester/
 │   ├── Config.luau               # bot count, time limit, stall time, personas
 │   ├── Runner.luau               # insert payload, run test, ALWAYS clean up
 │   ├── Summary.luau              # report table -> plain-English lines (pure)
+│   ├── Upload.luau               # upload body, key/site checks, site answers (pure)
+│   ├── UploadPanel.luau          # "Upload report" panel: sends the newest saved report
 │   └── Payload/                  # source text copied into the place for one test
 │       ├── BotServer.luau        # becomes a Script: personas, logging, EndTest(report)
 │       └── BotClient.luau        # becomes a LocalScript: one bot's brain
@@ -141,6 +143,7 @@ cd site && npm install && npm run dev                 # landing page at localhos
 cd site && npm run plugin                             # rebuild the downloadable plugin after plugin/ changes
 cd site && npm test && npm run build                  # site unit tests + build (must pass before a site PR)
 cd site && npm run test:db                            # migration + permission checks on a local Postgres
+cd site && npm run mock-upload                        # fake upload API on :3000, no keys (docs/local-testing.md)
 ```
 
 ```bash
@@ -275,5 +278,5 @@ Never read, print or commit `.env` files.
 
 ---
 
-**Last Updated**: 2026-12-20
+**Last Updated**: 2026-12-21
 **Maintained By**: Alex

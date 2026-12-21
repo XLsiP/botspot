@@ -47,6 +47,17 @@ window.playtester?.emit("score", { value: 120 });
 `--headed` to watch, `--seed 2` for different choices. Remote URLs need `--i-own-this-game`: bots
 only play games you own.
 
+## Upload to your account (optional)
+
+```bash
+PLAYTESTER_KEY=apt_... node src/cli.ts path/to/your/build --upload --game "Space Run"
+```
+
+Sends the report to your account's history after the run (Pro or Studio plan). Make a key in the
+site's Settings > Upload keys. `--site` (or `PLAYTESTER_SITE`) picks the site; until it's live the
+default is `http://localhost:3000`. Without `--upload` nothing leaves your computer. Try it with no
+account first: `docs/local-testing.md`.
+
 ## Develop
 
 `npm test` (unit tests), `npm run typecheck`. Report format: `docs/report-format-web.md`.

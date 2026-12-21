@@ -86,6 +86,15 @@ export default async function Settings({
 				{ws.effective.cloudReports ? "" : " Uploads need the Pro or Studio plan."}
 			</p>
 			<KeyForm ws={ws.id} />
+			<ul className="muted how-to-upload">
+				<li>
+					<strong>Studio:</strong> click <em>Upload report</em> in the AI Playtester toolbar, paste the key, then{" "}
+					<em>Upload last report</em>.
+				</li>
+				<li>
+					<strong>Web runner:</strong> <code>PLAYTESTER_KEY=apt_… node src/cli.ts your-game --upload</code>
+				</li>
+			</ul>
 			{keys && keys.length > 0 ? (
 				<table className="table">
 					<thead>

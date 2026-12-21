@@ -7,6 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = require(script.Config)
 local Runner = require(script.Runner)
 local Summary = require(script.Summary)
+local UploadPanel = require(script.UploadPanel)
 
 local PAYLOAD = script:WaitForChild("Payload")
 local REPORTS_FOLDER = "PlaytesterReports"
@@ -25,6 +26,34 @@ local toolbar = plugin:CreateToolbar("AI Playtester")
 local runButton =
 	toolbar:CreateButton("Run bots", "Run bots through this game and print where new players get stuck", "")
 runButton.ClickableWhenViewportHidden = true
+local uploadButton = toolbar:CreateButton(
+	"Upload report",
+	"Send the last report to your account on the site (only when you click Upload)",
+	""
+)
+uploadButton.ClickableWhenViewportHidden = true
+
+local uploadPanel: DockWidgetPluginGui? = nil
+local openingPanel = false
+uploadButton.Click:Connect(function()
+	uploadButton:SetActive(false)
+	if uploadPanel then
+		uploadPanel.Enabled = not uploadPanel.Enabled
+		return
+	end
+	if openingPanel then
+		return
+	end
+	openingPanel = true
+	local ok, result = pcall(UploadPanel.create, plugin, REPORTS_FOLDER)
+	openingPanel = false
+	if not ok then
+		warn("[AI Playtester] Couldn't open the upload panel: " .. tostring(result))
+		return
+	end
+	uploadPanel = result
+	result.Enabled = true
+end)
 
 local busy = false
 
@@ -93,4 +122,5 @@ runButton.Click:Connect(function()
 		print(line)
 	end
 	print("[AI Playtester] Full report saved to " .. saved:GetFullName())
+	print("[AI Playtester] To keep it in your account's history, click Upload report.")
 end)
