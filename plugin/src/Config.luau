@@ -8,6 +8,7 @@ export type Config = {
 	TravelSpeed: number,
 	StallSeconds: number,
 	Personas: { string },
+	UploadSite: string,
 }
 
 local Config: Config = {
@@ -32,6 +33,10 @@ local Config: Config = {
 	-- impatient: like goal_seeker, but ignores far-off things and quits after 30 s with no progress.
 	-- In "solo", each persona is played once, in this order.
 	Personas = { "goal_seeker", "explorer", "impatient" },
+	-- Where "Upload report" sends reports, until the developer types another address in its panel.
+	-- localhost:3000 is `npm run dev` or `npm run mock-upload` in site/. Change it to the live site's
+	-- address once it's deployed (open question in docs/ships/016).
+	UploadSite = "http://localhost:3000",
 }
 
 return Config

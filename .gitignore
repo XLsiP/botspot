@@ -13,3 +13,4 @@ globalTypes*.d.luau
 playtester-reports/
 !site/public/AIPlaytester.rbxm
 !site/.env.example
+site/.mock-reports/

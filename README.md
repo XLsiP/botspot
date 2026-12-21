@@ -50,3 +50,6 @@ serves the new build.
 
 Accounts, subscriptions and cloud reports need Supabase and Stripe: see `docs/cloud-setup.md`.
 Without them the landing page still works and sign-in says it isn't set up.
+
+To try the plugin's **Upload report** button and the web runner's `--upload` without any accounts,
+run `cd site && npm run mock-upload` (see `docs/local-testing.md`).

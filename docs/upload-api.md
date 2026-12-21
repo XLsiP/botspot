@@ -20,7 +20,7 @@ Content-Type: application/json
     "[AI Playtester] 3 bots, 125 s (limit 270 s), ended: all_bots_done",
     "  Never reached by any bot: Bonus Chest @ 0,89"
   ],
-  "report": { "version": 4, "...": "the raw report" }   // docs/report-format.md or docs/report-format-web.md
+  "report": { "version": 5, "...": "the raw report" }   // docs/report-format.md (shared by Roblox and web)
 }
 ```
 
@@ -44,8 +44,17 @@ and can be revoked there. The site stores only a SHA-256 of each key.
 
 Every error is `{ "error": "<sentence a developer can act on>" }`. Uploaders should print it as is.
 
-## Not built yet
+## Uploaders
 
-- Studio plugin: an "Upload last report" button (needs `HttpService` from a plugin, which asks the
-  developer to allow the domain the first time).
-- Web runner: an `--upload` flag reading the key from `PLAYTESTER_KEY`.
+- **Studio plugin:** the **Upload report** toolbar button opens a panel (site, key, game name).
+  **Upload last report** sends the newest report in `ServerStorage.PlaytesterReports`, with the
+  summary lines rebuilt from it by `Summary.build` (the same lines the run printed). The key and site
+  are kept in Studio's plugin settings on that computer, never in the place. Studio asks the
+  developer to allow the site's domain the first time. Code: `plugin/src/Upload.luau` (pure, tested)
+  and `plugin/src/UploadPanel.luau`.
+- **Web runner:** `--upload` after a run; key from `PLAYTESTER_KEY`, site from `--site` or
+  `PLAYTESTER_SITE`, game from `--game` (default the folder name or the URL's host). A bad key or
+  address fails before the run starts. Code: `web/src/upload.ts`.
+
+Both default to `http://localhost:3000` until the live site exists. To try them without any
+accounts, see `docs/local-testing.md` (`npm run mock-upload` in `site/`).

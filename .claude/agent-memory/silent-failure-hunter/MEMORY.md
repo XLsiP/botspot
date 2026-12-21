@@ -1,1 +1,2 @@
 - [Summary "No problems" traps](summary-no-problems-patterns.md) — zero bots, legacy encodeError, hidden-error lines, silent caps, undeclared web targets
+- [Upload path patterns](upload-patterns.md) — silent caps, empty-url success, newest-report pick, mock server swallowed errors (ship 016)

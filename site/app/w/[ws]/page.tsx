@@ -81,7 +81,10 @@ export default async function Reports({
 
 			{rows.length === 0 ? (
 				<div className="empty">
-					<p>No reports yet. Create an upload key in Settings, then upload from the Studio plugin or the web runner.</p>
+					<p>
+						No reports yet. Create an upload key in Settings, then in Studio click <em>Upload report</em> after a
+						run, or add <code>--upload</code> to the web runner.
+					</p>
 					<Link className="button" href={`/w/${ws}/settings#keys`}>
 						Create an upload key
 					</Link>
