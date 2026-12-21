@@ -27,6 +27,8 @@ for (const file of readdirSync(DIR)) {
 	if (!file.endsWith(".json")) continue;
 	try {
 		const r = JSON.parse(readFileSync(join(DIR, file), "utf8")) as Stored;
+		const check = parseUpload(r);
+		if (!check.ok || typeof r.id !== "string" || typeof r.createdAt !== "string") throw new Error(check.ok ? "no id" : check.error);
 		reports.set(r.id, r);
 	} catch (e) {
 		console.warn(`[mock-upload] Skipped ${file}: ${e instanceof Error ? e.message : String(e)}`);
@@ -54,22 +56,24 @@ li{margin:.4rem 0}.muted{color:#6b675e}a{color:#0b5fff}</style>
 <p class="muted">Local mock of the upload API: nothing here leaves this computer.</p>${body}`;
 }
 
+// Resolves null once the body passes 2 MB; the rest is read and thrown away so the 413 still
+// reaches the client instead of a dropped connection.
 function readBody(req: IncomingMessage): Promise<string | null> {
 	return new Promise((resolveBody, reject) => {
 		let size = 0;
 		const chunks: Buffer[] = [];
 		req.on("data", (chunk: Buffer) => {
 			size += chunk.length;
-			if (size > MAX_BODY_BYTES) {
-				resolveBody(null);
-				req.destroy();
-				return;
-			}
-			chunks.push(chunk);
+			if (size <= MAX_BODY_BYTES) chunks.push(chunk);
 		});
-		req.on("end", () => resolveBody(Buffer.concat(chunks).toString("utf8")));
+		req.on("end", () => resolveBody(size > MAX_BODY_BYTES ? null : Buffer.concat(chunks).toString("utf8")));
 		req.on("error", reject);
 	});
+}
+
+/** Strips control characters (ANSI codes) before a game name goes to the terminal. */
+function plain(text: string): string {
+	return text.replace(/[\u0000-\u001f\u007f]/g, "?");
 }
 
 async function upload(req: IncomingMessage, res: ServerResponse) {
@@ -92,7 +96,7 @@ async function upload(req: IncomingMessage, res: ServerResponse) {
 	writeFileSync(join(DIR, `${stored.id}.json`), JSON.stringify(stored, null, "\t"));
 	reports.set(stored.id, stored);
 	const url = `${BASE}/w/local/reports/${stored.id}`;
-	console.log(`[mock-upload] Stored ${stored.platform} report for "${stored.game}" (${stored.summary.length} lines): ${url}`);
+	console.log(`[mock-upload] Stored ${stored.platform} report for "${plain(stored.game)}" (${stored.summary.length} lines): ${url}`);
 	json(res, 201, { id: stored.id, url });
 }
 
@@ -129,7 +133,26 @@ function show(res: ServerResponse, id: string, raw: boolean) {
 	);
 }
 
+const ALLOWED_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** "localhost:3000" -> "localhost", "[::1]:3000" -> "[::1]". Some clients leave the port out. */
+function hostname(header: string | undefined): string {
+	const h = (header ?? "").toLowerCase();
+	return h.startsWith("[") ? h.slice(0, h.indexOf("]") + 1) : h.split(":")[0];
+}
+
 function handle(req: IncomingMessage, res: ServerResponse) {
+	// Only this computer's own addresses: stops a web page from reading reports by DNS rebinding.
+	if (!ALLOWED_HOSTS.has(hostname(req.headers.host))) return send(res, 403, "text/plain; charset=utf-8", `Only answers on localhost (got Host: ${plain(req.headers.host ?? "none")}).`);
+	try {
+		route(req, res);
+	} catch (e) {
+		console.error(`[mock-upload] ${req.method} ${req.url} failed: ${e instanceof Error ? e.message : String(e)}`);
+		if (!res.headersSent) json(res, 500, { error: "Mock server error. See its terminal." });
+	}
+}
+
+function route(req: IncomingMessage, res: ServerResponse) {
 	const url = new URL(req.url ?? "/", BASE);
 	const match = /^\/w\/local\/reports\/([0-9a-f-]{36})(\/raw)?$/.exec(url.pathname);
 	if (req.method === "POST" && url.pathname === "/api/reports") {
@@ -150,5 +173,9 @@ createServer(handle)
 	});
 // IPv6 too, for clients that resolve localhost to ::1. Optional: some computers have no IPv6.
 createServer(handle)
-	.on("error", () => {})
+	.on("error", (e: NodeJS.ErrnoException) => {
+		if (e.code !== "EADDRNOTAVAIL" && e.code !== "EAFNOSUPPORT") {
+			console.warn(`[mock-upload] Couldn't also listen on [::1]:${PORT} (${e.message}). Use http://127.0.0.1:${PORT} as the site.`);
+		}
+	})
 	.listen(PORT, "::1");

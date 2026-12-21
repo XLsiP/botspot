@@ -8,6 +8,10 @@ test("endpoint adds /api/reports and refuses non-http addresses", () => {
 	assert.deepEqual(endpoint("http://localhost:3000/"), { ok: true, url: "http://localhost:3000/api/reports" });
 	assert.equal(endpoint("botspot.gg").ok, false);
 	assert.equal(endpoint("ftp://x.y").ok, false);
+	assert.deepEqual(endpoint("https://botspot.gg"), { ok: true, url: "https://botspot.gg/api/reports" });
+	assert.equal(endpoint("http://botspot.gg").ok, false);
+	assert.equal(endpoint("http://localhost.evil.com").ok, false);
+	assert.equal(endpoint("http://127.0.0.1:3001").ok, true);
 	assert.equal(endpoint("").ok, false);
 });
 
@@ -16,6 +20,7 @@ test("checkKey wants apt_ plus 43 characters and names PLAYTESTER_KEY when missi
 	const missing = checkKey(undefined);
 	assert.equal(missing.ok, false);
 	assert.match(missing.ok ? "" : missing.error, /PLAYTESTER_KEY/);
+	assert.deepEqual(checkKey(KEY.slice(0, 10) + " " + KEY.slice(10)), { ok: true, key: KEY });
 	assert.equal(checkKey("apt_short").ok, false);
 	assert.equal(checkKey("apt_" + "a".repeat(42) + "!").ok, false);
 });
@@ -35,7 +40,8 @@ test("body sends the printed lines and the raw report unchanged, capped to the A
 	assert.equal(body.game, "Space Run");
 	assert.equal(body.summary.length, 300);
 	assert.equal(body.summary[0].length, 1000);
-	assert.equal(body.summary[299], "line 300");
+	assert.equal(body.summary[298], "line 299");
+	assert.equal(body.summary[299], "... 6 more lines not uploaded (see the terminal)");
 	assert.deepEqual(body.report, report);
 	assert.equal(JSON.parse(uploadBody(report, ["a"], " ")).game, "Untitled game");
 	assert.equal(JSON.parse(uploadBody(report, ["a"], "g".repeat(150))).game.length, 100);
@@ -75,6 +81,13 @@ test("upload passes the site's error through, and says so when there is none", a
 	assert.deepEqual(html, { ok: false, message: "Upload failed (502): the site sent no error message." });
 	const noLink = await uploadReport({ url: "http://x.test/api/reports", key: KEY, body: "{}", fetch: fakeFetch(201, "{}") });
 	assert.equal(noLink.ok, false);
+	const emptyLink = await uploadReport({
+		url: "http://x.test/api/reports",
+		key: KEY,
+		body: "{}",
+		fetch: fakeFetch(201, JSON.stringify({ url: "" })),
+	});
+	assert.equal(emptyLink.ok, false);
 });
 
 test("upload explains an unreachable site instead of throwing", async () => {

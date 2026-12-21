@@ -77,6 +77,7 @@ end
 -- Sends the newest report. Returns whether it was stored and one line to show the developer.
 local function send(folderName: string, site: string, key: string, gameName: string): (boolean, string)
 	local url, siteError = Upload.endpoint(site)
+	local shownSite = string.gsub(site, "^%s+", ""):gsub("%s+$", "")
 	if url == nil then
 		return false, siteError or "Check the site's address."
 	end
@@ -106,7 +107,7 @@ local function send(folderName: string, site: string, key: string, gameName: str
 		return false,
 			string.format(
 				"Couldn't reach %s: %s. Is the site running, and did you allow it when Studio asked?",
-				site,
+				shownSite,
 				tostring(response)
 			)
 	end
@@ -201,9 +202,10 @@ local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: st
 		busy = true
 		button.Text = "Uploading..."
 		writeSetting(plugin, SETTING_SITE, siteBox.Text)
-		writeSetting(plugin, SETTING_KEY, (string.gsub(keyBox.Text, "%s", "")))
+		local key = string.gsub(keyBox.Text, "%s", "")
+		writeSetting(plugin, SETTING_KEY, key)
 
-		local ok, sent, reply = pcall(send, folderName, siteBox.Text, keyBox.Text, gameBox.Text)
+		local ok, sent, reply = pcall(send, folderName, siteBox.Text, key, gameBox.Text)
 		local stored = ok and sent == true
 		local message = if ok then tostring(reply) else "Upload failed: " .. tostring(sent)
 		busy = false

@@ -8,7 +8,10 @@ Newest first. One entry per decision: what, why, what we gave up.
 Studio restarts, and the lines match what Output printed because `Summary.build` is pure. The raw
 JSON is sent byte for byte (not decoded and re-encoded), so empty objects don't turn into arrays.
 The key lives in plugin settings, not the place, so it never ends up in a shared .rbxl. Gave up:
-choosing an older report to upload (only the newest, for now).
+choosing an older report to upload (only the newest, for now). `RequestAsync` takes no timeout, so
+the upload relies on the engine's own HTTP timeout (the one exception to "every yield has a
+timeout"); the button shows "Uploading..." until it returns or raises. Plain `http://` is allowed
+only for localhost, because the key travels in a header.
 
 ## 2026-12-21: A mock upload server instead of requiring accounts to test
 `npm run mock-upload` in `site/` stands in for the upload API with the real `parseUpload`, so the

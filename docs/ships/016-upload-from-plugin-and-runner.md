@@ -47,7 +47,8 @@ Alex, in Studio, with `cd site && npm run mock-upload` running:
 - tests/Upload.spec.luau (new)
 - web/src/cli.ts, web/src/upload.ts (new), web/test/upload.test.ts (new), web/README.md
 - site/scripts/mock-upload.ts (new), site/package.json, site/app/w/[ws]/page.tsx,
-  site/app/w/[ws]/settings/page.tsx, site/public/AIPlaytester.rbxm (rebuilt), site/test/*
+  site/app/w/[ws]/settings/page.tsx, site/app/globals.css, site/public/AIPlaytester.rbxm (rebuilt), site/test/*
+- .claude/agent-memory/ (reviewers' notes)
 - docs/upload-api.md, docs/local-testing.md (new), docs/decisions.md, docs/ships/016-*.md,
   .gitignore, CLAUDE.md, README.md
 

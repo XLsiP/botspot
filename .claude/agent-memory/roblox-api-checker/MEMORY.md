@@ -1,0 +1,1 @@
+- [Verified plugin APIs](verified_plugin_apis.md) — HTTP upload, settings, dock widget, toolbar, utf8; checked 2026-12-21 with caveats

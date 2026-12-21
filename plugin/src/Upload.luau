@@ -10,6 +10,7 @@ local MAX_GAME_CHARS = 100
 local MAX_SUMMARY_LINES = 300
 local MAX_LINE_BYTES = 1000
 local REPORT_PREFIX = "Report_"
+local LOCAL_HOSTS = { localhost = true, ["127.0.0.1"] = true, ["[::1]"] = true }
 
 export type Encode = (value: any) -> string
 export type Decode = (text: string) -> any
@@ -45,15 +46,23 @@ function Upload.endpoint(site: string): (string?, string?)
 	if address == "" then
 		return nil, "Type the site's address first, e.g. http://localhost:3000"
 	end
-	if not (string.find(address, "^https?://[^/%s]+")) then
+	local scheme, host = string.match(address, "^(https?)://([^/%s]+)")
+	if scheme == nil or host == nil then
 		return nil, "The site's address must start with http:// or https://"
+	end
+	-- The key travels in a header, so plain http is only for this computer.
+	local hostname = string.match(host, "^%[[^%]]*%]") or string.match(host, "^[^:]+") or host
+	if scheme == "http" and not LOCAL_HOSTS[string.lower(hostname)] then
+		return nil,
+			"Use https:// for a site that isn't on this computer (plain http would send your key unprotected)."
 	end
 	address = string.gsub(address, "/+$", "")
 	return address .. "/api/reports", nil
 end
 
+-- Removes every space and line break (pasting often adds some), then checks the shape.
 function Upload.checkKey(key: string): (string?, string?)
-	local k = trim(key)
+	local k = (string.gsub(key, "%s", ""))
 	if k == "" then
 		return nil, "Paste your upload key first (the site's Settings > Upload keys)."
 	end
@@ -81,7 +90,8 @@ function Upload.newestReport(names: { string }): string?
 end
 
 -- The raw report goes in unchanged (it was valid JSON when the run ended), so the site stores
--- exactly what was saved. Summary lines are the ones the run printed, capped to the API's limits.
+-- exactly what was saved. Summary lines are the ones the run printed, capped to the API's limits;
+-- when lines are dropped, the last line says how many, so the page never looks complete when it isn't.
 function Upload.body(encode: Encode, raw: string, game: string, lines: { string }): string
 	local name = trim(game)
 	if name == "" then
@@ -92,6 +102,10 @@ function Upload.body(encode: Encode, raw: string, game: string, lines: { string 
 	local summary = {}
 	for i = 1, math.min(#lines, MAX_SUMMARY_LINES) do
 		summary[i] = cutBytes(lines[i], MAX_LINE_BYTES)
+	end
+	if #lines > MAX_SUMMARY_LINES then
+		summary[MAX_SUMMARY_LINES] =
+			string.format("... %d more lines not uploaded (see Output)", #lines - MAX_SUMMARY_LINES + 1)
 	end
 
 	return string.format(
@@ -107,7 +121,7 @@ function Upload.describe(statusCode: number, body: string?, decode: Decode): (bo
 	local ok, data = pcall(decode, body or "")
 	local parsed = if ok and type(data) == "table" then data else {}
 	if statusCode == 201 then
-		if type(parsed.url) == "string" then
+		if type(parsed.url) == "string" and string.find(parsed.url, "^https?://") then
 			return true, "Uploaded: " .. parsed.url
 		end
 		return false, "The site said it saved the report but sent no report link. Check Reports on the site."

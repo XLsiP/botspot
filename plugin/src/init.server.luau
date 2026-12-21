@@ -59,12 +59,14 @@ local busy = false
 
 -- Keeps the raw JSON in the place so it can be copied out or sent to the web report later.
 local function saveReport(raw: string): ModuleScript
-	local folder = ServerStorage:FindFirstChild(REPORTS_FOLDER)
+	local folder: Instance? = ServerStorage:FindFirstChild(REPORTS_FOLDER)
 	if not folder then
-		folder = Instance.new("Folder")
-		folder.Name = REPORTS_FOLDER
-		folder.Parent = ServerStorage
+		local created = Instance.new("Folder")
+		created.Name = REPORTS_FOLDER
+		created.Parent = ServerStorage
+		folder = created
 	end
+	assert(folder, "reports folder")
 
 	local level = "=="
 	while string.find(raw, "]" .. level .. "]", 1, true) do
@@ -72,7 +74,13 @@ local function saveReport(raw: string): ModuleScript
 	end
 
 	local module = Instance.new("ModuleScript")
-	module.Name = "Report_" .. DateTime.now():FormatLocalTime("YYYY-MM-DD_HH-mm-ss", "en-us")
+	-- Two runs in the same second get _2, _3...: "Upload report" sends the largest name.
+	local name = "Report_" .. DateTime.now():FormatLocalTime("YYYY-MM-DD_HH-mm-ss", "en-us")
+	local n = 1
+	while folder:FindFirstChild(if n == 1 then name else name .. "_" .. n) do
+		n += 1
+	end
+	module.Name = if n == 1 then name else name .. "_" .. n
 	module.Source = "return [" .. level .. "[" .. raw .. "]" .. level .. "]\n"
 	module.Parent = folder
 	return module

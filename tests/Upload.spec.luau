@@ -16,6 +16,15 @@ return {
 	["endpoint adds /api/reports and drops a trailing slash"] = function(t)
 		t.equal(Upload.endpoint("http://localhost:3000/"), "http://localhost:3000/api/reports")
 		t.equal(Upload.endpoint("  https://botspot.gg  "), "https://botspot.gg/api/reports")
+		t.equal(Upload.endpoint("http://127.0.0.1:3001"), "http://127.0.0.1:3001/api/reports")
+		t.equal(Upload.endpoint("http://[::1]:3000"), "http://[::1]:3000/api/reports")
+	end,
+
+	["endpoint refuses plain http for a site that isn't on this computer"] = function(t)
+		local url, err = Upload.endpoint("http://botspot.gg")
+		t.equal(url, nil)
+		t.truthy(err and string.find(err, "https://", 1, true), "error asks for https")
+		t.equal((Upload.endpoint("http://localhost.evil.com")), nil)
 	end,
 
 	["endpoint refuses an address without http or https"] = function(t)
@@ -27,8 +36,9 @@ return {
 		t.truthy(emptyErr, "empty address has an error")
 	end,
 
-	["checkKey accepts apt_ plus 43 characters, trimmed"] = function(t)
+	["checkKey accepts apt_ plus 43 characters, without pasted spaces"] = function(t)
 		t.equal(Upload.checkKey("  " .. KEY .. "\n"), KEY)
+		t.equal(Upload.checkKey(string.sub(KEY, 1, 10) .. " " .. string.sub(KEY, 11)), KEY)
 	end,
 
 	["checkKey refuses empty, short and odd keys"] = function(t)
@@ -87,7 +97,8 @@ return {
 		t.equal(#summary, 300)
 		t.truthy(#summary[1] <= 1000, "first line fits in 1000 bytes")
 		t.truthy(utf8.len(summary[1]) ~= nil, "first line is still valid UTF-8")
-		t.equal(summary[300], "line 300")
+		t.equal(summary[299], "line 299")
+		t.equal(summary[300], "... 6 more lines not uploaded (see Output)")
 	end,
 
 	["describe returns the report link on 201"] = function(t)
@@ -111,5 +122,6 @@ return {
 		local ok201, message201 = Upload.describe(201, "not json", decode)
 		t.equal(ok201, false)
 		t.truthy(string.find(message201, "no report link", 1, true), "201 without a url is not a success")
+		t.equal((Upload.describe(201, '{"url":""}', decode)), false)
 	end,
 }

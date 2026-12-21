@@ -10,19 +10,34 @@ const MAX_GAME_CHARS = 100;
 /** Build folders whose own name says nothing about the game. */
 const GENERIC_FOLDERS = new Set(["dist", "build", "web", "public", "out", "html5", "export"]);
 
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 export function endpoint(site: string): Result<{ url: string }> {
 	const address = site.trim().replace(/\/+$/, "");
 	if (!address) return { ok: false, error: "Which site? Set PLAYTESTER_SITE or pass --site." };
-	if (!/^https?:\/\/[^/\s]+/.test(address)) {
+	let parsed: URL;
+	try {
+		parsed = new URL(address);
+	} catch {
+		parsed = new URL("invalid:");
+	}
+	if (!/^https?:\/\/[^/\s]+/.test(address) || (parsed.protocol !== "http:" && parsed.protocol !== "https:")) {
 		return { ok: false, error: `The site's address must start with http:// or https:// (got "${site}").` };
+	}
+	// The key travels in a header, so plain http is only for this computer.
+	if (parsed.protocol === "http:" && !LOCAL_HOSTS.has(parsed.hostname)) {
+		return {
+			ok: false,
+			error: "Use https:// for a site that isn't on this computer (plain http would send your key unprotected).",
+		};
 	}
 	return { ok: true, url: `${address}/api/reports` };
 }
 
 export function checkKey(key: string | undefined): Result<{ key: string }> {
-	const k = (key ?? "").trim();
+	const k = (key ?? "").replace(/\s/g, "");
 	if (!k) {
 		return {
 			ok: false,
@@ -48,9 +63,14 @@ export function defaultGameName(target: string, isFolder: boolean): string {
 	return GENERIC_FOLDERS.has(name.toLowerCase()) ? `${basename(dirname(full))}/${name}` : name;
 }
 
+/** Lines past the API's limit are dropped, and the last line says how many, so the page never
+ * looks complete when it isn't. */
 export function uploadBody(report: unknown, lines: string[], game: string): string {
 	const name = game.trim().slice(0, MAX_GAME_CHARS) || "Untitled game";
 	const summary = lines.slice(0, MAX_SUMMARY_LINES).map((l) => l.slice(0, MAX_LINE_CHARS));
+	if (lines.length > MAX_SUMMARY_LINES) {
+		summary[MAX_SUMMARY_LINES - 1] = `... ${lines.length - MAX_SUMMARY_LINES + 1} more lines not uploaded (see the terminal)`;
+	}
 	return JSON.stringify({ platform: "web", game: name, summary, report });
 }
 
@@ -85,7 +105,7 @@ export async function uploadReport(opts: {
 		// Not JSON (a proxy's error page, say): the messages below still say what happened.
 	}
 	if (response.status === 201) {
-		if (typeof data.url === "string") return { ok: true, message: `Uploaded: ${data.url}` };
+		if (typeof data.url === "string" && /^https?:\/\//.test(data.url)) return { ok: true, message: `Uploaded: ${data.url}` };
 		return { ok: false, message: "The site said it saved the report but sent no report link. Check Reports on the site." };
 	}
 	const error = typeof data.error === "string" ? data.error : "the site sent no error message.";
