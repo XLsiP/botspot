@@ -16,6 +16,7 @@ insert into auth.users values ('00000000-0000-0000-0000-00000000000c', 'CY@examp
 
 create function pg_temp.check(ok boolean, what text) returns void language plpgsql as $$
 begin if not ok then raise exception 'FAIL: %', what; end if; raise notice 'ok: %', what; end $$;
+grant execute on function pg_temp.check(boolean, text) to public;
 
 select pg_temp.check((select count(*) from public.workspaces where personal) = 3, 'every new user gets a personal workspace');
 select pg_temp.check((select count(*) from public.workspace_members m join public.workspaces w on w.id = m.workspace_id
@@ -43,6 +44,7 @@ do $$ begin
 		raise exception 'FAIL: a client changed its plan';
 	end if;
 	raise notice 'ok: clients cannot change their plan';
+exception when insufficient_privilege then raise notice 'ok: clients cannot change their plan';
 end $$;
 
 do $$ declare ws uuid; begin
@@ -75,4 +77,19 @@ select pg_temp.check((select count(*) from public.workspace_members where user_i
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-select pg_temp.check((select count(*) from public.reports) = 0, 'signed-out visitors read nothing');
+do $$ begin
+	perform 1 from public.reports;
+	raise exception 'FAIL: a signed-out visitor could query reports';
+exception when insufficient_privilege then raise notice 'ok: signed-out visitors read nothing';
+end $$;
+
+-- The server role can do what the upload API and Stripe webhook need.
+reset role;
+set role service_role;
+insert into public.reports (workspace_id, platform, game, summary, raw)
+	select id, 'web', 'Server', '[]', '{}' from public.workspaces limit 1;
+update public.workspaces set plan = 'pro' where personal;
+do $$ begin
+	if (select count(*) from public.reports where game = 'Server') <> 1 then raise exception 'FAIL: server insert'; end if;
+	raise notice 'ok: the server inserts reports and updates plans';
+end $$;

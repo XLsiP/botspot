@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-21: Database access is granted explicitly in a migration
+New Supabase projects no longer give the API roles access to new tables, so
+`grant_api_access.sql` grants signed-in users and the server only what the app uses, and signed-out
+visitors nothing. The local test database now starts with no default grants, so a missing grant
+fails the tests. Auth URLs live in `site/supabase/config.toml`, which lists only what we set. Gave up:
+new tables working without a grant; every new table needs one in its migration.
+
 ## 2026-12-21: One report shape (version 5) for every platform, checked by shared cases
 Roblox v4 and web v1 meant the same things under different keys and wording. Version 5 is one core
 (bots, targets, errors with `kind`, `ui` as a list, shared event kinds) plus a few platform-only

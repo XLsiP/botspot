@@ -12,4 +12,5 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+-- No default table grants, like new Supabase projects: the migrations must grant what the app needs.
+alter default privileges revoke execute on functions from public;
