@@ -164,46 +164,175 @@ local function statLines(bots: { any }, unit: string): { string }
 	return out
 end
 
+-- Game text (names, labels, error messages) is data: one line, clipped by characters, so it can't
+-- break or flood the summary.
+local function clip(text: string, max: number): string
+	local flat = string.gsub(string.gsub(text, "%s+", " "), "^ ", "")
+	flat = string.gsub(flat, " $", "")
+	local length = utf8.len(flat)
+	if length == nil then
+		-- Not valid UTF-8: fall back to bytes.
+		return if #flat > max then string.sub(flat, 1, max - 3) .. "..." else flat
+	end
+	if length <= max then
+		return flat
+	end
+	local cut = utf8.offset(flat, max - 2)
+	return string.sub(flat, 1, (cut or (max - 2)) - 1) .. "..."
+end
+
+-- Seconds and pixels as whole numbers, the same way on every platform.
+local function whole(n: any): string
+	return string.format("%.0f", tonumber(n) or 0)
+end
+
+-- "404 http://host:1/a/b.mp3" -> "404 /a/b.mp3". Leaves anything else as it is.
+local function shortenUrls(message: string): string
+	return (
+		string.gsub(message, "%a+://[^/%s]*(/?[^%s%?#]*)[^%s]*", function(path: string): string
+			return if path == "" then "/" else path
+		end)
+	)
+end
+
+-- Older reports (version 3 and 4) put client errors under each bot, used `side` instead of `kind`,
+-- kept `ui` as a map keyed "name|issue", and said `cellsVisited` and `place`. Saved reports are
+-- re-read (the upload button), so read both shapes.
+local function allErrors(report: any, bots: { any }): { any }
+	local out = {}
+	for _, e in (if type(report.errors) == "table" then report.errors else {}) do
+		if type(e) == "table" then
+			table.insert(out, e)
+		end
+	end
+	for _, bot in bots do
+		for _, e in (if type(bot.errors) == "table" then bot.errors else {}) do
+			if type(e) == "table" then
+				table.insert(out, e)
+			end
+		end
+	end
+	return out
+end
+
+local function uiList(report: any): { any }
+	local ui = if type(report.ui) == "table" then report.ui else {}
+	if #ui > 0 then
+		return ui
+	end
+	local out = {}
+	for _, key in sortedKeys(ui) do
+		table.insert(out, ui[key])
+	end
+	return out
+end
+
+local function isFileError(e: any): boolean
+	return e.kind == "http" or e.kind == "request_failed"
+end
+
+-- "    msg (x3)" lines, most first (ties: first seen), at most 5, then how many more.
+-- Also returns how many unique messages there were.
+local function errorLines(messages: { string }): ({ string }, number)
+	local order: { string } = {}
+	local counts: { [string]: number } = {}
+	for _, text in messages do
+		if counts[text] == nil then
+			counts[text] = 0
+			table.insert(order, text)
+		end
+		counts[text] += 1
+	end
+	local rank: { [string]: number } = {}
+	for i, text in order do
+		rank[text] = i
+	end
+	table.sort(order, function(a: string, b: string): boolean
+		if counts[a] ~= counts[b] then
+			return counts[a] > counts[b]
+		end
+		return rank[a] < rank[b]
+	end)
+	local out = {}
+	for i = 1, math.min(5, #order) do
+		local text = order[i]
+		local times = if counts[text] > 1 then string.format(" (x%d)", counts[text]) else ""
+		table.insert(out, "    " .. text .. times)
+	end
+	if #order > 5 then
+		table.insert(out, string.format("    and %d more", #order - 5))
+	end
+	return out, #order
+end
+
+-- Bots whose run ended badly: a problem even when no other line says so.
+local BAD_END = { gave_up = true, crashed = true, page_closed = true, left = true }
+
+-- Builds the summary for a version 5 report (docs/report-format.md, "Shared summary lines"), or an
+-- older Roblox report. Lines shared with web/src/summary.ts are checked by tests/shared/.
 function Summary.build(report: any): { string }
 	local lines: { string } = {}
+	local problem = false
+	local function add(line: string)
+		table.insert(lines, line)
+	end
+	local function addProblem(line: string)
+		problem = true
+		table.insert(lines, line)
+	end
+
 	local bots = if type(report.bots) == "table" then report.bots else {}
 	local botCount = #bots
 	-- Solo runs: one bot played each persona in turn, so each record is a run, not a separate bot.
 	local solo = report.mode == "solo"
 	local unit = if solo then "run" else "bot"
+	-- Reports without a platform are older Roblox reports.
+	local roblox = report.platform == nil or report.platform == "roblox"
+	local exploredUnit = if report.exploredUnit == "screen" then "screen" else "area"
 
-	table.insert(
-		lines,
+	add(
 		string.format(
-			"[AI Playtester] %s, %.0f s (limit %d s), ended: %s",
+			"[AI Playtester] %s, %s s (limit %s s), ended: %s",
 			if solo then "1 bot, " .. plural(botCount, "run") .. " (one window)" else plural(botCount, "bot"),
-			tonumber(report.duration) or 0,
-			tonumber(report.timeLimit) or 0,
+			whole(report.duration),
+			whole(report.timeLimit),
 			tostring(report.endReason or "unknown")
 		)
 	)
+	local game = report.game or report.place
+	if type(game) == "string" and game ~= "" then
+		add("  Game: " .. clip(game, 100))
+	end
+	if type(report.aborted) == "string" then
+		addProblem(
+			string.format("  Run stopped early: %s. This report is incomplete.", clip(report.aborted, 160))
+		)
+	end
 
 	-- One line per bot.
 	for _, bot in bots do
-		table.insert(
-			lines,
+		if BAD_END[bot.endReason] then
+			problem = true
+		end
+		add(
 			string.format(
-				"  %s %d (%s): %s at %.0f s, %s, %s explored, reached %s",
+				"  %s %d (%s): %s at %s s, %s, %s explored, reached %s",
 				if solo then "Run" else "Bot",
 				tonumber(bot.id) or 0,
 				tostring(bot.persona),
 				tostring(bot.endReason or "time_limit"),
-				tonumber(bot.endedAt) or 0,
+				whole(bot.endedAt),
 				plural(tonumber(bot.deaths) or 0, "death"),
-				plural(tonumber(bot.cellsVisited) or 0, "area"),
+				plural(tonumber(bot.explored or bot.cellsVisited) or 0, exploredUnit),
 				plural(count(bot.reached), "target")
 			)
 		)
 	end
 
-	local stats = statLines(bots, unit)
-	for _, line in stats do
-		table.insert(lines, line)
+	if roblox then
+		for _, line in statLines(bots, unit) do
+			add(line)
+		end
 	end
 
 	-- How many bots reached each target.
@@ -224,136 +353,184 @@ function Summary.build(report: any): { string }
 		end
 	end
 	if #never > 0 then
-		table.insert(lines, "  Never reached by any bot: " .. table.concat(never, "; "))
+		addProblem("  Never reached by any bot: " .. table.concat(never, "; "))
 	end
 	if #some > 0 then
-		table.insert(
-			lines,
+		addProblem(
 			(if solo then "  Reached in only some runs: " else "  Reached by only some bots: ")
 				.. table.concat(some, "; ")
 		)
 	end
 
-	-- Targets the bots had to walk far around to reach.
-	local detours: { [string]: { number } } = {}
-	for _, bot in bots do
-		for _, event in (if type(bot.events) == "table" then bot.events else {}) do
-			local detour = tonumber(event.detour)
-			if event.kind == "reached" and type(event.target) == "string" and detour then
-				detours[event.target] = detours[event.target] or {}
-				table.insert(detours[event.target], detour)
-			end
-		end
-	end
-	type HardToFind = { name: string, average: number, bots: number }
-	local hard: { HardToFind } = {}
-	for _, name in sortedKeys(detours) do
-		local total = 0
-		for _, d in detours[name] do
-			total += d
-		end
-		local average = total / #detours[name]
-		if average >= HARD_TO_FIND_DETOUR then
-			table.insert(hard, { name = name, average = average, bots = #detours[name] })
-		end
-	end
-	table.sort(hard, function(a: HardToFind, b: HardToFind): boolean
-		return a.average > b.average
-	end)
-	if #hard > 0 then
-		local parts = {}
-		for _, h in hard do
-			table.insert(parts, string.format("%s (%.1fx, %s)", h.name, h.average, plural(h.bots, unit)))
-		end
-		table.insert(
-			lines,
-			"  Hard to find (walk much longer than a straight line): " .. table.concat(parts, "; ")
-		)
-	end
-
-	-- Where bots stalled and died, grouped into 16-stud squares.
-	local function hotspots(kind: string): { string }
-		local cells: { [string]: number } = {}
+	-- Targets the bots had to walk far around to reach (Roblox measures walking paths).
+	if roblox then
+		local detours: { [string]: { number } } = {}
 		for _, bot in bots do
 			for _, event in (if type(bot.events) == "table" then bot.events else {}) do
-				if event.kind == kind and type(event.pos) == "table" then
-					local key = cellKey(event.pos[1], event.pos[3])
-					cells[key] = (cells[key] or 0) + 1
+				local detour = tonumber(event.detour)
+				if event.kind == "reached" and type(event.target) == "string" and detour then
+					detours[event.target] = detours[event.target] or {}
+					table.insert(detours[event.target], detour)
 				end
 			end
 		end
-		return topCells(cells)
+		type HardToFind = { name: string, average: number, bots: number }
+		local hard: { HardToFind } = {}
+		for _, name in sortedKeys(detours) do
+			local total = 0
+			for _, d in detours[name] do
+				total += d
+			end
+			local average = total / #detours[name]
+			if average >= HARD_TO_FIND_DETOUR then
+				table.insert(hard, { name = name, average = average, bots = #detours[name] })
+			end
+		end
+		table.sort(hard, function(a: HardToFind, b: HardToFind): boolean
+			return a.average > b.average
+		end)
+		if #hard > 0 then
+			local parts = {}
+			for _, h in hard do
+				table.insert(parts, string.format("%s (%.1fx, %s)", h.name, h.average, plural(h.bots, unit)))
+			end
+			addProblem(
+				"  Hard to find (walk much longer than a straight line): " .. table.concat(parts, "; ")
+			)
+		end
 	end
-	local stalls = hotspots("stall")
-	if #stalls > 0 then
-		table.insert(lines, "  Stall spots (x, z): " .. table.concat(stalls, "; "))
+
+	-- Where bots died and stalled: by 16-unit square when the event has a position, otherwise by
+	-- the game's label (deaths) or by run (stalls).
+	local function spots(kind: string): ({ [string]: number }, { [string]: number }, { string })
+		local cells: { [string]: number } = {}
+		local labels: { [string]: number } = {}
+		local runs: { string } = {}
+		for _, bot in bots do
+			for _, event in (if type(bot.events) == "table" then bot.events else {}) do
+				if event.kind == kind then
+					if type(event.pos) == "table" then
+						local key = cellKey(event.pos[1], event.pos[3])
+						cells[key] = (cells[key] or 0) + 1
+					else
+						local key = if type(event.where) == "string"
+							then '"' .. clip(event.where, 40) .. '"'
+							else "spot unknown"
+						labels[key] = (labels[key] or 0) + 1
+						table.insert(
+							runs,
+							string.format(
+								"%s %d (%s) at %s s",
+								unit,
+								tonumber(bot.id) or 0,
+								tostring(bot.persona),
+								whole(event.t)
+							)
+						)
+					end
+				end
+			end
+		end
+		return cells, labels, runs
 	end
-	local deaths = hotspots("death")
-	if #deaths > 0 then
-		table.insert(lines, "  Death spots (x, z): " .. table.concat(deaths, "; "))
+	local deathCells, deathLabels = spots("death")
+	if next(deathCells) then
+		addProblem("  Death spots (x, z): " .. table.concat(topCells(deathCells), "; "))
+	end
+	if next(deathLabels) then
+		addProblem("  Death spots: " .. table.concat(topCells(deathLabels), "; "))
+	end
+	local stallCells, _, stallRuns = spots("stall")
+	if next(stallCells) then
+		addProblem("  Stall spots (x, z): " .. table.concat(topCells(stallCells), "; "))
+	end
+	if #stallRuns > 0 then
+		local shown = {}
+		for i = 1, math.min(5, #stallRuns) do
+			table.insert(shown, stallRuns[i])
+		end
+		if #stallRuns > 5 then
+			table.insert(shown, string.format("%d more", #stallRuns - 5))
+		end
+		addProblem("  Stalls: " .. table.concat(shown, "; "))
 	end
 
 	-- Where bots gave up: the last point of each quitter's path.
-	local quitCells: { [string]: number } = {}
-	for _, bot in bots do
-		if bot.endReason == "gave_up" then
-			local path = if type(bot.path) == "table" then bot.path else {}
-			local last = path[#path]
-			local key = if type(last) == "table" then cellKey(last[2], last[4]) else "spot unknown"
-			quitCells[key] = (quitCells[key] or 0) + 1
+	if roblox then
+		local quitCells: { [string]: number } = {}
+		for _, bot in bots do
+			if bot.endReason == "gave_up" then
+				local path = if type(bot.path) == "table" then bot.path else {}
+				local last = path[#path]
+				local key = if type(last) == "table" then cellKey(last[2], last[4]) else "spot unknown"
+				quitCells[key] = (quitCells[key] or 0) + 1
+			end
 		end
-	end
-	local quits = topCells(quitCells)
-	if #quits > 0 then
-		table.insert(lines, "  Gave up spots (x, z): " .. table.concat(quits, "; "))
+		local quits = topCells(quitCells)
+		if #quits > 0 then
+			addProblem("  Gave up spots (x, z): " .. table.concat(quits, "; "))
+		end
 	end
 
-	-- Errors, server and client, de-duplicated.
-	local seen: { [string]: boolean } = {}
-	local errors: { string } = {}
+	-- Errors, de-duplicated: code errors, then broken files.
+	local code: { string } = {}
+	local files: { string } = {}
 	local hidden = 0
-	local function addError(message: any)
-		if fromRobloxScript(tostring(message)) then
+	for _, e in allErrors(report, bots) do
+		local message = tostring(e.message)
+		if roblox and fromRobloxScript(message) then
 			hidden += 1
-			return
-		end
-		-- The same bug hit by different bots differs only in the player's name.
-		local text = string.gsub(tostring(message), "Players%.[%w_]+", "Players.<player>")
-		if not seen[text] then
-			seen[text] = true
-			table.insert(errors, text)
+		elseif isFileError(e) then
+			table.insert(files, clip(shortenUrls(message), 160))
+		else
+			-- The same bug hit by different bots differs only in the player's name.
+			table.insert(code, clip((string.gsub(message, "Players%.[%w_]+", "Players.<player>")), 160))
 		end
 	end
-	for _, e in (if type(report.errors) == "table" then report.errors else {}) do
-		addError(e.message)
-	end
-	for _, bot in bots do
-		for _, e in (if type(bot.errors) == "table" then bot.errors else {}) do
-			addError(e.message)
+	if #code > 0 then
+		local grouped, unique = errorLines(code)
+		addProblem("  " .. plural(unique, "unique error") .. ":")
+		for _, line in grouped do
+			add(line)
 		end
 	end
-	if #errors > 0 then
-		table.insert(lines, "  " .. plural(#errors, "unique error") .. ":")
-		for i = 1, math.min(5, #errors) do
-			table.insert(lines, "    " .. errors[i])
+	if #files > 0 then
+		local grouped, unique = errorLines(files)
+		addProblem(string.format("  Broken files: %d", unique))
+		for _, line in grouped do
+			add(line)
 		end
 	end
 	if hidden > 0 then
-		table.insert(
-			lines,
-			"  Hidden: " .. plural(hidden, "error") .. " from Roblox's own scripts (chat, camera, controls)"
-		)
+		add("  Hidden: " .. plural(hidden, "error") .. " from Roblox's own scripts (chat, camera, controls)")
 	end
 
 	-- UI problems the bots saw on screen.
-	local ui: { [string]: any } = if type(report.ui) == "table" then report.ui else {}
-	for _, key in sortedKeys(ui) do
-		local issue = ui[key]
-		table.insert(lines, string.format("  UI: %s is %s", tostring(issue.name), tostring(issue.issue)))
+	for _, issue in uiList(report) do
+		if type(issue) == "table" then
+			local size = if type(issue.size) == "table"
+				then string.format(" (%sx%s px)", whole(issue.size[1]), whole(issue.size[2]))
+				else ""
+			local screen = if type(issue.viewport) == "table"
+				then string.format(" on a %sx%s screen", whole(issue.viewport[1]), whole(issue.viewport[2]))
+				else ""
+			addProblem(
+				string.format(
+					"  UI: %s is %s%s%s",
+					clip(tostring(issue.name), 40),
+					tostring(issue.issue),
+					size,
+					screen
+				)
+			)
+		end
 	end
 
-	if #lines == 1 + botCount + #stats then
-		table.insert(lines, "  No problems found. Try more bots or a longer time limit.")
+	if not problem then
+		add("  No problems found.")
+		if roblox then
+			add("  Try more bots or a longer time limit.")
+		end
 	end
 
 	return lines

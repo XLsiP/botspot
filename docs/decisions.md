@@ -2,6 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-21: One report shape (version 5) for every platform, checked by shared cases
+Roblox v4 and web v1 meant the same things under different keys and wording. Version 5 is one core
+(bots, targets, errors with `kind`, `ui` as a list, shared event kinds) plus a few platform-only
+keys, and both summaries print the shared findings with the same words. The plugin runs Luau in
+Studio and the runner runs TypeScript, so one literal module can't serve both; instead
+`tests/shared/summary-cases.json` runs through both summaries in both test suites. Shared wording
+follows the Roblox lines Alex already reads in Studio. `Summary.luau` still reads v3/v4, because
+saved reports get re-summarized for upload. Gave up: the web summary's old wording for deaths,
+goals and stalls.
+
 ## 2026-12-20: One product, a thin adapter per platform, shared brain and report
 Alex asked whether Roblox and indie games could be one tool. The parts that touch the game can't be
 shared (a Studio plugin in Luau vs. a browser driven by Playwright), but everything after that can:
