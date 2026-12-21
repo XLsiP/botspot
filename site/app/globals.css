@@ -890,3 +890,8 @@ select:focus-visible {
 .button.secondary.small {
 	box-shadow: inset 0 0 0 2px var(--path);
 }
+
+.how-to-upload {
+	margin: 0.75rem 0 1rem;
+	padding-left: 1.2rem;
+}

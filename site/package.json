@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "plugin": "node scripts/build-plugin.mjs",
+    "mock-upload": "node scripts/mock-upload.ts",
     "preview-html": "next build && node scripts/preview-html.mjs .next/preview.html",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",

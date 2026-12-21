@@ -2,6 +2,22 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-21: The plugin uploads the newest saved report, and rebuilds its lines from it
+"Upload report" reads the newest `Report_*` in `ServerStorage.PlaytesterReports` and runs
+`Summary.build` on it again, instead of keeping the last run in memory. Uploading still works after
+Studio restarts, and the lines match what Output printed because `Summary.build` is pure. The raw
+JSON is sent byte for byte (not decoded and re-encoded), so empty objects don't turn into arrays.
+The key lives in plugin settings, not the place, so it never ends up in a shared .rbxl. Gave up:
+choosing an older report to upload (only the newest, for now). `RequestAsync` takes no timeout, so
+the upload relies on the engine's own HTTP timeout (the one exception to "every yield has a
+timeout"); the button shows "Uploading..." until it returns or raises. Plain `http://` is allowed
+only for localhost, because the key travels in a header.
+
+## 2026-12-21: A mock upload server instead of requiring accounts to test
+`npm run mock-upload` in `site/` stands in for the upload API with the real `parseUpload`, so the
+plugin and runner can be tried with no Supabase, Stripe or deploy. Gave up: it doesn't check keys
+or plans (any well-formed key works), so key and plan rules are only tested against the real site.
+
 ## 2026-12-20: One product, a thin adapter per platform, shared brain and report
 Alex asked whether Roblox and indie games could be one tool. The parts that touch the game can't be
 shared (a Studio plugin in Luau vs. a browser driven by Playwright), but everything after that can:

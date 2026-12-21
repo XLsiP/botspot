@@ -1,0 +1,1 @@
+- [Upload path patterns](upload-patterns.md) — silent caps, empty-url success, newest-report pick, mock server swallowed errors (ship 016)
