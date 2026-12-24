@@ -2,6 +2,11 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: Sign-in is one centered column, no side picture
+Alex was tired of the bots-on-blocks picture and suggested Meta Muse's page over Replit's. The bot now
+stands on the email field and reacts to what you do there. The email you typed also stays put after an
+error (it used to be cleared). Gave up: the half-page of art.
+
 ## 2026-12-24: The bot is the animation, and the page never snaps
 Alex wanted a playful logo and top bar (ElevenLabs retypes its logo) and lively install steps, without so
 much motion that people can't reach what they came for. So the bot does the moving: it hops across the

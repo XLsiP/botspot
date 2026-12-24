@@ -34,7 +34,7 @@ In Studio: delete `AIPlaytester.rbxm` from the Plugins folder, run
 
 Alex checks in a browser (`cd site && npm install && npm run dev`):
 - http://localhost:3000 -> the new landing page; each of the four scenes plays when it fills the screen.
-- `/login` -> the split sign-in screen; the emailed link still signs you in.
+- `/login` -> one centered field with the bot on it, which follows your typing; the emailed link still signs you in.
 - `/dashboard` -> sidebar and report list; open a report, filter by a game, open Settings.
 
 ## Files in scope

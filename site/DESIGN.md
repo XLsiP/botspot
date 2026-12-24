@@ -23,7 +23,7 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Panel  | #18191C | the app's inset work area |
 | Raised | #232529 | cards, current item, secondary buttons |
 | Brand  | #FF0033 | the main color: the logo and nothing else at full strength |
-| Fill   | #E6002E | main buttons and the sign-in badge, always with white text (4.8:1) |
+| Fill   | #E6002E | main buttons and solid tiles, always with white text (4.8:1) |
 | Blue   | #4A90FF | explorer bot, Free plan |
 | Yellow | #FFCB3D | goal seeker bot, Pro plan, and problems: report lines, errors, destructive links |
 
@@ -50,7 +50,10 @@ anything wrong is yellow. Dark only.
   people must not miss. (Tried first: four small gray columns; Alex skipped them twice.) Tab and button names
   must match Studio's.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
-- Sign-in: form on the left, art on the right; the art drops out under 900 px.
+- Sign-in: one centered column on plain dark, after Meta Muse: big headline, one field, one button. The bot
+  stands on the field, walks along above what you type, jogs while the link is sent, shakes its head at an
+  error and peeks out of the envelope after. No side picture. (Tried first: Replit's split page with the
+  bots-on-blocks art, which Alex found overused.)
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
   becomes a top bar and games become pills.
 - Settings: each section says what it is on the left and does it in one raised card on the right.
