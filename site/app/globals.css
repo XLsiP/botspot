@@ -7,14 +7,17 @@
 	--text: #f4f3ef;
 	--muted: #a5a8ae;
 
-	/* The main color. app/icon.svg and app/apple-icon.png carry the same value. */
+	/* The main color: never a bot's or a plan's. app/icon.svg and app/apple-icon.png carry it too. */
 	--brand: #ffc928;
 	/* The three bots, and nothing else. */
-	--sun: #ffc928;
+	--cream: #f7f5ef;
 	--sky: #7cc8ff;
 	--pink: #ff9cc2;
+	/* The three plans, and nothing else. */
+	--mint: #3ee6a8;
+	--violet: #a88bff;
+	--red: #ff8080;
 	--lava: #ff6a3d;
-	--grass: #4c8553; /* the practice map only */
 	--ink: #17140a;
 
 	--sans: var(--font-display), system-ui, sans-serif;
@@ -264,156 +267,92 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
-/* The app window on the landing page: same sidebar and panel as the real app. */
-.window {
-	position: relative;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
+/* What the bots found: a picture per problem, and the buttons that switch it. */
+.found {
 	margin-top: clamp(2.5rem, 6vw, 4.5rem);
-	padding: 0.5rem;
+}
+.found-stage {
+	display: grid;
 	border: 1px solid var(--line);
 	border-radius: 20px;
-	background: #131416;
+	background: var(--panel);
+	overflow: hidden;
 }
-.window > .side {
-	display: none;
+.found-stage figure {
+	display: flex;
+	flex-direction: column;
+	grid-area: 1 / 1;
+	min-width: 0;
+	margin: 0;
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 200ms ease,
+		visibility 200ms;
 }
-.window .panel {
-	min-height: 0;
+.found-stage figure.is-on {
+	opacity: 1;
+	visibility: visible;
 }
-.demo-body {
-	padding: 1rem;
-}
-.map {
-	margin: 0.75rem 0.25rem 0.25rem;
-	padding: 1rem;
-	border: 1px solid var(--line);
-	border-radius: 14px;
-	background: var(--raised);
-}
-.map-title {
-	font-weight: 600;
-	font-size: var(--t-15);
-	margin-bottom: 0.75rem;
-}
-.map svg {
+.found-stage img {
 	display: block;
 	width: 100%;
-	max-width: 17rem;
 	height: auto;
-	margin: 0 auto;
-	overflow: visible;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
 }
-.map figcaption {
-	min-height: 4.4em;
-	margin-top: 1rem;
+.found-stage figcaption {
+	display: grid;
+	align-content: start;
+	gap: 0.3rem;
+	padding: 0.9rem 1.25rem 1.1rem;
+	color: #ffb79e;
+	font-size: var(--t-13);
+	line-height: 1.5;
+}
+.found-stage figcaption span {
 	color: var(--muted);
+}
+.found-stage code {
+	font-family: var(--mono);
+	overflow-wrap: anywhere;
+}
+.found-list {
+	display: grid;
+	gap: 0.25rem;
+	margin-top: 0.75rem;
+}
+.found-list button {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-start;
+	padding: 0.9rem 1.25rem;
+	border: 0;
+	border-radius: 12px;
+	background: none;
+	color: var(--muted);
+	font: inherit;
 	font-size: var(--t-15);
 	line-height: 1.45;
+	text-align: left;
+	cursor: pointer;
+}
+.found-list strong {
+	display: block;
+	margin-bottom: 0.2rem;
+	color: var(--text);
+	font-size: var(--t-17);
+	font-weight: 600;
+}
+.found-list button:hover {
+	background: var(--panel);
+}
+.found-list button[aria-pressed="true"] {
+	background: var(--raised);
+	box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.ground {
-	fill: var(--grass);
-}
-.lava {
-	fill: var(--lava);
-}
-.island {
-	fill: var(--grass);
-}
-.spawn {
-	fill: #e8eef4;
-}
-.coins circle {
-	fill: #ffcf3d;
-	stroke: #9a7400;
-	stroke-width: 0.5;
-}
-.npc {
-	fill: #f6d6b8;
-	stroke: var(--ground);
-	stroke-width: 0.6;
-}
-.crate {
-	fill: #a8743f;
-	stroke: #5c3b17;
-	stroke-width: 0.6;
-}
-.shop path {
-	fill: rgba(232, 238, 244, 0.28);
-	stroke: #e8eef4;
-	stroke-width: 1.6;
-	stroke-linecap: square;
-}
-.chest {
-	fill: #ffcf3d;
-	stroke: #5c3b17;
-	stroke-width: 0.6;
-}
-.route path {
-	fill: none;
-	stroke: #fff;
-	stroke-width: 1;
-	stroke-dasharray: 2 1.6;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-	opacity: 0.85;
-}
-.deaths path {
-	stroke: #fff;
-	stroke-width: 1;
-	stroke-linecap: round;
-}
-.quit {
-	fill: none;
-	stroke: #fff;
-	stroke-width: 0.8;
-	opacity: 0;
-}
-.screen-frame {
-	fill: #0b0c0d;
-}
-.hud-btn {
-	fill: var(--sky);
-}
-
-/* Highlighting: the active finding stays, everything else steps back. */
-.map svg > *,
-.map svg g > * {
-	transition: opacity 160ms ease;
-}
-.demo[data-active] .map svg > :is(.ground, .spawn, .npc) {
-	opacity: 0.55;
-}
-.demo[data-active] .is-off:not(.is-on) {
-	opacity: 0.25;
-}
-.route.is-on path {
-	stroke: var(--brand);
-	stroke-width: 1.4;
-	opacity: 1;
-}
-.quit.is-on {
-	opacity: 1;
-}
-.chest.is-on,
-.crate.is-on {
-	stroke: var(--lava);
-	stroke-width: 1.2;
-}
-.shop.is-on path {
-	stroke: var(--lava);
-	stroke-width: 2;
-}
-.coins.is-on circle {
-	stroke: #fff;
-	stroke-width: 0.8;
-}
-.screen.is-on .hud-btn {
-	fill: var(--lava);
-}
-
-/* Report text, on the landing page and in the app */
+/* Report text in the app */
 .output {
 	border: 1px solid var(--line);
 	border-radius: 12px;
@@ -439,35 +378,8 @@ a:has(> .wordmark) {
 	padding: 0.1rem 0.4rem;
 	overflow-wrap: anywhere;
 }
-.output li:has(.line) {
-	padding-block: 0;
-}
 .output .dim {
 	color: #8d9197;
-}
-.line {
-	display: block;
-	width: 100%;
-	padding: 0.15rem 0.4rem;
-	border: 0;
-	border-radius: 6px;
-	background: none;
-	color: #ffb79e;
-	font: inherit;
-	text-align: left;
-	overflow-wrap: anywhere;
-	cursor: pointer;
-}
-.line[data-finding="coins"] {
-	color: inherit; /* good news, not a problem */
-}
-.line:hover,
-.line.is-on {
-	background: var(--raised);
-	color: #fff;
-}
-.line:focus-visible {
-	outline-offset: 0;
 }
 
 /* Sections */
@@ -544,7 +456,7 @@ a:has(> .wordmark) {
 	color: var(--sky);
 }
 .personas > :nth-child(2) .mark {
-	color: var(--sun);
+	color: var(--cream);
 }
 .personas > :nth-child(3) .mark {
 	color: var(--pink);
@@ -579,30 +491,15 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
-/* Plans have no color of their own, so they can't be read as one of the bots or as the main color.
-   They step from dark to light instead: Free, Pro, Studio. */
-.plan-free,
-.plan-pro,
-.plan-studio {
-	--tone: var(--text);
-	--on-tone: var(--ink);
-	--card: var(--panel);
-	--rule: var(--line);
-	border: 1px solid var(--rule);
-	background: var(--card);
-	color: var(--tone);
+/* Each plan owns one color, shared with no bot and not with the main color. */
+.plan-free {
+	--tone: var(--mint);
 }
 .plan-pro {
-	--card: #2e3136;
-	--rule: #4a4e55;
-	--muted: #b9bcc2;
+	--tone: var(--violet);
 }
 .plan-studio {
-	--tone: var(--ink);
-	--on-tone: var(--text);
-	--card: #f4f3ef;
-	--rule: #cfcdc6;
-	--muted: #55575c;
+	--tone: var(--red);
 }
 .plans {
 	display: grid;
@@ -616,6 +513,7 @@ a:has(> .wordmark) {
 	flex-direction: column;
 	padding: 4.25rem 1.5rem 1.75rem;
 	border-radius: 14px;
+	background: var(--raised);
 	overflow: hidden;
 }
 .plan-flag {
@@ -625,7 +523,7 @@ a:has(> .wordmark) {
 	padding: 0.45rem 1.25rem 0.45rem 1.5rem;
 	border-bottom-right-radius: 10px;
 	background: var(--tone);
-	color: var(--on-tone);
+	color: var(--ink);
 	font-size: var(--t-15);
 	font-weight: 700;
 }
@@ -655,7 +553,7 @@ a:has(> .wordmark) {
 	flex: 1;
 	margin: 1.5rem 0 1.75rem;
 	padding: 1.5rem 0 0 1.15em;
-	border-top: 1px solid var(--rule);
+	border-top: 1px solid #3b3e44;
 }
 .plan li + li {
 	margin-top: 0.35rem;
@@ -664,10 +562,10 @@ a:has(> .wordmark) {
 	width: 100%;
 	min-height: 3.25rem;
 	background: var(--tone);
-	color: var(--on-tone);
+	color: var(--ink);
 }
 .plan .button:hover {
-	background: color-mix(in srgb, var(--tone) 82%, var(--card));
+	background: color-mix(in srgb, var(--tone) 82%, #fff);
 }
 .plan-terms {
 	min-height: 3em;
@@ -1198,7 +1096,6 @@ a.side-item:hover {
 }
 .current-plan {
 	display: grid;
-	background: var(--card);
 	grid-template-columns: auto minmax(0, 1fr);
 	align-items: center;
 	gap: 1rem;
@@ -1227,7 +1124,7 @@ a.side-item:hover {
 	gap: 0.3rem 2rem;
 	margin: 0;
 	padding: 1.1rem 0 0 1.15em;
-	border-top: 1px solid var(--rule);
+	border-top: 1px solid #3b3e44;
 }
 .card-form {
 	display: grid;
@@ -1587,30 +1484,18 @@ a.side-item:hover {
 	.set {
 		grid-template-columns: 15rem minmax(0, 1fr);
 	}
-	.window {
-		grid-template-columns: 12.5rem minmax(0, 1fr);
+	.found-stage img {
+		aspect-ratio: 2 / 1;
 	}
-	.window > .side {
-		display: flex;
+	.found-stage figcaption {
+		grid-template-columns: auto minmax(0, 1fr);
+		column-gap: 1.25rem;
 	}
-	.window .panel {
-		padding-right: 19rem;
-		padding-bottom: 1.5rem;
+	.found-stage code {
+		grid-column: 2;
 	}
-	.window .bar {
-		margin-right: -19rem;
-	}
-	.map {
-		position: absolute;
-		right: -1.5rem;
-		bottom: -2.5rem;
-		width: 19.5rem;
-		margin: 0;
-		border-radius: 16px;
-		box-shadow: 0 24px 60px rgb(0 0 0 / 0.55);
-	}
-	.map svg {
-		max-width: 14rem;
+	.found-list {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 	.hint {
 		max-width: 44rem;

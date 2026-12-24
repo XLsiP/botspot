@@ -49,8 +49,7 @@ export default function Home() {
 					<p className="note">Early version. Runs inside Roblox Studio, on places you own.</p>
 					<ReportDemo />
 					<p className="hint">
-						Point at or tap a line of the report to see where it happened. The map is drawn for this page; your
-						own reports are the text.
+						Pictures of our practice game, drawn for this page. Your own report is the text.
 					</p>
 				</section>
 
@@ -83,7 +82,7 @@ export default function Home() {
 							width={2400}
 							height={1000}
 							loading="lazy"
-							alt="Three block-shaped bots on a dark map: a blue one wandering, a yellow one at the edge of a lava gap with a chest on the far side, and a pink one walking further back."
+							alt="Three block-shaped bots on a dark map: a blue one wandering, a white one at the edge of a lava gap with a chest on the far side, and a pink one walking further back."
 						/>
 						<div className="personas">
 							{PERSONAS.map((p) => (

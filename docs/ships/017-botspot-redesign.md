@@ -15,6 +15,8 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
   team, billing, sign out.
 - Settings is three sections (Plan, Upload keys, Team), each a card with rows, not loose forms.
 - Users see "BotSpot" everywhere: site, plugin toolbar, Output lines, web runner, download file name.
+- The landing page shows four problems as 3D pictures, each with the report lines it came from.
+- The main color, the three bots and the three plans never share a color.
 - Report lines on the landing page match what the plugin prints. Text from games is still rendered as text.
 - No sideways scroll at 390 px; keyboard focus is visible; reduced motion is respected.
 - `npm test`, `npm run typecheck` and `npm run build` pass in `site/`.

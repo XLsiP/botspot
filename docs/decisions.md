@@ -2,11 +2,16 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
-## 2026-12-24: Bots own their colors; plans and the main color stay out of them
-Plan cards used the same sky, yellow and pink as the bots, which could read as "a different bot per
-plan". Alex wants the bots to keep those colors and the main color to be used for no bot or plan. Plans
-now step from dark to light with no hue, so they fit any main color. Gave up: colorful plan cards, and
-yellow as the main color once Alex picks its replacement.
+## 2026-12-24: The homepage shows problems as 3D pictures, not the raw report
+Alex found the Output text and flat map ugly. Each picture is one problem from the practice game with the
+same bots as the rest of the site, and the exact report lines sit under it, so nothing is claimed that
+`Summary.luau` doesn't print. The page says the pictures are drawn and your own report is text. Gave up:
+showing the whole report on the homepage.
+
+## 2026-12-24: The main color, the bots and the plans never share a color
+Plan cards used the bots' colors, which could read as "a different bot per plan". Alex kept yellow for
+the logo and picked mint, violet and pastel red for Free, Pro and Studio, with the rule that the main
+color belongs to no bot or plan. So the yellow goal seeker became cream white. Gave up: a yellow bot.
 
 ## 2026-12-24: The plugin and web runner say BotSpot too
 Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:
@@ -20,7 +25,7 @@ second plugin, so an old `AIPlaytester.rbxm` has to be deleted by hand.
 Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
 Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
 head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots (and,
-until the entry above, the three plans); lava orange still means findings only. There is no "Continue
+until the entries above, the three plans); lava orange still means findings only. There is no "Continue
 with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
 and Bricolage Grotesque.
 
