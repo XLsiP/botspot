@@ -1,0 +1,43 @@
+# Ship 017: BotSpot redesign and logo
+
+Status: in-progress
+
+## Goal
+Every page of the site shares one dark BotSpot look, with a logo, based on the references Alex
+sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
+
+## Done means
+- A BotSpot logo as inline SVG, used in the header, sign-in, plan cards, favicon and phone icon.
+- Landing page, sign-in, reports, report, settings and 404 all use the tokens in `site/DESIGN.md`.
+- Plan cards show only facts from `site/lib/plans.ts`: no trial or discount is promised.
+- Signed-in app: sidebar with space switcher, Reports, Settings and one link per game.
+- Nothing a page could do before is lost: filter by game, history, raw download, delete, keys,
+  team, billing, sign out.
+- Report lines on the landing page are unchanged. Text from games is still rendered as text.
+- No sideways scroll at 390 px; keyboard focus is visible; reduced motion is respected.
+- `npm test`, `npm run typecheck` and `npm run build` pass in `site/`.
+
+## Playtest checks
+No Studio steps. Alex checks in a browser (`cd site && npm install && npm run dev`):
+- http://localhost:3000 -> the new landing page; pointing at a report line lights up the map.
+- `/login` -> the split sign-in screen; the emailed link still signs you in.
+- `/dashboard` -> sidebar and report list; open a report, filter by a game, open Settings.
+
+## Files in scope
+- site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/scripts/preview-html.mjs
+- site/DESIGN.md, docs/decisions.md, docs/ships/017-*.md, CLAUDE.md
+
+## Out of scope
+- Renaming the plugin, the repo or anything the plugin prints
+- Prices, trials, Google sign-in
+- Database, billing and upload logic
+
+## Reviews required
+- reviewer (always)
+- roblox-api-checker: no
+- playtest-designer: no
+- security-auditor: yes (website)
+- silent-failure-hunter: no
+
+## Open questions
+- Should the plugin be renamed to BotSpot too?

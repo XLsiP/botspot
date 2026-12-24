@@ -71,7 +71,8 @@ Playtest checks unchecked, for Alex.
 luau-lsp (types), Lune (unit tests outside Studio)
 **Website**: `site/`, Next.js 16 + TypeScript on Vercel: landing page, accounts (Supabase), billing
 (Stripe: Free, Pro, Studio), report upload API and report history. Design plan in `site/DESIGN.md`;
-follow `.claude/skills/frontend-design/SKILL.md` for any visual change. Setup: `docs/cloud-setup.md`.
+follow `.claude/skills/frontend-design/SKILL.md` for any visual change. The site carries the
+company name, **BotSpot** (logo: `site/app/Logo.tsx`); the plugin and repo still say AI Playtester. Setup: `docs/cloud-setup.md`.
 Next 16 differs from older versions (`proxy.ts`, async `params`/`cookies()`): read
 `site/node_modules/next/dist/docs/` before using a Next API.
 **Later**: Claude API for a plain-English summary on the site

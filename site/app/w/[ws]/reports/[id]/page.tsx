@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Icon } from "../../../../icons";
 import { createClient } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 import { deleteReport } from "../../settings/actions.ts";
@@ -27,59 +28,72 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 		.limit(20);
 
 	const summary = r.summary as string[];
+	const when = (iso: string) => `${new Date(iso).toUTCString().slice(5, 22)} UTC`;
 	return (
-		<section>
-			<p>
-				<Link href={`/w/${ws}?game=${encodeURIComponent(r.game)}`}>All reports for {r.game}</Link>
-			</p>
-			<h1 className="page-title">{r.game}</h1>
-			<p className="muted">
-				{r.platform === "roblox" ? "Roblox" : "Web"} report, uploaded{" "}
-				<time dateTime={r.created_at}>{new Date(r.created_at).toUTCString()}</time>
-				{r.format_version != null ? `, format v${r.format_version}` : ""}
-			</p>
-
-			{/* Lines are exactly what the plugin printed. Rendered as text: they contain game data. */}
-			<div className="output report-output">
-				<div className="output-bar">Output</div>
-				<ul>
-					{summary.map((line, i) => (
-						<li key={i} style={{ whiteSpace: "pre-wrap" }}>
-							{line}
-						</li>
-					))}
-				</ul>
+		<>
+			<div className="bar">
+				<Link href={`/w/${ws}`}>Reports</Link>
+				<span className="crumb-sep">/</span>
+				<Link className="clip" href={`/w/${ws}?game=${encodeURIComponent(r.game)}`}>
+					{r.game}
+				</Link>
 			</div>
+			<div className="doc">
+				<span className="tile">
+					<Icon name="game" />
+				</span>
+				<h1>{r.game}</h1>
+				<ul className="facts">
+					<li>{r.platform === "roblox" ? "Roblox" : "Web"}</li>
+					{r.bot_count != null ? <li>{r.bot_count === 1 ? "1 bot" : `${r.bot_count} bots`}</li> : null}
+					{r.duration_seconds != null ? <li>{Math.round(r.duration_seconds)} seconds</li> : null}
+					<li>
+						Uploaded <time dateTime={r.created_at}>{when(r.created_at)}</time>
+					</li>
+					{r.format_version != null ? <li>Format v{r.format_version}</li> : null}
+				</ul>
 
-			{history && history.length > 1 ? (
-				<>
-					<h2 className="sub-title">Earlier runs of this game</h2>
-					<ol className="history">
-						{history.map((h) => (
-							<li key={h.id}>
-								{h.id === r.id ? (
-									<strong>{new Date(h.created_at).toUTCString().slice(5, 22)} (this one)</strong>
-								) : (
-									<Link href={`/w/${ws}/reports/${h.id}`}>{new Date(h.created_at).toUTCString().slice(5, 22)}</Link>
-								)}
+				{/* Lines are exactly what the plugin printed. Rendered as text: they contain game data. */}
+				<div className="output">
+					<div className="output-bar">Output</div>
+					<ul>
+						{summary.map((line, i) => (
+							<li key={i} style={{ whiteSpace: "pre-wrap" }}>
+								{line}
 							</li>
 						))}
-					</ol>
-				</>
-			) : null}
+					</ul>
+				</div>
 
-			<div className="actions">
-				<a className="button secondary" href={`/w/${ws}/reports/${r.id}/raw`}>
-					Download raw report (JSON)
-				</a>
-				<form action={deleteReport}>
-					<input type="hidden" name="ws" value={ws} />
-					<input type="hidden" name="id" value={r.id} />
-					<button type="submit" className="link-button danger">
-						Delete this report
-					</button>
-				</form>
+				<div className="actions">
+					<a className="button secondary small" href={`/w/${ws}/reports/${r.id}/raw`}>
+						Download raw report (JSON)
+					</a>
+					<form action={deleteReport}>
+						<input type="hidden" name="ws" value={ws} />
+						<input type="hidden" name="id" value={r.id} />
+						<button type="submit" className="link-button danger">
+							Delete this report
+						</button>
+					</form>
+				</div>
+
+				{history && history.length > 1 ? (
+					<>
+						<h2>Runs of this game</h2>
+						<ol className="history">
+							{history.map((h) => (
+								<li key={h.id}>
+									<Link href={`/w/${ws}/reports/${h.id}`} aria-current={h.id === r.id ? "page" : undefined}>
+										{when(h.created_at)}
+										{h.id === r.id ? <span className="muted">This report</span> : null}
+									</Link>
+								</li>
+							))}
+						</ol>
+					</>
+				) : null}
 			</div>
-		</section>
+		</>
 	);
 }

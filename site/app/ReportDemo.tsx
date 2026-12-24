@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "./icons";
+import { Wordmark } from "./Logo";
 import { FINDING_NOTES, REPORT, type FindingId } from "./content";
 
 // World (x, z) in studs -> map units. The practice game's ground is 120 x 120 around the spawn,
@@ -37,10 +39,72 @@ export default function ReportDemo() {
 	const on = (id: FindingId) => (active === id ? "is-on" : active ? "is-off" : "");
 
 	return (
-		<div className="demo" data-active={active ?? undefined}>
+		<div className="demo window" data-active={active ?? undefined}>
+			{/* A picture of the app's sidebar, not a working menu. */}
+			<div className="side" aria-hidden="true">
+				<Wordmark />
+				<div className="side-group">
+					<span className="side-item is-current">
+						<Icon name="reports" />
+						Reports
+					</span>
+					<span className="side-item">
+						<Icon name="settings" />
+						Settings
+					</span>
+				</div>
+				<div className="side-group">
+					<span className="side-label">Games</span>
+					<span className="side-item">
+						<Icon name="game" />
+						Practice game
+					</span>
+				</div>
+			</div>
+			<div className="panel">
+				<p className="bar">
+					Reports <span className="crumb-sep">/</span> <strong>Practice game</strong>
+				</p>
+				<div className="demo-body">
+			<div className="output" aria-label="Report printed in Studio's Output window">
+				<div className="output-bar">Output</div>
+				<ul>
+					{REPORT.map((line, i) => {
+						const style = { paddingInlineStart: `${(line.indent ?? 0) * 2}ch` };
+						if (!line.finding) {
+							return (
+								<li key={i} className={line.dim ? "dim" : undefined} style={style}>
+									{line.text}
+								</li>
+							);
+						}
+						const id = line.finding;
+						return (
+							<li key={i} style={style}>
+								<button
+									type="button"
+									className={active === id ? "line is-on" : "line"}
+									data-finding={id}
+									aria-pressed={active === id}
+									onMouseEnter={() => setActive(id)}
+									onMouseLeave={() => setActive(null)}
+									onFocus={() => setActive(id)}
+									onBlur={() => setActive(null)}
+									onClick={() => setActive(id)}
+								>
+									{line.text}
+								</button>
+							</li>
+						);
+					})}
+				</ul>
+			</div>
+				</div>
+			</div>
 			<figure className="map">
-				<svg viewBox="0 0 128 164" role="img" aria-labelledby="map-title">
-					<title id="map-title">
+				<p className="map-title">Where it happened</p>
+				<svg viewBox="0 0 128 164" role="img" aria-labelledby="map-svg-title">
+					<title id="map-svg-title">
 						Top-down map of the practice game: spawn in the middle, coins around it, a guide, a
 						reward crate, a shop hut, and a lava strip before a small bonus island with a chest.
 					</title>
@@ -91,40 +155,6 @@ export default function ReportDemo() {
 					)}
 				</figcaption>
 			</figure>
-
-			<div className="output" aria-label="Report printed in Studio's Output window">
-				<div className="output-bar">Output</div>
-				<ul>
-					{REPORT.map((line, i) => {
-						const style = { paddingInlineStart: `${(line.indent ?? 0) * 2}ch` };
-						if (!line.finding) {
-							return (
-								<li key={i} className={line.dim ? "dim" : undefined} style={style}>
-									{line.text}
-								</li>
-							);
-						}
-						const id = line.finding;
-						return (
-							<li key={i} style={style}>
-								<button
-									type="button"
-									className={active === id ? "line is-on" : "line"}
-									data-finding={id}
-									aria-pressed={active === id}
-									onMouseEnter={() => setActive(id)}
-									onMouseLeave={() => setActive(null)}
-									onFocus={() => setActive(id)}
-									onBlur={() => setActive(null)}
-									onClick={() => setActive(id)}
-								>
-									{line.text}
-								</button>
-							</li>
-						);
-					})}
-				</ul>
-			</div>
 		</div>
 	);
 }

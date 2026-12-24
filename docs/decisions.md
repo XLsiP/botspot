@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: The site is BotSpot, dark, with one color per bot
+Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
+Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
+head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots and the
+three plans; lava orange still means findings only. The plugin keeps its old name until Alex says
+to rename it, so install steps and Output lines still say AI Playtester. There is no "Continue
+with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
+and Bricolage Grotesque.
+
 ## 2026-12-21: One report shape (version 5) for every platform, checked by shared cases
 Roblox v4 and web v1 meant the same things under different keys and wording. Version 5 is one core
 (bots, targets, errors with `kind`, `ui` as a list, shared event kinds) plus a few platform-only

@@ -9,6 +9,10 @@ export type Plan = {
 	priceMonthly: number;
 	blurb: string;
 	features: string[];
+	// Short tab on the card's corner, only where there is a fact worth flagging.
+	flag?: string;
+	// Small print under the button.
+	terms: string;
 	cloudReports: boolean;
 	seats: number;
 };
@@ -20,6 +24,8 @@ export const PLANS: Record<PlanId, Plan> = {
 		priceMonthly: 0,
 		blurb: "For trying it on your own game.",
 		features: ["Unlimited bot runs in Studio and the browser", "Reports in your Output window and on disk"],
+		flag: "No account needed",
+		terms: "Reports stay on your computer.",
 		cloudReports: false,
 		seats: 1,
 	},
@@ -33,6 +39,7 @@ export const PLANS: Record<PlanId, Plan> = {
 			"Upload reports to your account",
 			"Full report history for every game",
 		],
+		terms: "Billed monthly. Cancel any time from Settings.",
 		cloudReports: true,
 		seats: 1,
 	},
@@ -42,6 +49,8 @@ export const PLANS: Record<PlanId, Plan> = {
 		priceMonthly: 29,
 		blurb: "For a small team working on the same games.",
 		features: ["Everything in Pro", "A shared team space for up to 5 people", "Everyone sees every upload"],
+		flag: "Up to 5 people",
+		terms: "One price for the whole team, billed monthly. Cancel any time from Settings.",
 		cloudReports: true,
 		seats: 5,
 	},

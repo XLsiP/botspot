@@ -44,6 +44,7 @@ export async function deleteReport(form: FormData) {
 	const supabase = await createClient();
 	const { error } = await supabase.from("reports").delete().eq("workspace_id", ws.id).eq("id", str(form, "id"));
 	if (error) throw new Error(`Could not delete the report: ${error.message}`);
+	revalidatePath(`/w/${ws.id}`, "layout"); // the sidebar lists games that still have reports
 	redirect(`/w/${ws.id}`);
 }
 

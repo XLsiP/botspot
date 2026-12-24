@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Icon } from "../../icons";
+import { Mark } from "../../Logo";
 import { createClient } from "@/lib/supabase/server.ts";
-import { requireWorkspace } from "@/lib/workspaces.ts";
+import { gameNames, requireWorkspace } from "@/lib/workspaces.ts";
 
 const PAGE = 50;
 
@@ -34,19 +36,41 @@ export default async function Reports({
 		.order("created_at", { ascending: false })
 		.range(pageNo * PAGE, pageNo * PAGE + PAGE - 1);
 	if (game) query = query.eq("game", game);
-	const [{ data, count, error }, games] = await Promise.all([
-		query,
-		supabase.from("reports").select("game").eq("workspace_id", ws).order("game").limit(1000),
-	]);
+	const [{ data, count, error }, games] = await Promise.all([query, gameNames(ws)]);
 	if (error) throw new Error(`Could not load reports: ${error.message}`);
 	const rows = (data ?? []) as Row[];
-	const gameNames = [...new Set((games.data ?? []).map((g) => g.game as string))];
 
-	if (!workspace.effective.cloudReports && rows.length === 0) {
-		return (
-			<section>
-				<h1 className="page-title">Reports</h1>
+	const upgrade = !workspace.effective.cloudReports && rows.length === 0;
+
+	return (
+		<>
+			<div className="bar">
+				<h1>{game ?? "Reports"}</h1>
+				{count ? <span className="muted">{count === 1 ? "1 report" : `${count} reports`}</span> : null}
+			</div>
+			{/* Phones have no room for the sidebar's game list, so it becomes a row of pills. */}
+			{games.length > 1 ? (
+				<nav className="pills game-pills" aria-label="Filter by game">
+					<Link className="pill" href={`/w/${ws}`} aria-current={game ? undefined : "page"}>
+						All games
+					</Link>
+					{games.map((g) => (
+						<Link
+							key={g}
+							className="pill"
+							href={`/w/${ws}?game=${encodeURIComponent(g)}`}
+							aria-current={g === game ? "page" : undefined}
+						>
+							{g}
+						</Link>
+					))}
+				</nav>
+			) : null}
+
+			{upgrade ? (
 				<div className="empty">
+					<Mark />
+					<h2>Keep your reports here</h2>
 					<p>
 						On the Free plan, reports stay on your computer. Upgrade to Pro to upload them here and keep the
 						history of every run.
@@ -55,35 +79,13 @@ export default async function Reports({
 						See plans
 					</Link>
 				</div>
-			</section>
-		);
-	}
-
-	return (
-		<section>
-			<div className="row-between">
-				<h1 className="page-title">Reports</h1>
-				{gameNames.length > 1 ? (
-					<form className="filter">
-						<label htmlFor="game">Game</label>
-						<select id="game" name="game" defaultValue={game ?? ""}>
-							<option value="">All games</option>
-							{gameNames.map((g) => (
-								<option key={g}>{g}</option>
-							))}
-						</select>
-						<button type="submit" className="button small">
-							Show
-						</button>
-					</form>
-				) : null}
-			</div>
-
-			{rows.length === 0 ? (
+			) : rows.length === 0 ? (
 				<div className="empty">
+					<Mark />
+					<h2>No reports yet</h2>
 					<p>
-						No reports yet. Create an upload key in Settings, then in Studio click <em>Upload report</em> after a
-						run, or add <code>--upload</code> to the web runner.
+						Create an upload key in Settings, then in Studio click <em>Upload report</em> after a run, or add{" "}
+						<code>--upload</code> to the web runner.
 					</p>
 					<Link className="button" href={`/w/${ws}/settings#keys`}>
 						Create an upload key
@@ -94,14 +96,15 @@ export default async function Reports({
 					{rows.map((r) => (
 						<li key={r.id}>
 							<Link href={`/w/${ws}/reports/${r.id}`}>
-								<span className="report-game">{r.game}</span>
+								<Icon name="reports" />
+								<span className="report-game clip">{r.game}</span>
+								<span className="report-first clip">{r.summary[1] ?? r.summary[0]}</span>
 								<span className="report-meta">
 									{r.platform === "roblox" ? "Roblox" : "Web"}
-									{r.bot_count != null ? `, ${r.bot_count} bots` : ""}
+									{r.bot_count != null ? `, ${r.bot_count} ${r.bot_count === 1 ? "bot" : "bots"}` : ""}
 									{r.duration_seconds != null ? `, ${Math.round(r.duration_seconds)} s` : ""}
 								</span>
 								<time dateTime={r.created_at}>{new Date(r.created_at).toUTCString().slice(5, 22)} UTC</time>
-								<span className="report-first">{r.summary[1] ?? r.summary[0]}</span>
 							</Link>
 						</li>
 					))}
@@ -116,6 +119,6 @@ export default async function Reports({
 					) : null}
 				</nav>
 			) : null}
-		</section>
+		</>
 	);
 }

@@ -67,14 +67,15 @@ export const CHECKS: { title: string; body: string; line: string }[] = [
 	},
 ];
 
+// Same order, left to right, as the bots in public/art/three-bots.webp.
 export const PERSONAS: { name: string; body: string }[] = [
-	{
-		name: "Goal seeker",
-		body: "Heads for whatever looks important nearest to them. The player who reads your signs and follows the obvious path.",
-	},
 	{
 		name: "Explorer",
 		body: "Wanders and pokes at things in a random order. The player who ignores the tutorial and finds the edges of your map.",
+	},
+	{
+		name: "Goal seeker",
+		body: "Heads for whatever looks important nearest to them. The player who reads your signs and follows the obvious path.",
 	},
 	{
 		name: "Impatient",
@@ -90,7 +91,7 @@ export const INSTALL: { title: string; body: string }[] = [
 	},
 	{
 		title: "Restart Studio and open your place",
-		body: "An AI Playtester button shows up in the Plugins tab. Open View > Output too.",
+		body: "Look for the AI Playtester button in the Plugins tab (the plugin still uses our old name). Open View > Output too.",
 	},
 	{
 		title: "Click Run bots",

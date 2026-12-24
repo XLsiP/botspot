@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createClient, currentUser } from "./supabase/server.ts";
 import { effectivePlan, type Plan } from "./plans.ts";
@@ -38,3 +39,12 @@ export async function requireWorkspace(id: string): Promise<WorkspaceView> {
 	const w = ws as Workspace;
 	return { ...w, effective: effectivePlan(w), role: me.role as "owner" | "member" };
 }
+
+// Every game with a report in this workspace, A to Z. Cached per request: the sidebar and the page both ask.
+export const gameNames = cache(async (ws: string): Promise<string[]> => {
+	if (!/^[0-9a-f-]{36}$/i.test(ws)) return [];
+	const supabase = await createClient();
+	const { data, error } = await supabase.from("reports").select("game").eq("workspace_id", ws).order("game").limit(1000);
+	if (error) throw new Error(`Could not load games: ${error.message}`);
+	return [...new Set(data.map((g) => g.game as string))];
+});

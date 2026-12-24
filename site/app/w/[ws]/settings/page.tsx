@@ -1,3 +1,4 @@
+import PlanCard from "../../../PlanCard";
 import { PLANS } from "@/lib/plans.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
@@ -34,10 +35,25 @@ export default async function Settings({
 
 	const paid = ws.effective.id !== "free";
 	return (
-		<section className="settings">
-			<h1 className="page-title">Settings for {ws.name}</h1>
+		<>
+			<div className="bar">
+				<h1>Settings</h1>
+				<span className="muted clip">{ws.name}</span>
+			</div>
+			<nav className="pills" aria-label="Settings sections">
+				<a className="pill" href="#plan">
+					Plan
+				</a>
+				<a className="pill" href="#keys">
+					Upload keys
+				</a>
+				<a className="pill" href="#team">
+					Team
+				</a>
+			</nav>
+			<div className="doc settings">
 
-			<h2 id="plan" className="sub-title">
+			<h2 id="plan">
 				Plan
 			</h2>
 			{billing === "success" ? (
@@ -52,24 +68,26 @@ export default async function Settings({
 				paid || ws.stripe_customer_id ? (
 					<form action="/api/billing/portal" method="post">
 						<input type="hidden" name="ws" value={ws.id} />
-						<button type="submit" className="button secondary">
+						<button type="submit" className="button secondary small">
 							Manage billing
 						</button>
 					</form>
 				) : (
 					<div className="plan-choices">
 						{(ws.personal ? [PLANS.pro, PLANS.studio] : [PLANS.studio, PLANS.pro]).map((p) => (
-							<form key={p.id} action="/api/billing/checkout" method="post" className="plan-choice">
-								<input type="hidden" name="ws" value={ws.id} />
-								<input type="hidden" name="plan" value={p.id} />
-								<h3>
-									{p.name}, ${p.priceMonthly}/month
-								</h3>
-								<p className="muted">{p.blurb}</p>
-								<button type="submit" className="button">
-									Subscribe to {p.name}
-								</button>
-							</form>
+							<PlanCard
+								key={p.id}
+								plan={p}
+								action={
+									<form action="/api/billing/checkout" method="post">
+										<input type="hidden" name="ws" value={ws.id} />
+										<input type="hidden" name="plan" value={p.id} />
+										<button type="submit" className="button">
+											Subscribe to {p.name}
+										</button>
+									</form>
+								}
+							/>
 						))}
 					</div>
 				)
@@ -77,7 +95,7 @@ export default async function Settings({
 				<p className="muted">Only the owner of this space can change its plan.</p>
 			)}
 
-			<h2 id="keys" className="sub-title">
+			<h2 id="keys">
 				Upload keys
 			</h2>
 			<p className="muted">
@@ -96,6 +114,7 @@ export default async function Settings({
 				</li>
 			</ul>
 			{keys && keys.length > 0 ? (
+				<div className="table-wrap">
 				<table className="table">
 					<thead>
 						<tr>
@@ -132,9 +151,10 @@ export default async function Settings({
 						))}
 					</tbody>
 				</table>
+				</div>
 			) : null}
 
-			<h2 id="team" className="sub-title">
+			<h2 id="team">
 				Team
 			</h2>
 			{teamMsg ? <p className="notice">{teamMsg}</p> : null}
@@ -183,7 +203,7 @@ export default async function Settings({
 				<p className="muted">The Studio plan lets up to {PLANS.studio.seats} people share one space.</p>
 			)}
 
-			<h2 className="sub-title">New team space</h2>
+			<h2>New team space</h2>
 			<p className="muted">
 				A separate space for a team, with its own reports, keys and Studio plan. Your personal space stays as it is.
 			</p>
@@ -194,6 +214,7 @@ export default async function Settings({
 					Create team space
 				</button>
 			</form>
-		</section>
+			</div>
+		</>
 	);
 }

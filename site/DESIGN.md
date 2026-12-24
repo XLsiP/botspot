@@ -1,55 +1,52 @@
-# Landing page design plan
+# Site design plan
 
-Written before the code, per `.claude/skills/frontend-design/SKILL.md`. Change this file first when
-the look changes, so the next pass knows what was tried.
+Per `.claude/skills/frontend-design/SKILL.md`. Change this file first when the look changes, so the
+next pass knows what was tried. Tokens live at the top of `app/globals.css`.
 
 ## Subject, audience, job
-- Subject: bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
-- Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding"
-  with AI. They know Studio's Output window and the Plugins tab, not QA jargon.
-- Job: understand it in ten seconds, trust it (it runs only on their own place), download it.
+- Subject: BotSpot, bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
+- Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding" with AI.
+- Job: understand it in ten seconds, trust it, download it. Signed in: find a report fast.
+
+## References (Alex, 2026-12-24)
+Spotify Premium for plan cards, Replit and Meta Muse for sign-in, Linear for the app and the hero.
+We take their structure, never their logos, photos or copy.
 
 ## The one memorable thing
-A top-down map of the practice game next to the real Output text the plugin prints for it. Hover
-or tap a report line and its spot lights up on the map (the lava, the chest, the shop's back door).
-Everything else on the page stays quiet.
+The bot. The logo is a capital B turned on its side: two bumps make a head, the two holes make eyes
+looking off to one side. The same head sits on the bots in the rendered art. Everything else is quiet.
 
-## Color (from a Roblox place, not from a SaaS kit)
-| Name     | Hex     | Use |
-| ---      | ---     | --- |
-| Sky      | #CDE7F7 | hero background, the default Roblox sky |
-| Ink      | #15243B | text, Output window background |
-| Grass    | #5E9E57 | map ground |
-| Lava     | #F2552C | findings only: deaths, errors, problems. Never decoration |
-| Path     | #2A5FE8 | bot paths, links, the download button |
-| Paper    | #FBFCFD | page background below the hero |
+## Color
+| Name   | Hex     | Use |
+| ---    | ---     | --- |
+| Ground | #101113 | page and sidebar |
+| Panel  | #18191C | the app's inset work area |
+| Raised | #232529 | cards, current item, secondary buttons |
+| Sun    | #FFC928 | the brand: logo, main button, Pro, the goal seeker |
+| Sky    | #7CC8FF | Free, the explorer |
+| Pink   | #FF9CC2 | Studio, the impatient bot |
+| Lava   | #FF6A3D | findings and destructive actions only (lighter tints for text). Never decoration |
+
+Sky, sun and pink are the three bots; plans borrow the same three. Dark only.
 
 ## Type
-- Bricolage Grotesque (variable, optical sizes) for everything: chunky and a bit toy-like at display
-  sizes, plain at body sizes. One family on purpose.
-- JetBrains Mono only inside the Output window, because that text is literally console output.
-- Scale (1.25): 15 / 18 / 22 / 28 / 35 / 44 / 56 px. Body 18 px, line-height 1.55, max 68ch.
+- Figtree for everything: round and geometric like the logo, plain at small sizes.
+- JetBrains Mono only for report text and commands, because that text is literally console output.
+- Scale: 13 / 15 / 17 / 21 / 28 / 40 / 64 px. Marketing pages set 17, the app sets 15.
 
 ## Layout
-Left aligned throughout.
-```
-[ wordmark                           GitHub  Download ]
-[ headline (2 lines)          |  map  |  Output text  ]
-[ sub + Download + note       |       |               ]
--------------------------------------------------------
-[ What the bots check: 5 rows, each "finding -> the Output line" ]
-[ Three personas: plain sentences, side by side on desktop ]
-[ Install: 4 real steps, numbered because they are a sequence ]
-[ Rules we keep: short list ]
-[ footer ]
-```
+- Landing: left aligned. Headline, buttons, then the app window with the practice-game map
+  overlapping its corner.
+- Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
+- Sign-in: form on the left, art on the right; the art drops out under 900 px.
+- App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
+  becomes a top bar and games become pills.
 
 ## Principles
-- Every report line on the page is copied from what `Summary.luau` prints for the practice game.
-- No stats, logos or quotes we don't have. No eyebrow labels, no all-caps, no card grid with shadows.
-- Motion only answers the visitor (hovering a report line). Off under prefers-reduced-motion.
-- Corners: map and Output window 14 px (Roblox UI feel); buttons 10 px; nothing else is rounded.
+- Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.
+- No stats, quotes, trials or sign-in options we don't have. No eyebrow labels, no all-caps.
+- Pills are for actions and filters; cards 14 px; inputs 12 px; sidebar items 8 px.
+- Motion only answers the visitor. Off under prefers-reduced-motion.
 
-## Reviewed against the default
-First draft was a dark hero with one bright accent and a card grid of features. That is the generic
-default (trait 2 and 4 in the skill), so it became the sky hero plus the live map and plain rows.
+## Tried before
+A sky-blue hero with Bricolage Grotesque and a light app (2026-12-20). Replaced at Alex's request.
