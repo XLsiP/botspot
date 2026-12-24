@@ -190,15 +190,15 @@ local lostCrate = part({
 })
 addPrompt(lostCrate, "Lost Crate", "Open")
 
--- A second island far away that a new player can't walk to yet (TRAP: listed as far away, never as
--- missed, and no bot runs off the edge toward it).
-local farIsland = Vector3.new(4000, 0, 0)
-part({ Name = "FarIsland", Size = Vector3.new(60, 2, 60), Position = farIsland })
-addPrompt(
-	part({ Name = "FarShop", Size = Vector3.new(6, 3, 2), Position = farIsland + Vector3.new(0, 2.5, 0) }),
-	"Far Shop",
-	"Buy"
-)
+-- Two islands a new player can't walk to yet (TRAP: listed as far away, never as missed, and no bot runs
+-- off the edge toward them). One is close enough for Roblox to look for a path (3,000 studs), one isn't.
+for name, x in { ["Far Shop"] = 1000, ["Later World"] = 4000 } do
+	local island = Vector3.new(x, 0, 0)
+	part({ Name = "FarIsland", Size = Vector3.new(60, 2, 60), Position = island })
+	local stand =
+		part({ Name = "Stand", Size = Vector3.new(6, 3, 2), Position = island + Vector3.new(0, 2.5, 0) })
+	addPrompt(stand, name, "Visit")
+end
 
 -- Five wanderers that never stand still (TRAP: they must stay five targets, printed as one entry).
 for i = 1, 5 do

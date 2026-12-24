@@ -332,10 +332,10 @@ return {
 		t.notContains(lines, "Never reached")
 		t.contains(lines, "Far away, no walking path found")
 		t.contains(lines, "Far Shop @ 4000,0")
-		t.contains(lines, "No problems found.")
+		t.contains(lines, "No problems found, apart from the far-away places above.")
 	end,
 
-	["a crowd is far only when all of it is, and a reached far target is not listed"] = function(t)
+	["the far part of a crowd is listed apart, and a reached far target is not listed"] = function(t)
 		local targets: { [string]: any } = { ["Dock @ 900,0"] = { kind = "prompt", far = true } }
 		for i = 1, 4 do
 			targets["Wolf @ " .. i .. ",0"] = { kind = "npc", far = i > 1 }
@@ -346,7 +346,8 @@ return {
 			targets = targets,
 		})
 		t.contains(lines, "Never reached by any bot: Wolf (several)")
-		t.notContains(lines, "Far away")
+		t.contains(lines, "check the way there): Wolf (several)")
+		t.notContains(lines, "Dock")
 	end,
 
 	["names five far targets, then counts the rest"] = function(t)
@@ -357,5 +358,19 @@ return {
 		local lines = Summary.build({ platform = "roblox", bots = { bot({}) }, targets = targets })
 		t.contains(lines, "Shop5 @ 4000,0; and 2 more")
 		t.notContains(lines, "Shop6")
+	end,
+
+	["reaching one of a crowd never hides the part that is far away"] = function(t)
+		local targets: { [string]: any } = {}
+		for i = 1, 5 do
+			targets["Rig @ " .. i .. ",0"] = { kind = "npc", far = i > 1 }
+		end
+		local lines = Summary.build({
+			platform = "roblox",
+			bots = { bot({ reached = { ["Rig @ 1,0"] = 2 } }) },
+			targets = targets,
+		})
+		t.contains(lines, "check the way there): Rig (several)")
+		t.notContains(lines, "Never reached")
 	end,
 }

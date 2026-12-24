@@ -377,10 +377,22 @@ function Summary.build(report: any): { string }
 	local entryOf = if roblox then targetLabels(targets) else {}
 	local members: { [string]: { string } } = {}
 	for _, key in sortedKeys(targets) do
+		local reached = false
+		for _, bot in bots do
+			reached = reached or (type(bot.reached) == "table" and bot.reached[key] ~= nil)
+		end
 		local label = entryOf[key] or key
+		if roblox and not reached and type(targets[key]) == "table" and targets[key].far == true then
+			-- A crowd can be partly far away: that part is listed there, whatever happened to the rest.
+			if not table.find(far, label) then
+				table.insert(far, label)
+			end
+			continue
+		end
 		members[label] = members[label] or {}
 		table.insert(members[label], key)
 	end
+	table.sort(far)
 	for _, name in sortedKeys(members) do
 		local reachedBy = 0
 		for _, bot in bots do
@@ -391,15 +403,7 @@ function Summary.build(report: any): { string }
 				end
 			end
 		end
-		local allFar = roblox
-		for _, key in members[name] do
-			if type(targets[key]) ~= "table" or targets[key].far ~= true then
-				allFar = false
-			end
-		end
-		if reachedBy == 0 and allFar then
-			table.insert(far, name)
-		elseif reachedBy == 0 then
+		if reachedBy == 0 then
 			table.insert(never, name)
 		elseif reachedBy < botCount then
 			table.insert(some, string.format("%s (%d/%d)", clip(name, 80), reachedBy, botCount))
@@ -602,7 +606,12 @@ function Summary.build(report: any): { string }
 	end
 
 	if not problem then
-		add("  No problems found.")
+		-- Far places may be a broken way there, so don't say all is well without a reservation.
+		add(
+			if #far > 0
+				then "  No problems found, apart from the far-away places above."
+				else "  No problems found."
+		)
 		if roblox then
 			add("  Try more bots or a longer time limit.")
 		end

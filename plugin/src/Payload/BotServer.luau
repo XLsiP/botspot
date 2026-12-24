@@ -32,6 +32,7 @@ local GRACE_SECONDS = 5
 local JOIN_WAIT_SECONDS = 180 -- never wait longer than this for every bot to join
 local MAX_EVENTS_PER_BOT = 500
 local MAX_ERRORS = 100
+local MAX_FAR_NAMES = 100 -- per message; the client sends no more than this
 local ALLOWED_KINDS = {
 	targets = true,
 	far = true,
@@ -264,14 +265,20 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 		end
 		return
 	elseif kind == "far" then
-		-- A path found once, by any bot, outweighs every "no path".
-		for _, name in (if type(data.open) == "table" then data.open else {}) do
+		-- "open" means a path was found or a bot tried to walk there. It outweighs every "no path".
+		for i, name in (if type(data.open) == "table" then data.open else {}) do
+			if type(i) ~= "number" or i > MAX_FAR_NAMES then
+				break
+			end
 			if type(name) == "string" and report.targets[name] then
 				farOpen[name] = true
 				report.targets[name].far = nil
 			end
 		end
-		for _, name in (if type(data.closed) == "table" then data.closed else {}) do
+		for i, name in (if type(data.closed) == "table" then data.closed else {}) do
+			if type(i) ~= "number" or i > MAX_FAR_NAMES then
+				break
+			end
 			if type(name) == "string" and report.targets[name] and not farOpen[name] then
 				report.targets[name].far = true
 			end

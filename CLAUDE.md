@@ -203,7 +203,7 @@ end,
   - `Hud.ShopButton` partly off screen; `Hud.HelpButton` small to tap (20x20)
   - Shop door faces away from spawn: `Hard to find` line lists the Shop
   - `Lost Crate` floats off the edge: never reached, and no bot flies toward it
-  - `Far Shop` is 4,000 studs away: on the `Far away` line, never in `Never reached`
+  - `Far Shop` (1,000 studs) and `Later World` (4,000): on the `Far away` line, never in `Never reached`
   - Five `Wanderer`s never stand still: at most one entry, `Wanderer (several)`
 - Adding a bot behavior means adding a trap to `testgame/` that proves it, in the same PR.
 - Never weaken a check or remove a trap to make a run look clean.
