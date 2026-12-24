@@ -35,11 +35,12 @@ Alex checks in a browser (`cd site && npm install && npm run dev`):
 - site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/scripts/preview-html.mjs
 - site/lib/safeNext.ts + its test (open redirect found in review), site/app/login/actions.ts
 - plugin/src (text only), plugin.project.json, web (text only), tests (expected prefix), site/public/BotSpot.rbxm
+- .gitignore, site/scripts/build-plugin.mjs, site/test/lib.test.ts (file name and prefix)
 - README.md, docs/report-format.md, docs/upload-api.md, docs/local-testing.md, .claude/rules/luau.md, .claude/skills/verify
 - site/DESIGN.md, docs/decisions.md, docs/ships/017-*.md, CLAUDE.md
 
 ## Out of scope
-- Renaming the repo or internal ids (saved settings, `PLAYTESTER_KEY`, `apt_` keys, inserted instance names)
+- Renaming the repo or internal ids (saved settings, `PLAYTESTER_KEY`, `apt_` keys, the `ai-playtester-web` package, inserted instance names)
 - Prices, trials, Google sign-in
 - Database, billing and upload logic
 

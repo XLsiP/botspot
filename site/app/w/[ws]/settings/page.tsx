@@ -61,7 +61,10 @@ export default async function Settings({
 						) : null}
 						{ws.subscription_status === "past_due" ? (
 							<p className="notice" role="status">
-								The last payment failed. Update your card in Manage billing to keep this plan.
+								The last payment failed.{" "}
+								{owner
+									? "Update your card in Manage billing to keep this plan."
+									: "Ask the owner of this space to update the card."}
 							</p>
 						) : null}
 						<div className={`card current-plan plan-${plan.id}`}>
@@ -186,10 +189,17 @@ export default async function Settings({
 							</ol>
 							<details>
 								<summary>Testing a browser game instead?</summary>
-								<p>Make a key the same way. Then run this in the web folder, with your own key and game:</p>
+								<p>Make a key the same way. Then run this in the web folder, with your own key and game. On a Mac or Linux:</p>
 								<pre>
 									<code>
 										PLAYTESTER_KEY=apt_… node src/cli.ts path/to/your/game <span>--upload</span>
+										{site === "http://localhost:3000" ? "" : ` --site ${site}`}
+									</code>
+								</pre>
+								<p>On Windows, in PowerShell:</p>
+								<pre>
+									<code>
+										$env:PLAYTESTER_KEY=&quot;apt_…&quot;; node src/cli.ts path/to/your/game <span>--upload</span>
 										{site === "http://localhost:3000" ? "" : ` --site ${site}`}
 									</code>
 								</pre>
