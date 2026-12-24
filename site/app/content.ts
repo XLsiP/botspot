@@ -66,7 +66,7 @@ export const CHECKS: { title: string; body: string; line: string }[] = [
 	},
 ];
 
-// Same order, left to right, as the bots in public/art/three-bots.webp.
+// Same order, left to right, as the bots in public/art/player-bots.webp.
 export const PERSONAS: { name: string; body: string }[] = [
 	{
 		name: "Explorer",

@@ -80,7 +80,7 @@ export default function Home() {
 					</p>
 					<div className="cast">
 						<img
-							src="/art/three-bots.webp"
+							src="/art/player-bots.webp"
 							width={2400}
 							height={1000}
 							loading="lazy"
