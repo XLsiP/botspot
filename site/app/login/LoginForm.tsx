@@ -7,19 +7,23 @@ import { sendSignInLink } from "./actions.ts";
 
 // What was last sent. An error comes back as a new page, which would otherwise empty the field.
 let lastTry = "";
-// The bot makes its entrance once per visit, not again after an error.
+// The first entrance is skipped after an error: the bot is already there to shake its head.
 let entered = false;
 
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The bot peeks in from the left edge, then a corner, then pops up in the middle of the headline and stays
-// there, slowly ducking and looking around on repeat (globals.css). It also reacts: it looks down at the
-// field, bobs while the link is sent and shakes its head at an error. The form never waits for it.
+// for ten seconds, slowly looking around. Then it squashes flat into the line it came from and starts over.
+// The moves are in globals.css; each one's end starts the next. With reduced motion nothing plays, so nothing
+// ends and the bot just stays. It also reacts: it looks down at the field, bobs while the link is sent (and
+// doesn't leave until that's done) and shakes its head at an error. The form never waits for it.
 function Fields({ error: sentBack }: { error?: string }) {
 	const { pending } = useFormStatus();
 	const [email, setEmail] = useState(sentBack ? lastTry : "");
 	const [focused, setFocused] = useState(false);
-	const [settled] = useState(entered || Boolean(sentBack));
+	const [settled, setSettled] = useState(entered || Boolean(sentBack));
+	const [round, setRound] = useState(0);
+	const [leaving, setLeaving] = useState(false);
 	const bot = useRef<HTMLSpanElement>(null);
 	// The message goes away as soon as the visitor changes the address or tries again.
 	const error = !pending && email === lastTry ? sentBack : undefined;
@@ -39,7 +43,7 @@ function Fields({ error: sentBack }: { error?: string }) {
 	return (
 		<>
 			{!settled && (
-				<div className="peekers" aria-hidden="true">
+				<div key={round} className="peekers" aria-hidden="true">
 					<span className="peeker is-side">
 						<Bot />
 					</span>
@@ -48,17 +52,30 @@ function Fields({ error: sentBack }: { error?: string }) {
 					</span>
 				</div>
 			)}
-			<h1 className="login-hello">
-				Hello{" "}
+			<h1>
+				Bots{" "}
 				<span
-					className={`lurker${settled ? " is-settled" : ""}${focused ? " is-watching" : ""}${pending ? " is-sending" : ""}`}
+					key={round}
+					onAnimationEnd={(e) => {
+						if (e.animationName === "lurk") {
+							setLeaving(true);
+							setSettled(true); // so it's still standing there if a send interrupts the exit
+						}
+						if (e.animationName === "vanish") {
+							setLeaving(false);
+							setSettled(false);
+							setRound(round + 1);
+						}
+					}}
+					className={`lurker${settled ? " is-settled" : ""}${focused ? " is-watching" : ""}${pending ? " is-sending" : leaving ? " is-leaving" : ""}`}
 					aria-hidden="true"
 				>
 					<span ref={bot}>
 						<Bot />
 					</span>
 				</span>{" "}
-				human
+				test <br />
+				your game first
 			</h1>
 			<label htmlFor="email">Sign in or start free with your email</label>
 			<input
