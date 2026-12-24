@@ -1,4 +1,4 @@
-# AI Playtester for browser games
+# BotSpot for browser games
 
 Bots play your browser game like brand-new players and tell you where they got stuck, died, quit,
 or hit errors. Works with anything that runs in a browser: Phaser, Three.js, PixiJS, Kaboom, plain

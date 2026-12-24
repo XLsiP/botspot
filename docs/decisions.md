@@ -2,12 +2,19 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: The plugin and web runner say BotSpot too
+Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:
+toolbar, Output lines, web runner messages, and the download (`BotSpot.rbxm`). Internal names stay so
+nothing saved breaks: the repo, `PlaytesterReports`, `__Playtester*`, the `AIPlaytesterUpload` panel id,
+saved settings, `PLAYTESTER_KEY` and `apt_` keys. Reports uploaded earlier keep their old first line,
+because the site shows lines as sent. Gave up: a silent upgrade. Studio treats the new file name as a
+second plugin, so an old `AIPlaytester.rbxm` has to be deleted by hand.
+
 ## 2026-12-24: The site is BotSpot, dark, with one color per bot
 Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
 Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
 head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots and the
-three plans; lava orange still means findings only. The plugin keeps its old name until Alex says
-to rename it, so install steps and Output lines still say AI Playtester. There is no "Continue
+three plans; lava orange still means findings only. There is no "Continue
 with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
 and Bricolage Grotesque.
 

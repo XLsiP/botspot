@@ -41,6 +41,8 @@ Sky, sun and pink are the three bots; plans borrow the same three. Dark only.
 - Sign-in: form on the left, art on the right; the art drops out under 900 px.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
   becomes a top bar and games become pills.
+- Settings: each section says what it is on the left and does it in one raised card on the right.
+  People and keys are rows, never tables. (First try was one long column of loose forms; Alex disliked it.)
 
 ## Principles
 - Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.

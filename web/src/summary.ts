@@ -5,7 +5,7 @@
 
 import type { BotRun, ErrorEntry, Report, WebReport } from "./report.ts";
 
-const PREFIX = "[AI Playtester]";
+const PREFIX = "[BotSpot]";
 /** Players start leaving a page that shows nothing for about this long. */
 const SLOW_LOAD_SECONDS = 5;
 const LOW_AVERAGE_FPS = 30;

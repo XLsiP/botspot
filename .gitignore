@@ -11,6 +11,6 @@ node_modules/
 .claude/tmp/
 globalTypes*.d.luau
 playtester-reports/
-!site/public/AIPlaytester.rbxm
+!site/public/BotSpot.rbxm
 !site/.env.example
 site/.mock-reports/

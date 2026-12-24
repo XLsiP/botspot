@@ -38,7 +38,7 @@ Upload (off unless you ask):
 `;
 
 function fail(message: string): never {
-	console.error(`[AI Playtester] ${message}`);
+	console.error(`[BotSpot] ${message}`);
 	process.exit(2);
 }
 
@@ -87,7 +87,7 @@ function parse(argv: string[]) {
 	if (!opts.target) fail(`which game?\n\n${HELP}`);
 	if (opts.time * opts.personas.length > MAX_TOTAL_SECONDS) {
 		opts.time = Math.floor(MAX_TOTAL_SECONDS / opts.personas.length);
-		console.log(`[AI Playtester] Capped at ${opts.time} s per persona so the run stays under 10 minutes.`);
+		console.log(`[BotSpot] Capped at ${opts.time} s per persona so the run stays under 10 minutes.`);
 	}
 	return opts;
 }
@@ -120,7 +120,7 @@ async function main(): Promise<void> {
 	}
 
 	console.log(
-		`[AI Playtester] Playing ${url} as ${opts.personas.join(", ")} (${opts.time} s each, browser ${opts.headed ? "shown" : "hidden"})`,
+		`[BotSpot] Playing ${url} as ${opts.personas.join(", ")} (${opts.time} s each, browser ${opts.headed ? "shown" : "hidden"})`,
 	);
 	let report;
 	try {
@@ -144,19 +144,19 @@ async function main(): Promise<void> {
 	const lines = build(report);
 	console.log("");
 	for (const line of lines) console.log(line);
-	console.log(`\n[AI Playtester] Raw report: ${file}`);
+	console.log(`\n[BotSpot] Raw report: ${file}`);
 
 	if (upload) {
 		const game = opts.game || defaultGameName(opts.target, isFolder);
 		const result = await uploadReport({ ...upload, body: uploadBody(report, lines, game) });
-		if (result.ok) console.log(`[AI Playtester] ${result.message}`);
-		else console.error(`[AI Playtester] ${result.message} The report is still saved in ${file}.`);
+		if (result.ok) console.log(`[BotSpot] ${result.message}`);
+		else console.error(`[BotSpot] ${result.message} The report is still saved in ${file}.`);
 		if (!result.ok) process.exitCode = 1;
 	}
 	if (report.aborted) process.exit(1);
 }
 
 main().catch((e) => {
-	console.error(`[AI Playtester] Run failed: ${e instanceof Error ? e.stack : String(e)}`);
+	console.error(`[BotSpot] Run failed: ${e instanceof Error ? e.stack : String(e)}`);
 	process.exit(1);
 });

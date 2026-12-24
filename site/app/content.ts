@@ -2,7 +2,7 @@
 // REPORT lines are copied from what plugin/src/Summary.luau prints for the practice game
 // (tests/PracticeRun.spec.luau). Don't add a line Summary can't print.
 
-export const DOWNLOAD_URL = "/AIPlaytester.rbxm";
+export const DOWNLOAD_URL = "/BotSpot.rbxm";
 export const REPO_URL = "https://github.com/XLsiP/ai-playtester";
 
 export type FindingId = "chest" | "shop" | "death" | "gaveup" | "error" | "ui" | "coins";
@@ -10,7 +10,7 @@ export type FindingId = "chest" | "shop" | "death" | "gaveup" | "error" | "ui" |
 export type ReportLine = { text: string; finding?: FindingId; indent?: number; dim?: boolean };
 
 export const REPORT: ReportLine[] = [
-	{ text: "[AI Playtester] 4 bots, 125 s (limit 180 s), ended: all_bots_done" },
+	{ text: "[BotSpot] 4 bots, 125 s (limit 180 s), ended: all_bots_done" },
 	{ text: "(one line per bot, trimmed here)", indent: 1, dim: true },
 	{ text: "Stat Coins: changed for 4 of 4 bots: 4 up (+5)", indent: 1, finding: "coins" },
 	{ text: "Never reached by any bot: Bonus Chest @ 0,89", indent: 1, finding: "chest" },
@@ -84,14 +84,14 @@ export const PERSONAS: { name: string; body: string }[] = [
 ];
 
 export const INSTALL: { title: string; body: string }[] = [
-	{ title: "Download the plugin", body: "One file, AIPlaytester.rbxm." },
+	{ title: "Download the plugin", body: "One file, BotSpot.rbxm." },
 	{
 		title: "Put it in your Plugins folder",
 		body: "In Roblox Studio, open the Plugins tab, click Plugins Folder, and drop the file in.",
 	},
 	{
 		title: "Restart Studio and open your place",
-		body: "Look for the AI Playtester button in the Plugins tab (the plugin still uses our old name). Open View > Output too.",
+		body: "Look for the BotSpot button in the Plugins tab. Open View > Output too.",
 	},
 	{
 		title: "Click Run bots",

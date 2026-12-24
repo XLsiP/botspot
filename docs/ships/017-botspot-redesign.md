@@ -13,12 +13,20 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
 - Signed-in app: sidebar with space switcher, Reports, Settings and one link per game.
 - Nothing a page could do before is lost: filter by game, history, raw download, delete, keys,
   team, billing, sign out.
-- Report lines on the landing page are unchanged. Text from games is still rendered as text.
+- Settings is three sections (Plan, Upload keys, Team), each a card with rows, not loose forms.
+- Users see "BotSpot" everywhere: site, plugin toolbar, Output lines, web runner, download file name.
+- Report lines on the landing page match what the plugin prints. Text from games is still rendered as text.
 - No sideways scroll at 390 px; keyboard focus is visible; reduced motion is respected.
 - `npm test`, `npm run typecheck` and `npm run build` pass in `site/`.
 
 ## Playtest checks
-No Studio steps. Alex checks in a browser (`cd site && npm install && npm run dev`):
+In Studio: delete `AIPlaytester.rbxm` from the Plugins folder, run
+`rojo build plugin.project.json --plugin BotSpot.rbxm`, restart Studio.
+- Plugins tab -> one toolbar called BotSpot, no AI Playtester.
+- Open the practice game, click Run bots -> Output lines start with `[BotSpot]`.
+- Click Upload report -> the panel opens. Paste the key again if the box is empty.
+
+Alex checks in a browser (`cd site && npm install && npm run dev`):
 - http://localhost:3000 -> the new landing page; pointing at a report line lights up the map.
 - `/login` -> the split sign-in screen; the emailed link still signs you in.
 - `/dashboard` -> sidebar and report list; open a report, filter by a game, open Settings.
@@ -26,10 +34,12 @@ No Studio steps. Alex checks in a browser (`cd site && npm install && npm run de
 ## Files in scope
 - site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/scripts/preview-html.mjs
 - site/lib/safeNext.ts + its test (open redirect found in review), site/app/login/actions.ts
+- plugin/src (text only), plugin.project.json, web (text only), tests (expected prefix), site/public/BotSpot.rbxm
+- README.md, docs/report-format.md, docs/upload-api.md, docs/local-testing.md, .claude/rules/luau.md, .claude/skills/verify
 - site/DESIGN.md, docs/decisions.md, docs/ships/017-*.md, CLAUDE.md
 
 ## Out of scope
-- Renaming the plugin, the repo or anything the plugin prints
+- Renaming the repo or internal ids (saved settings, `PLAYTESTER_KEY`, `apt_` keys, inserted instance names)
 - Prices, trials, Google sign-in
 - Database, billing and upload logic
 
@@ -38,7 +48,7 @@ No Studio steps. Alex checks in a browser (`cd site && npm install && npm run de
 - roblox-api-checker: no
 - playtest-designer: no
 - security-auditor: yes (website)
-- silent-failure-hunter: no
+- silent-failure-hunter: no (plugin changes are text only)
 
 ## Open questions
-- Should the plugin be renamed to BotSpot too?
+- None

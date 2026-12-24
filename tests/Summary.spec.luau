@@ -27,7 +27,7 @@ return {
 			endReason = "all_bots_done",
 			bots = { bot({}), bot({ id = 2 }) },
 		})
-		t.equal(lines[1], "[AI Playtester] 2 bots, 92 s (limit 180 s), ended: all_bots_done")
+		t.equal(lines[1], "[BotSpot] 2 bots, 92 s (limit 180 s), ended: all_bots_done")
 	end,
 
 	["lists targets no bot reached and targets only some reached"] = function(t)
@@ -270,10 +270,7 @@ return {
 				bot({ id = 3, persona = "impatient" }),
 			},
 		})
-		t.equal(
-			lines[1],
-			"[AI Playtester] 1 bot, 3 runs (one window), 200 s (limit 450 s), ended: all_bots_done"
-		)
+		t.equal(lines[1], "[BotSpot] 1 bot, 3 runs (one window), 200 s (limit 450 s), ended: all_bots_done")
 		t.contains(lines, "  Run 2 (explorer):")
 	end,
 

@@ -37,7 +37,7 @@ test("api keys are random, hashed, and read only from a well-formed Bearer heade
 const roblox = {
 	platform: "roblox",
 	game: "  Obby Tycoon ",
-	summary: ["[AI Playtester] 3 bots, 125 s (limit 270 s), ended: all_bots_done"],
+	summary: ["[BotSpot] 3 bots, 125 s (limit 270 s), ended: all_bots_done"],
 	report: { version: 4, duration: 125, bots: [{}, {}, {}] },
 };
 

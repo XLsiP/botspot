@@ -704,13 +704,6 @@ input:focus-visible {
 	border-radius: 12px;
 	outline-offset: 0;
 }
-.inline-form {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.6rem 0.75rem;
-	margin: 1rem 0;
-}
 .notice {
 	margin: 1rem 0;
 	padding: 0.8rem 1rem;
@@ -1105,9 +1098,6 @@ a.side-item:hover {
 	font-size: var(--t-21);
 	scroll-margin-top: 1rem;
 }
-.settings > h2:first-child {
-	margin-top: 0;
-}
 .facts {
 	display: flex;
 	flex-wrap: wrap;
@@ -1143,48 +1133,272 @@ a.side-item:hover {
 	color: var(--text);
 }
 
-.settings form:not(.inline-form) > .button.secondary {
-	margin-top: 1rem;
+/* Settings: what a section is on the left, its card on the right. */
+.settings {
+	max-width: 68rem;
+	margin: 0 auto;
+	padding: 0 1.25rem 4rem;
+}
+.set {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem 3rem;
+	padding: 2.25rem 0;
+}
+.set + .set {
+	border-top: 1px solid var(--line);
+}
+.set-head h2 {
+	font-size: var(--t-21);
+	scroll-margin-top: 1.5rem;
+}
+.set-head p {
+	max-width: 32em;
+	margin-top: 0.5rem;
+	color: var(--muted);
+	text-wrap: pretty;
+}
+.set-body {
+	display: grid;
+	gap: 1rem;
+	min-width: 0;
+	align-content: start;
+}
+.set-body > .notice {
+	margin: 0;
+}
+.set-note {
+	color: var(--muted);
+}
+.card {
+	min-width: 0;
+	border-radius: 14px;
+	background: var(--raised);
+	overflow: hidden;
+}
+.current-plan {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem;
+	padding: 1.25rem;
+}
+.current-plan > .mark {
+	height: 2.25rem;
+	color: var(--tone, var(--sun));
+}
+.current-plan h3 {
+	color: var(--tone, var(--sun));
+	font-size: var(--t-28);
+	font-weight: 700;
+	letter-spacing: -0.035em;
+	line-height: 1.1;
+}
+.current-plan-name p {
+	color: var(--muted);
+}
+.current-plan form,
+.current-plan ul {
+	grid-column: 1 / -1;
+}
+.current-plan ul {
+	display: grid;
+	gap: 0.3rem 2rem;
+	margin: 0;
+	padding: 1.1rem 0 0 1.15em;
+	border-top: 1px solid #3b3e44;
+}
+.card-form {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.6rem;
+	padding: 1.25rem;
+}
+.card-form > label {
+	font-weight: 600;
+}
+.card-form > p {
+	margin-top: -0.4rem;
+	color: var(--muted);
+}
+.card-form.is-last {
+	border-top: 1px solid #3b3e44;
+}
+.card > .form-error {
+	padding: 0 1.25rem 1.25rem;
+}
+.card .button.secondary {
+	background: #34373d;
+	box-shadow: none;
+}
+.card .button.secondary:hover {
+	background: #40444b;
+}
+.card-empty {
+	padding: 1rem 1.25rem 1.25rem;
+	border-top: 1px solid #3b3e44;
+	color: var(--muted);
+}
+.rows {
+	margin: 0;
+	padding: 0 1.25rem;
+	list-style: none;
+}
+.rows li {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	padding: 0.85rem 0;
+}
+.rows li + li,
+:is(.card-form, .new-key, .form-error) + .rows {
+	border-top: 1px solid #3b3e44;
+}
+.rows .icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	margin: 0 0.375rem;
+	color: var(--sun);
+}
+.row-main {
+	display: grid;
+	flex: 1;
+	min-width: 0;
+}
+.row-title {
+	font-weight: 600;
+}
+.row-sub {
+	color: var(--muted);
+	font-size: var(--t-13);
+}
+.row-sub code {
+	margin-right: 0.5em;
+	font-size: inherit;
+}
+.is-revoked .icon,
+.is-revoked .row-title {
+	color: var(--muted);
+}
+.is-revoked .row-title {
+	text-decoration: line-through;
+}
+.tag {
+	color: var(--muted);
+}
+.avatar {
+	display: grid;
+	place-items: center;
+	width: 2rem;
+	height: 2rem;
+	flex: none;
+	border-radius: 50%;
+	background: var(--sun);
+	color: var(--ink);
+	font-weight: 700;
+}
+.avatar.is-invited {
+	border: 1.5px dashed var(--muted);
+	background: none;
+}
+.how {
+	padding: 1.25rem;
+	background: none;
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.how h3 {
+	font-size: var(--t-17);
+	letter-spacing: -0.01em;
+}
+.how :is(p, summary) {
+	color: var(--muted);
+}
+.how :is(b, a) {
+	color: var(--text);
+	font-weight: 600;
+}
+.how code {
+	color: var(--text);
+	font-size: var(--t-13);
+}
+.how-steps {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.25rem 2rem;
+	margin: 1.25rem 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: step;
+}
+.how-steps li {
+	position: relative;
+	padding-left: 2.75rem;
+	counter-increment: step;
+}
+.how-steps li::before {
+	content: counter(step);
+	position: absolute;
+	top: 0;
+	left: 0;
+	display: grid;
+	place-items: center;
+	width: 1.9rem;
+	height: 1.9rem;
+	border-radius: 8px;
+	background: var(--raised);
+	color: var(--sun);
+	font-weight: 700;
+}
+.how-steps strong {
+	display: block;
+	margin-bottom: 0.15rem;
+	font-weight: 600;
+	line-height: 1.9rem;
+}
+.how details {
+	border-top: 1px solid var(--line);
+	padding-top: 0.75rem;
+}
+.how details + details {
+	margin-top: 0.75rem;
+}
+.how summary {
+	cursor: pointer;
+}
+.how summary:hover {
+	color: var(--text);
+}
+.how details p {
+	margin-top: 0.5rem;
+}
+.how pre {
+	margin: 0.6rem 0 0;
+	padding: 0.75rem 0.9rem;
+	border-radius: 10px;
+	background: #0c0d0e;
+	white-space: normal;
+	line-height: 1.6;
+}
+.how code span {
+	white-space: nowrap;
 }
 .plan-choices {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 1rem;
-	margin-top: 1.25rem;
 }
-.how-to-upload {
-	margin: 1rem 0;
-	padding-left: 1.2rem;
+.plan-choices .plan {
+	padding-inline: 1.25rem;
 }
-.table-wrap {
-	overflow-x: auto;
-}
-.table {
-	width: 100%;
-	border-collapse: collapse;
-}
-.table th,
-.table td {
-	padding: 0.65rem 1rem 0.65rem 0;
-	border-bottom: 1px solid var(--line);
-	text-align: left;
-	white-space: nowrap;
-}
-.table th {
-	color: var(--muted);
-	font-size: var(--t-13);
-	font-weight: 500;
-}
-.table .revoked {
-	color: var(--muted);
-	text-decoration: line-through;
+.plan-choices .plan-flag {
+	padding-left: 1.25rem;
 }
 .new-key {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.6rem 1rem;
-	margin: 1rem 0;
+	margin: 0 1.25rem 1.25rem;
 	padding: 1rem;
 	border-radius: 12px;
 	background: #3a3114;
@@ -1193,33 +1407,27 @@ a.side-item:hover {
 	width: 100%;
 	font-weight: 600;
 }
-.members {
-	margin-bottom: 1rem;
-	padding: 0;
-	list-style: none;
-}
-.members li {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.5rem 0;
-	border-bottom: 1px solid var(--line);
-	overflow-wrap: anywhere;
-}
-
-/* Phones: the key table keeps name, key, last used and Revoke in view. */
-@media (max-width: 699px) {
-	.table :is(th, td):nth-child(3) {
-		display: none;
-	}
-	.table :is(th, td) {
-		padding-right: 0.6rem;
-	}
-}
 
 /* Wider screens */
 @media (min-width: 700px) {
+	.current-plan {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+	}
+	.current-plan form {
+		grid-column: 3;
+		grid-row: 1;
+	}
+	.current-plan ul,
+	.how-steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.card-form {
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+	}
+	.card-form > :is(label, p) {
+		grid-column: 1 / -1;
+	}
 	.top-anchor {
 		display: inline;
 	}
@@ -1355,6 +1563,9 @@ a.side-item:hover {
 }
 
 @media (min-width: 1080px) {
+	.set {
+		grid-template-columns: 15rem minmax(0, 1fr);
+	}
 	.window {
 		grid-template-columns: 12.5rem minmax(0, 1fr);
 	}

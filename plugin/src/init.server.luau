@@ -1,5 +1,5 @@
 --!strict
--- AI Playtester plugin entry point: a toolbar button that runs the bots and prints a report.
+-- BotSpot plugin entry point: a toolbar button that runs the bots and prints a report.
 
 local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -22,7 +22,7 @@ end
 -- Leftovers from a run that Studio closed in the middle of.
 Runner.cleanup()
 
-local toolbar = plugin:CreateToolbar("AI Playtester")
+local toolbar = plugin:CreateToolbar("BotSpot")
 local runButton =
 	toolbar:CreateButton("Run bots", "Run bots through this game and print where new players get stuck", "")
 runButton.ClickableWhenViewportHidden = true
@@ -48,7 +48,7 @@ uploadButton.Click:Connect(function()
 	local ok, result = pcall(UploadPanel.create, plugin, REPORTS_FOLDER)
 	openingPanel = false
 	if not ok then
-		warn("[AI Playtester] Couldn't open the upload panel: " .. tostring(result))
+		warn("[BotSpot] Couldn't open the upload panel: " .. tostring(result))
 		return
 	end
 	uploadPanel = result
@@ -95,7 +95,7 @@ runButton.Click:Connect(function()
 	if Config.Mode == "multi" then
 		print(
 			string.format(
-				"[AI Playtester] Starting %d bots in %d windows for up to %d s...",
+				"[BotSpot] Starting %d bots in %d windows for up to %d s...",
 				Config.BotCount,
 				Config.BotCount,
 				Config.TimeLimitSeconds
@@ -104,7 +104,7 @@ runButton.Click:Connect(function()
 	else
 		print(
 			string.format(
-				"[AI Playtester] Starting 1 bot in one Play window: %d runs (%s), up to %d s each...",
+				"[BotSpot] Starting 1 bot in one Play window: %d runs (%s), up to %d s each...",
 				#Config.Personas,
 				table.concat(Config.Personas, ", "),
 				Config.TimeLimitSeconds
@@ -117,11 +117,11 @@ runButton.Click:Connect(function()
 
 	if not ok then
 		Runner.cleanup()
-		warn("[AI Playtester] " .. tostring(result))
+		warn("[BotSpot] " .. tostring(result))
 		return
 	end
 	if not result.ok or result.raw == nil then
-		warn("[AI Playtester] " .. tostring(result.error))
+		warn("[BotSpot] " .. tostring(result.error))
 		return
 	end
 
@@ -129,6 +129,6 @@ runButton.Click:Connect(function()
 	for _, line in Summary.build(result.report) do
 		print(line)
 	end
-	print("[AI Playtester] Full report saved to " .. saved:GetFullName())
-	print("[AI Playtester] To keep it in your account's history, click Upload report.")
+	print("[BotSpot] Full report saved to " .. saved:GetFullName())
+	print("[BotSpot] To keep it in your account's history, click Upload report.")
 end)

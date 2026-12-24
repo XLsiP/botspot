@@ -22,7 +22,7 @@ Run from the repo root. Keep the last ~20 lines of output for each.
 6. **Secrets**: `git diff main...HEAD -U0 | grep -nEi '^\+.*(sk-ant-[A-Za-z0-9-]{20}|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|(api_?key|secret|token|password)\w*\s*[:=]\s*["'"'"'][^"'"'"' ]{12,})'`
    Any hit fails. Never print a real secret; name the file and line only.
 7. **Diff review** (skip on `quick`): `git diff main...HEAD --stat`. Check every changed file is
-   in the active spec's "Files in scope"; flag `print(` without `[AI Playtester]`, TODOs without a
+   in the active spec's "Files in scope"; flag `print(` without `[BotSpot]`, TODOs without a
    ship number, edits to tests/ made by the implementer, and inserted instance names that don't
    start with `__Playtester`.
 

@@ -46,7 +46,7 @@ function lacks(lines: string[], text: string): void {
 
 test("a clean run says so, with a header naming runs and time", () => {
 	const lines = build(report());
-	has(lines, "[AI Playtester] 1 bot, 1 run (one window), 192 s (limit 180 s), ended: all_bots_done");
+	has(lines, "[BotSpot] 1 bot, 1 run (one window), 192 s (limit 180 s), ended: all_bots_done");
 	has(lines, "  Game: http://127.0.0.1:5000/");
 	has(lines, "  No problems found.");
 });

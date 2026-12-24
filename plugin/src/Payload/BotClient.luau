@@ -1,4 +1,4 @@
--- AI Playtester, one bot player.
+-- BotSpot, one bot player.
 -- The plugin copies this source into a LocalScript in StarterPlayerScripts for one test and removes it after.
 -- The bot plays with the same tools a new player has: walking, jumping, and holding prompts.
 -- It never uses exploit-style APIs and never touches the game's own scripts or data.

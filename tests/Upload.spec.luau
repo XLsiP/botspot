@@ -72,7 +72,7 @@ return {
 
 	["body keeps the raw report exactly and the summary lines as printed"] = function(t)
 		local raw = '{"version":4,"bots":[],"extra":{}}'
-		local lines = { "[AI Playtester] 1 bot, 60 s", "  Never reached: Chest @ 0,89" }
+		local lines = { "[BotSpot] 1 bot, 60 s", "  Never reached: Chest @ 0,89" }
 		local body = Upload.body(encode, raw, "Obby Tycoon", lines)
 		t.truthy(string.find(body, '"report":' .. raw, 1, true), "raw report is embedded unchanged")
 		local parsed = decode(body)

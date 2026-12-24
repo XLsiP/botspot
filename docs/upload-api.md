@@ -17,7 +17,7 @@ Content-Type: application/json
   "platform": "roblox",          // "roblox" or "web"
   "game": "Obby Tycoon",         // 1 to 100 characters; groups the history
   "summary": [                   // the exact lines the tool printed, 1 to 300, each up to 1000 characters
-    "[AI Playtester] 3 bots, 125 s (limit 270 s), ended: all_bots_done",
+    "[BotSpot] 3 bots, 125 s (limit 270 s), ended: all_bots_done",
     "  Never reached by any bot: Bonus Chest @ 0,89"
   ],
   "report": { "version": 5, "...": "the raw report" }   // docs/report-format.md (shared by Roblox and web)
