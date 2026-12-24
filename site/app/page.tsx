@@ -1,34 +1,19 @@
-import Link from "next/link";
 import { PLANS } from "@/lib/plans.ts";
 import { CHECKS, DOWNLOAD_URL, PERSONAS, RULES } from "./content";
+import BotLogo from "./BotLogo";
 import Install from "./Install";
 import { Mark, Wordmark } from "./Logo";
 import PlanCard from "./PlanCard";
 import Scenes from "./Scenes";
+import TopNav from "./TopNav";
 
 export default function Home() {
 	return (
 		<>
 			<header className="top">
 				<div className="top-inner">
-					<Link href="/" aria-label="BotSpot home">
-						<Wordmark />
-					</Link>
-					<nav aria-label="Main">
-						<a className="top-anchor" href="#checks">
-							What it checks
-						</a>
-						<a className="top-anchor" href="#install">
-							Install
-						</a>
-						<a className="top-anchor" href="#pricing">
-							Pricing
-						</a>
-						<a href="/login">Sign in</a>
-						<a className="button small" href={DOWNLOAD_URL} download>
-							Download
-						</a>
-					</nav>
+					<BotLogo href="/" label="BotSpot home" lively />
+					<TopNav />
 				</div>
 			</header>
 

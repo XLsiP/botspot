@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: The bot is the animation, and the page never snaps
+Alex wanted a playful logo and top bar (ElevenLabs retypes its logo) and lively install steps, without so
+much motion that people can't reach what they came for. So the bot does the moving: it hops across the
+letters of its own name on scroll, does tricks on click, and acts out each install step once. It's plain
+CSS and the browser's own animation API, no new package. Testing also showed that the scenes' scroll
+snapping could hold a mouse wheel on the first scene, so snapping is gone. Gave up: scenes lining up with
+the screen by themselves.
+
 ## 2026-12-24: Install is three solid color tiles with drawn Studio pictures
 Alex skipped the four gray columns twice. Restart and Run bots are now one step, and each tile draws what
 Studio shows (tab order from Alex's own Studio, button names from the plugin's code). "View > Output" became

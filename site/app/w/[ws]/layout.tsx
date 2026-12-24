@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { currentUser } from "@/lib/supabase/server.ts";
 import { gameNames, myWorkspaces, requireWorkspace } from "@/lib/workspaces.ts";
-import { Wordmark } from "../../Logo";
+import BotLogo from "../../BotLogo";
 import SideNav from "./SideNav.tsx";
 
 export default async function WorkspaceLayout({
@@ -23,9 +23,7 @@ export default async function WorkspaceLayout({
 	return (
 		<div className="app">
 			<header className="side">
-				<Link href="/" aria-label="BotSpot home">
-					<Wordmark />
-				</Link>
+				<BotLogo href="/" label="BotSpot home" />
 				{all.length > 1 ? (
 					<details className="switcher">
 						<summary>

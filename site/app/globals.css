@@ -42,7 +42,6 @@ html {
 	-webkit-text-size-adjust: 100%;
 	color-scheme: dark;
 	scroll-padding-top: 5.5rem;
-	scroll-snap-type: y proximity;
 }
 
 body {
@@ -124,6 +123,48 @@ code {
 	height: 0.95em;
 	color: var(--brand);
 }
+.bot-logo {
+	position: relative; /* letters are measured from here */
+}
+.bot {
+	display: block;
+	flex: none;
+	transform-origin: 50% 100%;
+}
+.mark:has(> .bot-eyes) {
+	overflow: visible;
+}
+.bot-eyes {
+	fill: var(--eye, var(--ground));
+	transition: translate 0.2s ease-out;
+}
+.bot-eyes circle {
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.bot-leg {
+	scale: 1 0;
+	transform-box: fill-box;
+	transform-origin: top;
+	transition: scale 0.12s;
+}
+/* --stride runs from -1 to 1 as the page scrolls: one leg stretches while the other lifts. */
+.has-legs {
+	translate: 0 calc(-3px - 1.5px * var(--stride, 0) * var(--stride, 0));
+}
+.has-legs .bot-leg {
+	scale: 1 calc(0.75 + 0.35 * var(--stride, 0));
+}
+.has-legs .bot-leg + .bot-leg {
+	scale: 1 calc(0.75 - 0.35 * var(--stride, 0));
+}
+.bot-name {
+	display: inline-flex;
+}
+.bot-letter {
+	display: inline-block;
+	transform-origin: 50% 80%;
+}
 a:has(> .wordmark) {
 	display: flex;
 	align-self: center;
@@ -146,6 +187,9 @@ a:has(> .wordmark) {
 	text-align: center;
 	text-decoration: none;
 	cursor: pointer;
+	transition:
+		background-color 0.2s,
+		transform 0.15s;
 }
 .button:hover {
 	background: #c70028;
@@ -214,18 +258,37 @@ a:has(> .wordmark) {
 	padding: 0.8rem var(--gutter);
 }
 .top nav {
+	position: relative;
 	display: flex;
 	align-items: center;
-	gap: clamp(1rem, 2.5vw, 2rem);
 	font-size: var(--t-15);
 	white-space: nowrap;
 }
 .top nav a:not(.button) {
+	position: relative;
+	padding: 0.5rem clamp(0.75rem, 1.3vw, 1.1rem);
 	color: var(--muted);
 	text-decoration: none;
+	transition: color 0.3s;
 }
-.top nav a:not(.button):hover {
+.top nav a:not(.button):is(:hover, :focus-visible, [aria-current]) {
 	color: var(--text);
+}
+.top nav .button {
+	margin-left: 0.6rem;
+}
+.nav-glide {
+	position: absolute;
+	inset: 0 auto 0 0;
+	height: 2.4rem;
+	margin-block: auto;
+	border-radius: 99px;
+	background: var(--raised);
+	opacity: 0;
+	transition:
+		transform 0.4s cubic-bezier(0.25, 1.15, 0.4, 1),
+		width 0.4s cubic-bezier(0.25, 1.15, 0.4, 1),
+		opacity 0.25s;
 }
 .top-anchor {
 	display: none;
@@ -277,8 +340,6 @@ a:has(> .wordmark) {
 	min-height: 34rem;
 	background: #15181b;
 	overflow: hidden;
-	scroll-snap-align: start;
-	scroll-margin-top: -5.5rem; /* cancels the page's scroll padding, so a scene fills the screen */
 }
 .scene img,
 .scene video {
@@ -658,6 +719,218 @@ a:has(> .wordmark) {
 	line-height: 1.45;
 }
 
+.studio-game {
+	--eye: #23262c;
+	display: flex;
+	align-items: flex-end;
+	gap: 1.4rem;
+	height: 4.25rem;
+	padding: 0 1.25rem 0.55rem;
+	border-bottom: 0.45rem solid #3b3f47;
+	background: #23262c;
+	overflow: hidden;
+}
+.runner .mark {
+	height: 1.7rem;
+}
+.is-explorer {
+	color: var(--blue);
+}
+.is-goal {
+	color: var(--yellow);
+}
+.is-impatient {
+	color: var(--brand);
+}
+.plugin-file {
+	--eye: #fff;
+}
+.folder .plugin-file {
+	--eye: #f1f1f3;
+}
+
+/* The three pictures acting out their step: paused on the first frame until seen, then played once. */
+.is-ready .step-picture * {
+	animation-duration: 0.5s;
+	animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+	animation-fill-mode: both;
+	animation-play-state: paused;
+}
+.is-ready .step-picture.is-playing * {
+	animation-play-state: running;
+}
+.is-ready .step-picture > .plugin-file {
+	animation-name: pop-up;
+	animation-duration: 0.75s;
+}
+.is-ready .bot-eyes circle {
+	animation: blink 0.18s 0.95s 2;
+}
+.is-ready .pointer {
+	animation-name: point;
+	animation-duration: 0.75s;
+}
+.is-ready .is-target {
+	animation-name: press;
+	animation-duration: 0.25s;
+	animation-delay: 0.75s;
+}
+.is-ready .folder {
+	animation-name: open-folder;
+	animation-delay: 0.95s;
+}
+.is-ready .folder .plugin-file {
+	animation-name: drop-in;
+	animation-duration: 0.7s;
+	animation-delay: 1.3s;
+}
+.is-ready .folder .bot-eyes circle {
+	animation-delay: 2.1s;
+}
+.is-ready .runner {
+	animation-name: run-in;
+	animation-duration: 1.3s;
+	animation-delay: 1.35s;
+	animation-timing-function: linear;
+}
+.is-ready .is-goal {
+	animation-delay: 1.15s;
+}
+.is-ready .is-impatient {
+	animation-delay: 0.95s;
+}
+.is-ready .runner .bot-leg {
+	animation: jog 0.2s 0.95s 8 alternate;
+}
+.is-ready .runner .bot-leg + .bot-leg {
+	animation-direction: alternate-reverse;
+}
+.is-ready .runner .bot-eyes circle {
+	animation-delay: 3.2s;
+}
+.is-ready .studio-output code {
+	animation-name: print;
+	animation-duration: 0.12s;
+	animation-delay: calc(1.6s + var(--i) * 0.2s);
+}
+@media print {
+	.step-picture * {
+		animation: none !important;
+	}
+}
+@keyframes pop-up {
+	from {
+		translate: 0 105%;
+	}
+	55% {
+		translate: 0 -7%;
+		scale: 0.97 1.04;
+	}
+	78% {
+		translate: 0 2%;
+		scale: 1.03 0.98;
+	}
+}
+@keyframes blink {
+	50% {
+		scale: 1 0.08;
+	}
+}
+@keyframes point {
+	from {
+		translate: -8rem 7rem;
+		opacity: 0;
+	}
+	30% {
+		opacity: 1;
+	}
+}
+@keyframes press {
+	50% {
+		scale: 0.9;
+	}
+}
+@keyframes open-folder {
+	from {
+		translate: 0 110%;
+	}
+}
+@keyframes drop-in {
+	from {
+		translate: 0 -9rem;
+		rotate: -14deg;
+		opacity: 0;
+	}
+	55% {
+		translate: 0 0;
+		rotate: 0deg;
+		scale: 1.08 0.84;
+		opacity: 1;
+	}
+	75% {
+		translate: 0 -0.4rem;
+		scale: 0.98 1.03;
+	}
+}
+@keyframes run-in {
+	from {
+		translate: -14rem 0;
+	}
+	80% {
+		translate: 0.5rem 0;
+		scale: 1;
+	}
+	90% {
+		translate: 0 0;
+		scale: 1.12 0.82;
+	}
+}
+@keyframes jog {
+	from {
+		scale: 1 0.35;
+	}
+	to {
+		scale: 1 1;
+	}
+}
+@keyframes print {
+	from {
+		opacity: 0;
+	}
+}
+
+/* Point at any bot on the page and it hops. */
+@keyframes hop {
+	20% {
+		transform: scale(1.12, 0.8);
+	}
+	50% {
+		transform: translateY(-45%) scale(0.95, 1.06);
+	}
+	80% {
+		transform: scale(1.1, 0.86);
+	}
+}
+.plugin-file .mark,
+.runner .mark,
+.personas .mark,
+.plan-brand .mark {
+	transform-origin: 50% 100%;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+	.steps .step:hover :is(.plugin-file, .runner) > .mark,
+	.personas > div:hover .mark,
+	.plan:hover .plan-brand .mark {
+		animation: hop 0.5s ease-out;
+	}
+	.steps .step:hover .is-goal > .mark {
+		animation-delay: 0.09s;
+	}
+	.steps .step:hover .is-impatient > .mark {
+		animation-delay: 0.18s;
+	}
+}
+
 /* Each plan takes one of the three colors. */
 .plan-free {
 	--tone: var(--blue);
@@ -922,6 +1195,9 @@ input:focus-visible {
 	border-radius: 8px;
 	color: var(--muted);
 	text-decoration: none;
+	transition:
+		color 0.2s,
+		background-color 0.2s;
 }
 a.side-item:hover {
 	color: var(--text);
@@ -1669,9 +1945,6 @@ a.side-item:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	html {
-		scroll-snap-type: none;
-	}
 	* {
 		transition: none !important;
 	}

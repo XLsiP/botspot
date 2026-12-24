@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { cloudConfigured } from "@/lib/env.ts";
 import { currentUser } from "@/lib/supabase/server.ts";
 import { safeNext } from "@/lib/safeNext.ts";
-import { Mark, Wordmark } from "../Logo";
+import BotLogo from "../BotLogo";
+import { Mark } from "../Logo";
 import { sendSignInLink } from "./actions.ts";
 
 export const metadata: Metadata = { title: "Sign in to BotSpot" };
@@ -17,9 +18,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
 	return (
 		<div className="login">
 			<header className="login-top">
-				<Link href="/" aria-label="BotSpot home">
-					<Wordmark />
-				</Link>
+				<BotLogo href="/" label="BotSpot home" />
 			</header>
 			<main className="login-main">
 				<Mark className="login-mark" />

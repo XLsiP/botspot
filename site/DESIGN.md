@@ -41,7 +41,7 @@ anything wrong is yellow. Dark only.
 ## Layout
 - Landing: left aligned. Headline and buttons, then four full-screen scenes (after spacex.com), one problem
   each: a silent looping animation of the bots, with the title, a sentence and the real report lines over
-  the lower left. Scrolling moves to the next. The page says the scenes are drawn, because reports are text.
+  the lower left. Scrolling moves on to the next. The page says the scenes are drawn, because reports are text.
   (Tried first: raw Output text beside a flat map, then one picture with four buttons.)
 - Scenes: a video loads only when its scene is on screen, phones get their own upright version, every scene
   has a pause button, and reduced motion shows a still picture.
@@ -60,7 +60,12 @@ anything wrong is yellow. Dark only.
 - Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.
 - No stats, quotes, trials or sign-in options we don't have. No eyebrow labels, no all-caps.
 - Pills are for actions and filters; cards 14 px; inputs 12 px; sidebar items 8 px.
-- Motion only answers the visitor, except the four scenes. Off under prefers-reduced-motion.
+- Motion only answers the visitor (scrolling, pointing, clicking), except the four scenes, and never moves
+  or delays words, links or buttons. One thing at a time: install pictures play once each, in turn. Off
+  under prefers-reduced-motion. Alex's limit: fun, but never so much that people can't get to what they want.
+- The bot is what moves: it hops on click (three tricks in turn) or when pointed at, and in the top bar it
+  knocks its name away on the way down the page and types it back on the way up.
+- No scroll snapping. Tried with the scenes; a mouse wheel could get stuck on the first one.
 
 ## Tried before
 A sky-blue hero with Bricolage Grotesque and a light app (2026-12-20). Replaced at Alex's request.
