@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: Bots own their colors; plans and the main color stay out of them
+Plan cards used the same sky, yellow and pink as the bots, which could read as "a different bot per
+plan". Alex wants the bots to keep those colors and the main color to be used for no bot or plan. Plans
+now step from dark to light with no hue, so they fit any main color. Gave up: colorful plan cards, and
+yellow as the main color once Alex picks its replacement.
+
 ## 2026-12-24: The plugin and web runner say BotSpot too
 Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:
 toolbar, Output lines, web runner messages, and the download (`BotSpot.rbxm`). Internal names stay so
@@ -13,8 +19,8 @@ second plugin, so an old `AIPlaytester.rbxm` has to be deleted by hand.
 ## 2026-12-24: The site is BotSpot, dark, with one color per bot
 Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
 Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
-head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots and the
-three plans; lava orange still means findings only. There is no "Continue
+head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots (and,
+until the entry above, the three plans); lava orange still means findings only. There is no "Continue
 with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
 and Bricolage Grotesque.
 

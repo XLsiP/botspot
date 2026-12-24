@@ -22,12 +22,15 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Ground | #101113 | page and sidebar |
 | Panel  | #18191C | the app's inset work area |
 | Raised | #232529 | cards, current item, secondary buttons |
-| Sun    | #FFC928 | the brand: logo, main button, Pro, the goal seeker |
-| Sky    | #7CC8FF | Free, the explorer |
-| Pink   | #FF9CC2 | Studio, the impatient bot |
+| Brand  | #FFC928 | the main color: logo, main button, small accents. Being replaced, see below |
+| Sun    | #FFC928 | the goal seeker bot, nothing else |
+| Sky    | #7CC8FF | the explorer bot, nothing else |
+| Pink   | #FF9CC2 | the impatient bot, nothing else |
 | Lava   | #FF6A3D | findings and destructive actions only (lighter tints for text). Never decoration |
 
-Sky, sun and pink are the three bots; plans borrow the same three. Dark only.
+Sky, sun and pink are the three bots. The main color is never a bot's or a plan's color, so brand moves
+off yellow once Alex picks one; change `--brand`, `app/icon.svg` and `app/apple-icon.png` together.
+Plans have no hue: Free, Pro and Studio step from a dark card to a gray one to a light one. Dark only.
 
 ## Type
 - Figtree for everything: round and geometric like the logo, plain at small sizes.
@@ -37,7 +40,7 @@ Sky, sun and pink are the three bots; plans borrow the same three. Dark only.
 ## Layout
 - Landing: left aligned. Headline, buttons, then the app window with the practice-game map
   overlapping its corner.
-- Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
+- Plan cards: corner tab (only for a real fact), logo, name, price, rule, bullets, pill button, small print.
 - Sign-in: form on the left, art on the right; the art drops out under 900 px.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
   becomes a top bar and games become pills.
