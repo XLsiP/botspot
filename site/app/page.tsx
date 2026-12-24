@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PLANS } from "@/lib/plans.ts";
-import { CHECKS, DOWNLOAD_URL, INSTALL, PERSONAS, RULES } from "./content";
+import { CHECKS, DOWNLOAD_URL, PERSONAS, RULES } from "./content";
+import Install from "./Install";
 import { Mark, Wordmark } from "./Logo";
 import PlanCard from "./PlanCard";
 import Scenes from "./Scenes";
@@ -100,20 +101,7 @@ export default function Home() {
 					</div>
 				</section>
 
-				<section className="section" id="install" aria-labelledby="install-title">
-					<h2 id="install-title">Install in two minutes</h2>
-					<ol className="steps">
-						{INSTALL.map((s, i) => (
-							<li key={s.title}>
-								<span className="step-n" aria-hidden="true">
-									{i + 1}
-								</span>
-								<h3>{s.title}</h3>
-								<p>{s.body}</p>
-							</li>
-						))}
-					</ol>
-				</section>
+				<Install />
 
 				<section className="section" id="pricing" aria-labelledby="pricing-title">
 					<h2 id="pricing-title">Pricing</h2>

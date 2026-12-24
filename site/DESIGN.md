@@ -45,6 +45,10 @@ anything wrong is yellow. Dark only.
   (Tried first: raw Output text beside a flat map, then one picture with four buttons.)
 - Scenes: a video loads only when its scene is on screen, phones get their own upright version, every scene
   has a pause button, and reduced motion shows a still picture.
+- Install: three solid tiles (red, blue, yellow), a huge number, one short sentence or two and a drawn copy of
+  what that step looks like in Studio. The only solid color blocks on the page, because this is the part
+  people must not miss. (Tried first: four small gray columns; Alex skipped them twice.) Tab and button names
+  must match Studio's.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
 - Sign-in: form on the left, art on the right; the art drops out under 900 px.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar

@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: Install is three solid color tiles with drawn Studio pictures
+Alex skipped the four gray columns twice. Restart and Run bots are now one step, and each tile draws what
+Studio shows (tab order from Alex's own Studio, button names from the plugin's code). "View > Output" became
+"Window > Output", because Studio moved it (create.roblox.com/docs/studio/output). Drawn in HTML, not
+screenshots, so it stays sharp and reads on phones. Gave up: it needs updating if Studio's tabs change.
+
 ## 2026-12-24: The homepage problems are full-screen animations
 Alex asked for spacex.com's style: a new full-screen video for each thing as you scroll. The four scenes are
 three.js animations rendered to small H.264 files (under 1 MB each) instead of live 3D, so phones only

@@ -82,19 +82,16 @@ export const PERSONAS: { name: string; body: string }[] = [
 	},
 ];
 
+// One entry per tile in Install.tsx, which draws a picture for each, in this order.
 export const INSTALL: { title: string; body: string }[] = [
-	{ title: "Download the plugin", body: "One file, BotSpot.rbxm." },
+	{ title: "Get the plugin", body: "It's one small file, BotSpot.rbxm." },
 	{
-		title: "Put it in your Plugins folder",
-		body: "In Roblox Studio, open the Plugins tab, click Plugins Folder, and drop the file in.",
+		title: "Drop it in your Plugins folder",
+		body: "In Roblox Studio, open the Plugins tab and click Plugins Folder. Put the file in the folder that opens.",
 	},
 	{
-		title: "Restart Studio and open your place",
-		body: "Look for the BotSpot button in the Plugins tab. Open View > Output too.",
-	},
-	{
-		title: "Click Run bots",
-		body: "Bots play each persona in your normal Play window, a few minutes in total. The report prints in Output.",
+		title: "Restart Studio and click Run bots",
+		body: "Open your game, then find Run bots in the Plugins tab. The bots play for a few minutes and the report prints in the Output window. Can't see it? Choose Window\u00a0>\u00a0Output.",
 	},
 ];
 

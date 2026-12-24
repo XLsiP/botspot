@@ -16,6 +16,7 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
 - Settings is three sections (Plan, Upload keys, Team), each a card with rows, not loose forms.
 - Users see "BotSpot" everywhere: site, plugin toolbar, Output lines, web runner, download file name.
 - The landing page shows four problems as full-screen looping animations, each with the report lines it came from.
+- Install is three color tiles, each with a picture of that step in Studio and the download button in the first.
 - Scene videos load only when on screen, can be paused, and stay a still picture under reduced motion.
 - Red, blue, yellow and grays on the whole site. In the interface red never marks a problem; yellow does.
 - Report lines on the landing page match what the plugin prints. Text from games is still rendered as text.
@@ -25,12 +26,13 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
 ## Playtest checks
 In Studio: delete `AIPlaytester.rbxm` from the Plugins folder, run
 `rojo build plugin.project.json --plugin BotSpot.rbxm`, restart Studio.
+- The Plugins tab has the Plugins Folder button, and Run bots and Upload report look like the pictures in "Install in two minutes".
 - Plugins tab -> one toolbar called BotSpot, no AI Playtester.
 - Open the practice game, click Run bots -> Output lines start with `[BotSpot]`.
 - Click Upload report -> the panel opens. Paste the key again if the box is empty.
 
 Alex checks in a browser (`cd site && npm install && npm run dev`):
-- http://localhost:3000 -> the new landing page; pointing at a report line lights up the map.
+- http://localhost:3000 -> the new landing page; each of the four scenes plays when it fills the screen.
 - `/login` -> the split sign-in screen; the emailed link still signs you in.
 - `/dashboard` -> sidebar and report list; open a report, filter by a game, open Settings.
 
