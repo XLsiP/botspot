@@ -34,6 +34,7 @@ local MAX_EVENTS_PER_BOT = 500
 local MAX_ERRORS = 100
 local ALLOWED_KINDS = {
 	targets = true,
+	far = true,
 	reached = true,
 	unreachable = true,
 	hazard = true,
@@ -81,6 +82,7 @@ local report = {
 	errors = {}, -- server and client errors, one list; client ones carry the bot's id
 }
 local uiSeen = {}
+local farOpen: { [string]: boolean } = {} -- far targets some bot found a path to
 local serverErrors = 0
 local clientErrors = {} -- [bot record] = errors kept, capped per bot
 
@@ -255,7 +257,23 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 	if kind == "targets" then
 		for _, target in (if type(data.list) == "table" then data.list else {}) do
 			if type(target) == "table" and type(target.name) == "string" then
-				report.targets[target.name] = { kind = target.kind, pos = target.pos }
+				if not report.targets[target.name] then
+					report.targets[target.name] = { kind = target.kind, pos = target.pos }
+				end
+			end
+		end
+		return
+	elseif kind == "far" then
+		-- A path found once, by any bot, outweighs every "no path".
+		for _, name in (if type(data.open) == "table" then data.open else {}) do
+			if type(name) == "string" and report.targets[name] then
+				farOpen[name] = true
+				report.targets[name].far = nil
+			end
+		end
+		for _, name in (if type(data.closed) == "table" then data.closed else {}) do
+			if type(name) == "string" and report.targets[name] and not farOpen[name] then
+				report.targets[name].far = true
 			end
 		end
 		return

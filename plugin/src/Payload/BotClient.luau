@@ -48,6 +48,10 @@ local MIN_DETOUR_DISTANCE = 15 -- studs; closer targets don't get a detour ratio
 local APPROACH_RADIUS = 5 -- studs; spots beside a target to try when the target itself is inside a part
 local HAZARD_RADIUS = 12
 local MAX_FAILURES = 2
+-- Targets farther than this from spawn are only walked to once a walking path to them is found. Without
+-- one they are usually a later area (another island or world), so the bot doesn't run at them off an edge.
+local FAR_DISTANCE = 500 -- studs
+local FAR_CHECK_SECONDS = 20 -- how long a run waits for the first look at far targets before ending without them
 
 local rng = Random.new()
 local started = os.clock()
@@ -63,6 +67,12 @@ local failures: { [string]: number } = {}
 local hazards: { [string]: boolean } = {}
 local sentTargets: { [string]: boolean } = {}
 local knownTargets = {}
+-- The key each target got when first seen. An enemy that walks around stays one target. Not a weak
+-- table: Roblox drops weak Instance keys while the instance still exists (seen in Studio, 2026-12-24).
+local keyOf: { [Instance]: string } = {}
+local farAccess: { [string]: string } = {} -- "open" (a path was found) or "closed" (none); nil = not checked
+local farPending = false -- true until the first look at far targets is done
+local phaseId = 0
 
 local function send(kind: string, data)
 	remote:FireServer(kind, data or {})
@@ -221,8 +231,13 @@ local function scanTargets()
 		end
 		if kind and part and not belongsToPlayer(part) then
 			local p = part.Position
+			local key = keyOf[d]
+			if not key then
+				key = string.format("%s @ %d,%d", label, math.floor(p.X), math.floor(p.Z))
+				keyOf[d] = key
+			end
 			table.insert(list, {
-				key = string.format("%s @ %d,%d", label, math.floor(p.X), math.floor(p.Z)),
+				key = key,
 				kind = kind,
 				part = part,
 				position = p,
@@ -233,6 +248,12 @@ local function scanTargets()
 	return list
 end
 
+local spawnPosition: Vector3? = nil
+
+local function farFromSpawn(target): boolean
+	return spawnPosition ~= nil and (target.position - spawnPosition).Magnitude > FAR_DISTANCE
+end
+
 local function chooseTarget(targets, root: BasePart)
 	local best, bestScore = nil, math.huge
 	for _, target in targets do
@@ -240,6 +261,9 @@ local function chooseTarget(targets, root: BasePart)
 			continue
 		end
 		local distance = (target.position - root.Position).Magnitude
+		if distance > FAR_DISTANCE and farFromSpawn(target) and farAccess[target.key] ~= "open" then
+			continue
+		end
 		if persona == "impatient" and distance > IMPATIENT_RANGE then
 			continue
 		end
@@ -317,13 +341,49 @@ end
 -- How hard a target is to get to for a new player: the walking path from where the bot first
 -- spawned, divided by the straight line. Measured from spawn, not from the bot's last stop, so a
 -- detour out of one building isn't blamed on the next target.
-local spawnPosition: Vector3? = nil
 local function detourFromSpawn(goal: Vector3): number?
 	if not spawnPosition then
 		return nil
 	end
 	local path = computePath(spawnPosition, goal)
 	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
+end
+
+-- Looks for a walking path from spawn to every far target, nearest first, and tells the server which
+-- have none. Runs beside the bot, because each look takes a moment.
+local function checkFarTargets(id: number)
+	local deadline = os.clock() + FAR_CHECK_SECONDS
+	while running and phaseId == id do
+		local from = spawnPosition
+		local unchecked = {}
+		for _, target in knownTargets do
+			if from and farAccess[target.key] == nil and farFromSpawn(target) then
+				table.insert(unchecked, target)
+			end
+		end
+		table.sort(unchecked, function(a, b): boolean
+			return (a.position - from).Magnitude < (b.position - from).Magnitude
+		end)
+		local open, closed = {}, {}
+		for _, target in unchecked do
+			local path = computePath(from :: Vector3, target.position)
+			if not running or phaseId ~= id then
+				return
+			end
+			farAccess[target.key] = if path then "open" else "closed"
+			table.insert(if path then open else closed, target.key)
+			if os.clock() > deadline then
+				farPending = false
+			end
+		end
+		if #open + #closed > 0 then
+			send("far", { open = open, closed = closed })
+		end
+		if #knownTargets > 0 then
+			farPending = false
+		end
+		task.wait(1)
+	end
 end
 
 local walkToInner: (Vector3, number) -> (boolean, string)
@@ -357,6 +417,9 @@ end
 -- A real jump. Setting Humanoid.Jump alone does nothing here: Roblox's control script resets it
 -- every frame (seen in Studio on 2026-12-19). Changing state is what the jump button does.
 local function jump(humanoid: Humanoid)
+	if humanoid.FloorMaterial == Enum.Material.Air then
+		return -- a player can't jump off nothing; without this the bot climbs into the sky
+	end
 	humanoid.Jump = true
 	pcall(function()
 		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
@@ -657,6 +720,9 @@ local function playPhase()
 	if not spawnPosition then
 		send("note", { message = "spawn point unknown: no detour measured this run" })
 	end
+	phaseId += 1
+	farPending = spawnPosition ~= nil
+	task.spawn(checkFarTargets, phaseId)
 	task.delay(5, checkUi)
 	task.delay(30, function()
 		if running then
@@ -702,7 +768,12 @@ local function playPhase()
 		end
 
 		local target = chooseTarget(knownTargets, root)
-		if persona == "explorer" and target == nil and os.clock() - lastReached > EXPLORER_DONE_SECONDS then
+		if
+			persona == "explorer"
+			and target == nil
+			and not farPending
+			and os.clock() - lastReached > EXPLORER_DONE_SECONDS
+		then
 			-- Tried every target and wandering stopped finding new places: done, don't burn the clock.
 			finish("nothing_left_to_try")
 			break
@@ -741,6 +812,8 @@ local function playPhase()
 					})
 				end
 			end
+		elseif persona == "goal_seeker" and farPending then
+			task.wait(0.3) -- a far target may still turn out to be walkable
 		elseif persona ~= "explorer" then
 			finish("nothing_left_to_try")
 			break
@@ -762,6 +835,7 @@ local function resetPhase()
 	reached = {}
 	failures = {}
 	hazards = {}
+	farAccess = {}
 	spawnPosition = nil
 	running = true
 end

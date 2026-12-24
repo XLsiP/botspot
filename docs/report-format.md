@@ -114,6 +114,11 @@ Written by `BotServer.luau`; `EndTest` returns it as one JSON string and the plu
 }
 ```
 
+`targets[name].far` is `true` when the target is over 500 studs from spawn and no bot found a walking
+path to it (left out otherwise). A target's name holds the place it was first seen; a character that
+walks around keeps it. In multi mode each bot names targets itself, so a moving character can have one
+name per bot.
+
 Roblox-only event kinds: `unreachable`, `hazard`, `stat` (`name`, `value`). A Roblox `reached`
 event also has `via` and `detour`: the walking path's length from spawn to the target divided by
 the straight-line distance, both flat (x, z), left out when the bot walked straight at it or the
@@ -125,7 +130,11 @@ In solo mode one player plays each persona in turn in one Play window; each `bot
 If the report can't be encoded, the server sends `{ version, platform, endReason: "aborted",
 aborted: "<why>" }` instead.
 
-Roblox-only summary lines: stat changes, "Hard to find", "Gave up spots", hidden errors from
+Four or more `npc` targets with the same label print as one entry, `<label> (several)`, in the "Never
+reached" and "Reached" lines. A bot reached it if it reached any of them.
+
+Roblox-only summary lines: `Far away, no walking path found (...)` (targets with `far` that no bot
+reached; first 5, then `and N more`; a fact, not a problem), stat changes, "Hard to find", "Gave up spots", hidden errors from
 Roblox's own scripts (chat, camera, controls; still a problem, since a developer's own fork of
 PlayerModule can match), and `Try more bots or a longer time limit.` after
 "No problems found."

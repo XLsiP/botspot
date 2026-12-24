@@ -265,6 +265,32 @@ local function errorLines(messages: { string }): ({ string }, number)
 	return out, #order
 end
 
+-- This many characters with one name (a camp of enemies) print as one entry.
+local CROWD_SIZE = 4
+local MAX_FAR_NAMES = 5
+
+-- What each target is called in the summary. A crowd of same-named characters shares one entry: they
+-- walk around and respawn, so listing each by where it was first seen helps nobody.
+local function targetLabels(targets: { [string]: any }): { [string]: string }
+	local crowd: { [string]: number } = {}
+	local baseOf: { [string]: string } = {}
+	for key, target in targets do
+		if type(key) == "string" and type(target) == "table" and target.kind == "npc" then
+			local base = string.match(key, "^(.*) @ %-?%d+,%-?%d+$")
+			if base then
+				baseOf[key] = base
+				crowd[base] = (crowd[base] or 0) + 1
+			end
+		end
+	end
+	local labels: { [string]: string } = {}
+	for key in targets do
+		local base = baseOf[key]
+		labels[key] = if base and crowd[base] >= CROWD_SIZE then base .. " (several)" else key
+	end
+	return labels
+end
+
 -- Bots whose run ended badly: a problem even when no other line says so.
 local BAD_END = { gave_up = true, crashed = true, page_closed = true, left = true }
 
@@ -347,14 +373,33 @@ function Summary.build(report: any): { string }
 	local targets: { [string]: any } = if type(report.targets) == "table" then report.targets else {}
 	local never: { string } = {}
 	local some: { string } = {}
-	for _, name in sortedKeys(targets) do
+	local far: { string } = {}
+	local entryOf = if roblox then targetLabels(targets) else {}
+	local members: { [string]: { string } } = {}
+	for _, key in sortedKeys(targets) do
+		local label = entryOf[key] or key
+		members[label] = members[label] or {}
+		table.insert(members[label], key)
+	end
+	for _, name in sortedKeys(members) do
 		local reachedBy = 0
 		for _, bot in bots do
-			if type(bot.reached) == "table" and bot.reached[name] ~= nil then
-				reachedBy += 1
+			for _, key in members[name] do
+				if type(bot.reached) == "table" and bot.reached[key] ~= nil then
+					reachedBy += 1
+					break
+				end
 			end
 		end
-		if reachedBy == 0 then
+		local allFar = roblox
+		for _, key in members[name] do
+			if type(targets[key]) ~= "table" or targets[key].far ~= true then
+				allFar = false
+			end
+		end
+		if reachedBy == 0 and allFar then
+			table.insert(far, name)
+		elseif reachedBy == 0 then
 			table.insert(never, name)
 		elseif reachedBy < botCount then
 			table.insert(some, string.format("%s (%d/%d)", clip(name, 80), reachedBy, botCount))
@@ -370,6 +415,22 @@ function Summary.build(report: any): { string }
 		addProblem(
 			(if solo then "  Reached in only some runs: " else "  Reached by only some bots: ")
 				.. table.concat(some, "; ")
+		)
+	end
+
+	-- Not a problem by itself: a new player often can't get to later areas. Never hidden either, in case
+	-- the way there is broken.
+	if #far > 0 then
+		local shown = {}
+		for i = 1, math.min(MAX_FAR_NAMES, #far) do
+			table.insert(shown, clip(far[i], 80))
+		end
+		if #far > MAX_FAR_NAMES then
+			table.insert(shown, string.format("and %d more", #far - MAX_FAR_NAMES))
+		end
+		add(
+			"  Far away, no walking path found (fine if locked at the start, otherwise check the way there): "
+				.. table.concat(shown, "; ")
 		)
 	end
 
