@@ -59,6 +59,9 @@ anything wrong is yellow. Dark only.
   "motion only answers the visitor", at Alex's request.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
   becomes a top bar and games become pills.
+- Report page: the verdict in one sentence, the AI card, then numbered findings (yellow F1, F2) in two groups,
+  "Fix these first" and "Worth a look". The printed lines are folded away at the end. (Before: only the raw
+  Output text, which Alex found hard to read.)
 - Settings: each section says what it is on the left and does it in one raised card on the right.
   People and keys are rows, never tables. (First try was one long column of loose forms; Alex disliked it.)
 

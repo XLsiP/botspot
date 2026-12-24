@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon } from "../../icons";
 import { Mark } from "../../Logo";
 import { createClient } from "@/lib/supabase/server.ts";
+import { readable } from "@/lib/readable.ts";
 import { gameNames, requireWorkspace } from "@/lib/workspaces.ts";
 
 const PAGE = 50;
@@ -98,7 +99,7 @@ export default async function Reports({
 							<Link href={`/w/${ws}/reports/${r.id}`}>
 								<Icon name="reports" />
 								<span className="report-game clip">{r.game}</span>
-								<span className="report-first clip">{r.summary[1] ?? r.summary[0]}</span>
+								<span className="report-first clip">{readable(r.summary, r.game).verdict}</span>
 								<span className="report-meta">
 									{r.platform === "roblox" ? "Roblox" : "Web"}
 									{r.bot_count != null ? `, ${r.bot_count} ${r.bot_count === 1 ? "bot" : "bots"}` : ""}

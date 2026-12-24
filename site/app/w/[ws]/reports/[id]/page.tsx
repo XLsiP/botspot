@@ -3,7 +3,9 @@ import { notFound } from "next/navigation";
 import { Icon } from "../../../../icons";
 import { createClient } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
+import { readable } from "@/lib/readable.ts";
 import { deleteReport } from "../../settings/actions.ts";
+import ReportView from "./ReportView.tsx";
 
 export default async function ReportPage({ params }: { params: Promise<{ ws: string; id: string }> }) {
 	const { ws, id } = await params;
@@ -53,21 +55,11 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 					{r.format_version != null ? <li>Format v{r.format_version}</li> : null}
 				</ul>
 
-				{/* Lines are exactly what the plugin printed. Rendered as text: they contain game data. */}
-				<div className="output">
-					<div className="output-bar">Output</div>
-					<ul>
-						{summary.map((line, i) => (
-							<li key={i} style={{ whiteSpace: "pre-wrap" }}>
-								{line}
-							</li>
-						))}
-					</ul>
-				</div>
+				<ReportView report={readable(summary, r.game)} lines={summary} />
 
 				<div className="actions">
 					<a className="button secondary small" href={`/w/${ws}/reports/${r.id}/raw`}>
-						Download raw report (JSON)
+						Download full data (JSON)
 					</a>
 					<form action={deleteReport}>
 						<input type="hidden" name="ws" value={ws} />

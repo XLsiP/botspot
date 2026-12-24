@@ -1,6 +1,6 @@
 # Ship 018: Big-game fixes
 
-Status: in-progress
+Status: done
 
 ## Goal
 A run on a large game gives a report a person can read, with no made-up walking in the sky.
