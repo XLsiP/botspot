@@ -292,7 +292,7 @@ function Summary.build(report: any): { string }
 
 	add(
 		string.format(
-			"[AI Playtester] %s, %s s (limit %s s), ended: %s",
+			"[BotSpot] %s, %s s (limit %s s), ended: %s",
 			if solo then "1 bot, " .. plural(botCount, "run") .. " (one window)" else plural(botCount, "bot"),
 			whole(report.duration),
 			whole(report.timeLimit),

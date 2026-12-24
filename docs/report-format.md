@@ -71,7 +71,7 @@ change in one summary fails the other's tests until both match.
 
 | Line | When |
 | --- | --- |
-| `[AI Playtester] 1 bot, 3 runs (one window), 92 s (limit 270 s), ended: all_bots_done` | always (multi: `3 bots, ...`) |
+| `[BotSpot] 1 bot, 3 runs (one window), 92 s (limit 270 s), ended: all_bots_done` | always (multi: `3 bots, ...`) |
 | `  Game: <game>` | `game` is set |
 | `  Run stopped early: <aborted>. This report is incomplete.` | `aborted` is set, or `endReason` is `aborted` (`no reason given`) |
 | `  No bot played, so there is nothing to report on.` | `bots` is empty |

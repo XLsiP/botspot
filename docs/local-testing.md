@@ -43,9 +43,9 @@ the migration with `supabase db reset`. Then continue from step 2 above.
 
 ## Uploading
 
-**Studio:** run bots, then Plugins > AI Playtester > **Upload report**. Site
+**Studio:** run bots, then Plugins > BotSpot > **Upload report**. Site
 `http://localhost:3000`, paste the key, **Upload last report**. The first time, Studio asks whether
-the plugin may talk to `localhost`: allow it. Output shows `[AI Playtester] Uploaded: <link>`.
+the plugin may talk to `localhost`: allow it. Output shows `[BotSpot] Uploaded: <link>`.
 
 **Terminal:**
 

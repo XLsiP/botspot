@@ -1,4 +1,4 @@
--- AI Playtester, server side.
+-- BotSpot, server side.
 -- The plugin copies this source into a Script in ServerScriptService for one test and removes it after.
 -- It assigns each bot a persona, records what happens, and hands the report back with EndTest.
 -- It does nothing unless the test was started by the plugin.

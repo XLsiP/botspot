@@ -2,6 +2,78 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: Sign-in is one centered column, no side picture
+Alex was tired of the bots-on-blocks picture and suggested Meta Muse's page over Replit's. The bot
+peeks in from the edges of the screen, then settles in the middle of the headline, like Muse's
+character, for ten slow seconds, vanishes and starts over. A first version walked along the
+email field as you typed; Alex found that constant movement annoying. The email you typed also stays put after an
+error (it used to be cleared). Gave up: the half-page of art.
+
+## 2026-12-24: The bot is the animation, and the page never snaps
+Alex wanted a playful logo and top bar (ElevenLabs retypes its logo) and lively install steps, without so
+much motion that people can't reach what they came for. So the bot does the moving: it hops across the
+letters of its own name on scroll, does tricks on click, and acts out each install step (on scroll, and again on hover or tap). It's plain
+CSS and the browser's own animation API, no new package. Testing also showed that the scenes' scroll
+snapping could hold a mouse wheel on the first scene, so snapping is gone. Gave up: scenes lining up with
+the screen by themselves.
+
+## 2026-12-24: Install is three solid color tiles with drawn Studio pictures
+Alex skipped the four gray columns twice. Restart and Run bots are now one step, and each tile draws what
+Studio shows (tab order from Alex's own Studio, button names from the plugin's code). "View > Output" became
+"Window > Output", because Studio moved it (create.roblox.com/docs/studio/output). Drawn in HTML, not
+screenshots, so it stays sharp and reads on phones. Gave up: it needs updating if Studio's tabs change.
+
+## 2026-12-24: The homepage problems are full-screen animations
+Alex asked for spacex.com's style: a new full-screen video for each thing as you scroll. The four scenes are
+three.js animations rendered to small H.264 files (under 1 MB each) instead of live 3D, so phones only
+decode video and the site needs no new package. The scene sources are in the project files, not the repo.
+Gave up: seeing all four problems at once.
+
+## 2026-12-24: Red, blue and yellow
+Alex turned down the soft blue, sand and cream set below and asked for plain red, blue and yellow with the
+best shades. The bots and the plans are each blue, yellow and red, and yellow marks problems so the red
+never means an error. This drops the rule that the main color belongs to no bot or plan.
+
+## 2026-12-24: Red plus three soft colors, shared by bots and plans
+Alex found separate colors for bots, plans and problems too colorful and hard on the eyes, and asked for
+only three more colors that suit the red. Dusty blue, sand and cream now cover both the bots and the
+plans, and sand also marks problems. The 3D art uses the same set over grays. This replaces the earlier
+rule that bots and plans never share a color; the main color still belongs to neither. Gave up: telling a
+plan from a bot by color alone, so each always has its name beside it.
+
+## 2026-12-24: The main color is red, and red never means "error"
+Alex picked a YouTube-style red (#FF0033) for the logo and theme. A bug-finding tool also has errors to
+show, so red is kept to the logo and main buttons, and problems are orange. Buttons use a slightly deeper
+red so white text is readable. The Studio plan moved from pastel red to cream so it can't be mistaken for
+the main color; the three bots keep blue, yellow and pink. Gave up: yellow as the brand color.
+
+## 2026-12-24: The homepage shows problems as 3D pictures, not the raw report
+Alex found the Output text and flat map ugly. Each picture is one problem from the practice game with the
+same bots as the rest of the site, and the exact report lines sit under it, so nothing is claimed that
+`Summary.luau` doesn't print. The page says the pictures are drawn and your own report is text. Gave up:
+showing the whole report on the homepage.
+
+## 2026-12-24: The main color, the bots and the plans never share a color
+Plan cards used the bots' colors, which could read as "a different bot per plan". Alex picked mint,
+violet and pastel red for Free, Pro and Studio (Studio is cream since the entry above), with the rule
+that the main color belongs to no bot or plan.
+
+## 2026-12-24: The plugin and web runner say BotSpot too
+Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:
+toolbar, Output lines, web runner messages, and the download (`BotSpot.rbxm`). Internal names stay so
+nothing saved breaks: the repo, `PlaytesterReports`, `__Playtester*`, the `AIPlaytesterUpload` panel id,
+saved settings, `PLAYTESTER_KEY` and `apt_` keys. Reports uploaded earlier keep their old first line,
+because the site shows lines as sent. Gave up: a silent upgrade. Studio treats the new file name as a
+second plugin, so an old `AIPlaytester.rbxm` has to be deleted by hand.
+
+## 2026-12-24: The site is BotSpot, dark, with one color per bot
+Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
+Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
+head with two eyes. Yellow was the brand (now red); sky, yellow and pink belong to the three bots (and,
+until the entries above, the three plans); lava orange still means findings only. There is no "Continue
+with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
+and Bricolage Grotesque.
+
 ## 2026-12-21: One report shape (version 5) for every platform, checked by shared cases
 Roblox v4 and web v1 meant the same things under different keys and wording. Version 5 is one core
 (bots, targets, errors with `kind`, `ui` as a list, shared event kinds) plus a few platform-only

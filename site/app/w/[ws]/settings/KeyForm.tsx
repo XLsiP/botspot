@@ -8,16 +8,20 @@ export default function KeyForm({ ws }: { ws: string }) {
 	const [copied, setCopied] = useState(false);
 
 	return (
-		<div>
-			<form action={action} className="inline-form">
+		<>
+			<form action={action} className="card-form">
 				<input type="hidden" name="ws" value={ws} />
-				<label htmlFor="key-name">Key name</label>
-				<input id="key-name" name="name" placeholder="My laptop" maxLength={60} />
+				<label htmlFor="key-name">New key</label>
+				<input id="key-name" name="name" placeholder="Name, such as My laptop" maxLength={60} />
 				<button type="submit" className="button small" disabled={pending}>
 					{pending ? "Creating…" : "Create key"}
 				</button>
 			</form>
-			{state.error ? <p className="form-error">{state.error}</p> : null}
+			{state.error ? (
+				<p className="form-error" role="alert">
+					{state.error}
+				</p>
+			) : null}
 			{state.key ? (
 				<div className="new-key" role="status">
 					<p>Copy this key now. It won&apos;t be shown again.</p>
@@ -38,6 +42,6 @@ export default function KeyForm({ ws }: { ws: string }) {
 					</button>
 				</div>
 			) : null}
-		</div>
+		</>
 	);
 }

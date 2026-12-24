@@ -1,55 +1,77 @@
-# Landing page design plan
+# Site design plan
 
-Written before the code, per `.claude/skills/frontend-design/SKILL.md`. Change this file first when
-the look changes, so the next pass knows what was tried.
+Per `.claude/skills/frontend-design/SKILL.md`. Change this file first when the look changes, so the
+next pass knows what was tried. Tokens live at the top of `app/globals.css`.
 
 ## Subject, audience, job
-- Subject: bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
-- Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding"
-  with AI. They know Studio's Output window and the Plugins tab, not QA jargon.
-- Job: understand it in ten seconds, trust it (it runs only on their own place), download it.
+- Subject: BotSpot, bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
+- Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding" with AI.
+- Job: understand it in ten seconds, trust it, download it. Signed in: find a report fast.
+
+## References (Alex, 2026-12-24)
+Spotify Premium for plan cards, Replit and Meta Muse for sign-in, Linear for the app and the hero.
+We take their structure, never their logos, photos or copy.
 
 ## The one memorable thing
-A top-down map of the practice game next to the real Output text the plugin prints for it. Hover
-or tap a report line and its spot lights up on the map (the lava, the chest, the shop's back door).
-Everything else on the page stays quiet.
+The bot. The logo is a capital B turned on its side: two bumps make a head, the two holes make eyes
+looking off to one side. The same head sits on the bots in the rendered art. Everything else is quiet.
 
-## Color (from a Roblox place, not from a SaaS kit)
-| Name     | Hex     | Use |
-| ---      | ---     | --- |
-| Sky      | #CDE7F7 | hero background, the default Roblox sky |
-| Ink      | #15243B | text, Output window background |
-| Grass    | #5E9E57 | map ground |
-| Lava     | #F2552C | findings only: deaths, errors, problems. Never decoration |
-| Path     | #2A5FE8 | bot paths, links, the download button |
-| Paper    | #FBFCFD | page background below the hero |
+## Color
+| Name   | Hex     | Use |
+| ---    | ---     | --- |
+| Ground | #101113 | page and sidebar |
+| Panel  | #18191C | the app's inset work area |
+| Raised | #232529 | cards, current item, secondary buttons |
+| Brand  | #FF0033 | the main color: the logo and nothing else at full strength |
+| Fill   | #E6002E | main buttons and solid tiles, always with white text (4.8:1) |
+| Blue   | #4A90FF | explorer bot, Free plan |
+| Yellow | #FFCB3D | goal seeker bot, Pro plan, and problems: report lines, errors, destructive links |
+
+Red, blue, yellow and grays, nothing else, including in the 3D art. Red is also the impatient bot and the
+Studio plan. (Tried first: a different bright color for every bot, plan and problem, which was too much;
+then dusty blue, sand and cream, which Alex said don't suit the red.) Red usually means "error", so in the
+interface it never does: step numbers, icons, bullets, notices and focus rings stay white or gray, and
+anything wrong is yellow. Dark only.
 
 ## Type
-- Bricolage Grotesque (variable, optical sizes) for everything: chunky and a bit toy-like at display
-  sizes, plain at body sizes. One family on purpose.
-- JetBrains Mono only inside the Output window, because that text is literally console output.
-- Scale (1.25): 15 / 18 / 22 / 28 / 35 / 44 / 56 px. Body 18 px, line-height 1.55, max 68ch.
+- Figtree for everything: round and geometric like the logo, plain at small sizes.
+- JetBrains Mono only for report text and commands, because that text is literally console output.
+- Scale: 13 / 15 / 17 / 21 / 28 / 40 / 64 px. Marketing pages set 17, the app sets 15.
 
 ## Layout
-Left aligned throughout.
-```
-[ wordmark                           GitHub  Download ]
-[ headline (2 lines)          |  map  |  Output text  ]
-[ sub + Download + note       |       |               ]
--------------------------------------------------------
-[ What the bots check: 5 rows, each "finding -> the Output line" ]
-[ Three personas: plain sentences, side by side on desktop ]
-[ Install: 4 real steps, numbered because they are a sequence ]
-[ Rules we keep: short list ]
-[ footer ]
-```
+- Landing: left aligned. Headline and buttons, then four full-screen scenes (after spacex.com), one problem
+  each: a silent looping animation of the bots, with the title, a sentence and the real report lines over
+  the lower left. Scrolling moves on to the next. The page says the scenes are drawn, because reports are text.
+  (Tried first: raw Output text beside a flat map, then one picture with four buttons.)
+- Scenes: a video loads only when its scene is on screen, phones get their own upright version, every scene
+  has a pause button, and reduced motion shows a still picture.
+- Install: three solid tiles (red, blue, yellow), a huge number, one short sentence or two and a drawn copy of
+  what that step looks like in Studio. The only solid color blocks on the page, because this is the part
+  people must not miss. (Tried first: four small gray columns; Alex skipped them twice.) Tab and button names
+  must match Studio's.
+- Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
+- Sign-in: one centered column on plain dark, after Meta Muse: logo on top, a big headline with the bot in the
+  line ("Bots [bot] test your game first"), one field, its note, one button. The bot peeks in from the left edge, then the
+  bottom right corner, then pops up in its place. For ten slow seconds it leans left, leans right and ducks,
+  then it flattens into a red line (a blank to fill in while it's away) and the whole act starts over. It
+  looks down at the field, bobs while the link is sent and shakes its head at an error. The words never move,
+  it never goes near the field, and the form works from the first moment. This loop is the one exception to
+  "motion only answers the visitor", at Alex's request.
+- App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
+  becomes a top bar and games become pills.
+- Settings: each section says what it is on the left and does it in one raised card on the right.
+  People and keys are rows, never tables. (First try was one long column of loose forms; Alex disliked it.)
 
 ## Principles
-- Every report line on the page is copied from what `Summary.luau` prints for the practice game.
-- No stats, logos or quotes we don't have. No eyebrow labels, no all-caps, no card grid with shadows.
-- Motion only answers the visitor (hovering a report line). Off under prefers-reduced-motion.
-- Corners: map and Output window 14 px (Roblox UI feel); buttons 10 px; nothing else is rounded.
+- Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.
+- No stats, quotes, trials or sign-in options we don't have. No eyebrow labels, no all-caps.
+- Pills are for actions and filters; cards 14 px; inputs 12 px; sidebar items 8 px.
+- Motion only answers the visitor (scrolling, pointing, clicking), except the four scenes, and never moves
+  or delays words, links or buttons. One thing at a time: install pictures play in turn on scroll, and again on hover or tap. Off
+  under prefers-reduced-motion. Alex's limit: fun, but never so much that people can't get to what they want.
+- The bot is what moves: it hops on click (three tricks in turn) or when pointed at, and in the top bar it
+  knocks its name away on the way down the page and types it back on the way up.
+- No scroll snapping. Tried with the scenes; a mouse wheel could get stuck on the first one.
 
-## Reviewed against the default
-First draft was a dark hero with one bright accent and a card grid of features. That is the generic
-default (trait 2 and 4 in the skill), so it became the sky hero plus the live map and plain rows.
+## Tried before
+A sky-blue hero with Bricolage Grotesque and a light app (2026-12-20). Replaced at Alex's request.

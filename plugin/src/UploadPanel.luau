@@ -13,7 +13,7 @@ local Upload = require(script.Parent.Upload)
 local SETTING_KEY = "UploadKey"
 local SETTING_SITE = "UploadSite"
 local MAX_BODY_BYTES = 2_000_000
-local PREFIX = "[AI Playtester] "
+local PREFIX = "[BotSpot] "
 
 local UploadPanel = {}
 

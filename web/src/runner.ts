@@ -169,7 +169,7 @@ export async function run(opts: RunOptions): Promise<WebReport> {
 		let controls: Controls | null = null;
 		for (let i = 0; i < opts.personas.length; i++) {
 			const persona = opts.personas[i];
-			opts.log(`[AI Playtester] Run ${i + 1} of ${opts.personas.length}: ${persona}`);
+			opts.log(`[BotSpot] Run ${i + 1} of ${opts.personas.length}: ${persona}`);
 			const result = await playOne(browser, eye, opts, persona, i, started, report, addUi, fpsSamples, controls);
 			controls = result.controls;
 			report.bots.push(result.run);

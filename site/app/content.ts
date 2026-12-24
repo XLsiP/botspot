@@ -1,43 +1,42 @@
 // Everything the page says about the product lives here, so copy edits don't touch layout code.
-// REPORT lines are copied from what plugin/src/Summary.luau prints for the practice game
+// Report lines are copied from what plugin/src/Summary.luau prints for the practice game
 // (tests/PracticeRun.spec.luau). Don't add a line Summary can't print.
 
-export const DOWNLOAD_URL = "/AIPlaytester.rbxm";
+export const DOWNLOAD_URL = "/BotSpot.rbxm";
 export const REPO_URL = "https://github.com/XLsiP/ai-playtester";
 
-export type FindingId = "chest" | "shop" | "death" | "gaveup" | "error" | "ui" | "coins";
-
-export type ReportLine = { text: string; finding?: FindingId; indent?: number; dim?: boolean };
-
-export const REPORT: ReportLine[] = [
-	{ text: "[AI Playtester] 4 bots, 125 s (limit 180 s), ended: all_bots_done" },
-	{ text: "(one line per bot, trimmed here)", indent: 1, dim: true },
-	{ text: "Stat Coins: changed for 4 of 4 bots: 4 up (+5)", indent: 1, finding: "coins" },
-	{ text: "Never reached by any bot: Bonus Chest @ 0,89", indent: 1, finding: "chest" },
+// The homepage's full-screen scenes (public/video/<id>.mp4, public/art/scene-<id>.webp, each with a -tall version). Titles and bodies put the report lines in plain
+// words; they can't say more than the lines do.
+export const FOUND: { id: string; title: string; body: string; lines: string[]; alt: string }[] = [
 	{
-		text: "Hard to find (walk much longer than a straight line): Shop @ 35,-33 (1.5x, 4 bots)",
-		indent: 1,
-		finding: "shop",
+		id: "lava",
+		title: "A jump nobody makes",
+		body: "Four deaths at one lava gap, and no bot reached the chest.",
+		lines: ["Death spots (x, z): near (8, 72) x4", "Never reached by any bot: Bonus Chest @ 0,89"],
+		alt: "Bots run at a wide red lava gap, jump and fall short. White crosses mark where they died, a red bot watches, and the chest on the far side is never reached.",
 	},
-	{ text: "Death spots (x, z): near (8, 72) x4", indent: 1, finding: "death" },
-	{ text: "Gave up spots (x, z): near (8, 72) x1", indent: 1, finding: "gaveup" },
-	{ text: "1 unique error:", indent: 1, finding: "error" },
-	{ text: "ServerScriptService.Game:190: attempt to index nil with 'Gems'", indent: 2, finding: "error" },
-	{ text: "Hidden: 1 error from Roblox's own scripts (chat, camera, controls)", indent: 1, dim: true },
-	{ text: "UI: Hud.HelpButton is small to tap (20x20 px)", indent: 1, finding: "ui" },
-	{ text: "UI: Hud.ShopButton is partly off screen", indent: 1, finding: "ui" },
+	{
+		id: "shop",
+		title: "A shop that's hard to find",
+		body: "The door faces away from spawn, so bots walk the long way around.",
+		lines: ["Hard to find (walk much longer than a straight line): Shop @ 35,-33 (1.5x, 4 bots)"],
+		alt: "Bots stop at the blank wall of a shop, shrug, and walk all the way around to a door on the far side, leaving a dotted trail.",
+	},
+	{
+		id: "crate",
+		title: "A reward that breaks",
+		body: "Claiming the Daily Reward throws a script error instead of paying out.",
+		lines: ["ServerScriptService.Game:190: attempt to index nil with 'Gems'"],
+		alt: "A yellow bot holds E to claim a daily reward. The crate rattles, then nothing comes out, and an exclamation mark appears.",
+	},
+	{
+		id: "buttons",
+		title: "Buttons players can't use",
+		body: "Shop hangs off the screen, and Help is too small for a thumb.",
+		lines: ["UI: Hud.ShopButton is partly off screen", "UI: Hud.HelpButton is small to tap (20x20 px)"],
+		alt: "A blue bot leans in to look at a tiny help button on a giant phone, while a red bot looks up at a Shop button that sticks out past the screen's edge.",
+	},
 ];
-
-// What each map highlight means, shown under the map when a line is active.
-export const FINDING_NOTES: Record<FindingId, string> = {
-	coins: "Every bot picked up coins, so the first goal works.",
-	chest: "The jump to the bonus island is too wide. No bot made it to the chest.",
-	shop: "The shop door faces away from spawn, so every bot walked around the building to find it.",
-	death: "Four falls into the lava, all short of the island.",
-	gaveup: "The impatient bot quit at the lava's edge after making no progress.",
-	error: "Opening the Daily Reward crate throws an error. A new player just sees nothing happen.",
-	ui: "On a small screen the Shop button hangs off the edge and the Help button is too small to tap.",
-};
 
 export const CHECKS: { title: string; body: string; line: string }[] = [
 	{
@@ -67,14 +66,15 @@ export const CHECKS: { title: string; body: string; line: string }[] = [
 	},
 ];
 
+// Same order, left to right, as the bots in public/art/player-bots.webp.
 export const PERSONAS: { name: string; body: string }[] = [
-	{
-		name: "Goal seeker",
-		body: "Heads for whatever looks important nearest to them. The player who reads your signs and follows the obvious path.",
-	},
 	{
 		name: "Explorer",
 		body: "Wanders and pokes at things in a random order. The player who ignores the tutorial and finds the edges of your map.",
+	},
+	{
+		name: "Goal seeker",
+		body: "Heads for whatever looks important nearest to them. The player who reads your signs and follows the obvious path.",
 	},
 	{
 		name: "Impatient",
@@ -82,19 +82,16 @@ export const PERSONAS: { name: string; body: string }[] = [
 	},
 ];
 
+// One entry per tile in Install.tsx, which draws a picture for each, in this order.
 export const INSTALL: { title: string; body: string }[] = [
-	{ title: "Download the plugin", body: "One file, AIPlaytester.rbxm." },
+	{ title: "Get the plugin", body: "It's one small file, BotSpot.rbxm." },
 	{
-		title: "Put it in your Plugins folder",
-		body: "In Roblox Studio, open the Plugins tab, click Plugins Folder, and drop the file in.",
+		title: "Drop it in your Plugins folder",
+		body: "In Roblox Studio, open the Plugins tab and click Plugins Folder. Put the file in the folder that opens.",
 	},
 	{
-		title: "Restart Studio and open your place",
-		body: "An AI Playtester button shows up in the Plugins tab. Open View > Output too.",
-	},
-	{
-		title: "Click Run bots",
-		body: "Bots play each persona in your normal Play window, a few minutes in total. The report prints in Output.",
+		title: "Restart Studio and click Run bots",
+		body: "Open your game, then find Run bots in the Plugins tab. The bots play for a few minutes and the report prints in the Output window. Can't see it? Choose Window\u00a0>\u00a0Output.",
 	},
 ];
 
