@@ -5,7 +5,7 @@
 export const DOWNLOAD_URL = "/BotSpot.rbxm";
 export const REPO_URL = "https://github.com/XLsiP/ai-playtester";
 
-// The homepage's pictures (public/art/found-<id>.webp). Titles and bodies put the report lines in plain
+// The homepage's full-screen scenes (public/video/<id>.mp4, public/art/scene-<id>.webp, each with a -tall version). Titles and bodies put the report lines in plain
 // words; they can't say more than the lines do.
 export const FOUND: { id: string; title: string; body: string; lines: string[]; alt: string }[] = [
 	{
@@ -13,28 +13,28 @@ export const FOUND: { id: string; title: string; body: string; lines: string[]; 
 		title: "A jump nobody makes",
 		body: "Four deaths at one lava gap, and no bot reached the chest.",
 		lines: ["Death spots (x, z): near (8, 72) x4", "Never reached by any bot: Bonus Chest @ 0,89"],
-		alt: "A blue bot falls into a wide lava gap while a sand-colored bot watches from the edge and a cream bot walks away. Four crosses mark deaths in the lava, and a chest sits on the far side.",
+		alt: "Bots run at a wide red lava gap, jump and fall short. White crosses mark where they died, a red bot watches, and the chest on the far side is never reached.",
 	},
 	{
 		id: "shop",
 		title: "A shop that's hard to find",
 		body: "The door faces away from spawn, so bots walk the long way around.",
 		lines: ["Hard to find (walk much longer than a straight line): Shop @ 35,-33 (1.5x, 4 bots)"],
-		alt: "A sand-colored bot shrugs beside a shop with no door on its side. A dotted trail leads around the building, where a blue bot is walking toward the lit doorway at the back.",
+		alt: "Bots stop at the blank wall of a shop, shrug, and walk all the way around to a door on the far side, leaving a dotted trail.",
 	},
 	{
 		id: "crate",
 		title: "A reward that breaks",
 		body: "Claiming the Daily Reward throws a script error instead of paying out.",
 		lines: ["ServerScriptService.Game:190: attempt to index nil with 'Gems'"],
-		alt: "A sand-colored bot reaches for a crate labeled Daily Reward, Claim. A sand-colored exclamation mark floats beside it and a blue bot looks on.",
+		alt: "A yellow bot holds E to claim a daily reward. The crate rattles, then nothing comes out, and an exclamation mark appears.",
 	},
 	{
 		id: "buttons",
 		title: "Buttons players can't use",
 		body: "Shop hangs off the screen, and Help is too small for a thumb.",
 		lines: ["UI: Hud.ShopButton is partly off screen", "UI: Hud.HelpButton is small to tap (20x20 px)"],
-		alt: "A giant phone shows a game. Its Shop button sticks out past the right edge and a tiny help button is circled. A cream bot and a sand-colored bot stand on either side.",
+		alt: "A blue bot leans in to look at a tiny help button on a giant phone, while a red bot looks up at a Shop button that sticks out past the screen's edge.",
 	},
 ];
 

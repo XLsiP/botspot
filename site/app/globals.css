@@ -11,12 +11,11 @@
 	   app/icon.svg and app/apple-icon.png carry it too. White text sits on the deeper fill. */
 	--brand: #ff0033;
 	--brand-fill: #e6002e;
-	/* The only other colors, a soft set that sits with the red. In this order they are the three bots
-	   (explorer, goal seeker, impatient) and the three plans (Free, Pro, Studio). Sand also marks
-	   problems: report lines, errors, deleting. */
-	--blue: #92b4d1;
-	--sand: #e3b778;
-	--cream: #f2e6d0;
+	/* With the red, the only colors on the site: the three bots (explorer blue, goal seeker yellow,
+	   impatient red) and the three plans (Free blue, Pro yellow, Studio red). Yellow also marks
+	   problems: report lines, errors, deleting. Red never does. */
+	--blue: #4a90ff;
+	--yellow: #ffcb3d;
 	--ink: #17140a;
 
 	--sans: var(--font-display), system-ui, sans-serif;
@@ -43,6 +42,7 @@ html {
 	-webkit-text-size-adjust: 100%;
 	color-scheme: dark;
 	scroll-padding-top: 5.5rem;
+	scroll-snap-type: y proximity;
 }
 
 body {
@@ -187,7 +187,7 @@ a:has(> .wordmark) {
 	color: var(--text);
 }
 .link-button.danger {
-	color: var(--sand);
+	color: var(--yellow);
 }
 .actions {
 	display: flex;
@@ -266,89 +266,105 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
-/* What the bots found: a picture per problem, and the buttons that switch it. */
-.found {
+/* Full-screen scenes: one problem per screen, with the text over the lower left. */
+.scenes {
 	margin-top: clamp(2.5rem, 6vw, 4.5rem);
 }
-.found-stage {
-	display: grid;
-	border: 1px solid var(--line);
-	border-radius: 20px;
-	background: var(--panel);
+.scene {
+	position: relative;
+	height: 100vh;
+	height: 100svh;
+	min-height: 34rem;
+	background: #15181b;
 	overflow: hidden;
+	scroll-snap-align: start;
+	scroll-margin-top: -5.5rem; /* cancels the page's scroll padding, so a scene fills the screen */
 }
-.found-stage figure {
-	display: flex;
-	flex-direction: column;
-	grid-area: 1 / 1;
-	min-width: 0;
-	margin: 0;
-	opacity: 0;
-	visibility: hidden;
-	transition:
-		opacity 200ms ease,
-		visibility 200ms;
-}
-.found-stage figure.is-on {
-	opacity: 1;
-	visibility: visible;
-}
-.found-stage img {
-	display: block;
+.scene img,
+.scene video {
+	position: absolute;
+	inset: 0;
 	width: 100%;
-	height: auto;
-	aspect-ratio: 16 / 9;
+	height: 100%;
 	object-fit: cover;
 }
-.found-stage figcaption {
+.scene video {
+	opacity: 0;
+}
+.scene video.is-on {
+	opacity: 1;
+}
+.scene::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgb(16 17 19 / 0.94) 12%, rgb(16 17 19 / 0.6) 34%, transparent 58%);
+	pointer-events: none;
+}
+.scene-text {
+	position: absolute;
+	z-index: 1;
+	inset: auto 0 0;
+	max-width: calc(var(--max) + 2 * var(--gutter));
+	margin: 0 auto;
+	padding: 0 calc(var(--gutter) + 4rem) clamp(2rem, 6vh, 4.5rem) var(--gutter);
+	pointer-events: none;
+}
+.scene-text > * {
+	max-width: 34rem;
+	pointer-events: auto;
+}
+.scene h2 {
+	max-width: none;
+	text-wrap: balance;
+	font-size: clamp(var(--t-40), 5.4vw, var(--t-64));
+	line-height: 1.02;
+	letter-spacing: -0.04em;
+}
+.scene-text p {
+	text-wrap: balance;
+	margin-top: 0.9rem;
+	font-size: clamp(var(--t-17), 1.6vw, var(--t-21));
+	line-height: 1.4;
+}
+.scene-text .scene-lines {
 	display: grid;
-	align-content: start;
-	gap: 0.3rem;
-	padding: 0.9rem 1.25rem 1.1rem;
-	color: var(--sand);
+	gap: 0.25rem;
+	max-width: 46rem;
+	margin-top: 1.4rem;
+	color: var(--yellow);
 	font-size: var(--t-13);
 	line-height: 1.5;
 }
-.found-stage figcaption span {
+.scene-lines span {
 	color: var(--muted);
 }
-.found-stage code {
+.scene-lines code {
 	font-family: var(--mono);
 	overflow-wrap: anywhere;
 }
-.found-list {
+.scene-toggle {
+	position: absolute;
+	z-index: 2;
+	right: var(--gutter);
+	bottom: clamp(2rem, 6vh, 4.5rem);
 	display: grid;
-	gap: 0.25rem;
-	margin-top: 0.75rem;
-}
-.found-list button {
-	display: flex;
-	flex-direction: column;
-	justify-content: flex-start;
-	padding: 0.9rem 1.25rem;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
 	border: 0;
-	border-radius: 12px;
-	background: none;
-	color: var(--muted);
-	font: inherit;
-	font-size: var(--t-15);
-	line-height: 1.45;
-	text-align: left;
+	border-radius: 50%;
+	background: rgb(48 51 56 / 0.85);
+	color: var(--text);
 	cursor: pointer;
 }
-.found-list strong {
-	display: block;
-	margin-bottom: 0.2rem;
-	color: var(--text);
-	font-size: var(--t-17);
-	font-weight: 600;
+.scene-toggle:hover {
+	background: #454951;
 }
-.found-list button:hover {
-	background: var(--panel);
-}
-.found-list button[aria-pressed="true"] {
-	background: var(--raised);
-	box-shadow: inset 0 0 0 1px var(--line);
+.scene-toggle svg {
+	width: 1.25rem;
+	height: 1.25rem;
 }
 
 /* Report text in the app */
@@ -419,7 +435,7 @@ a:has(> .wordmark) {
 .check code {
 	display: inline-block;
 	margin-top: 0.6rem;
-	color: var(--sand);
+	color: var(--yellow);
 	font-size: var(--t-13);
 }
 
@@ -455,10 +471,10 @@ a:has(> .wordmark) {
 	color: var(--blue);
 }
 .personas > :nth-child(2) .mark {
-	color: var(--sand);
+	color: var(--yellow);
 }
 .personas > :nth-child(3) .mark {
-	color: var(--cream);
+	color: var(--brand);
 }
 
 .steps {
@@ -490,15 +506,17 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
-/* Each plan takes one of the three soft colors, never the red. */
+/* Each plan takes one of the three colors. */
 .plan-free {
 	--tone: var(--blue);
 }
 .plan-pro {
-	--tone: var(--sand);
+	--tone: var(--yellow);
 }
 .plan-studio {
-	--tone: var(--cream);
+	--tone: var(--brand);
+	--fill: var(--brand-fill);
+	--on-fill: #fff;
 }
 .plans {
 	display: grid;
@@ -521,8 +539,8 @@ a:has(> .wordmark) {
 	left: 0;
 	padding: 0.45rem 1.25rem 0.45rem 1.5rem;
 	border-bottom-right-radius: 10px;
-	background: var(--tone);
-	color: var(--ink);
+	background: var(--fill, var(--tone));
+	color: var(--on-fill, var(--ink));
 	font-size: var(--t-15);
 	font-weight: 700;
 }
@@ -560,11 +578,11 @@ a:has(> .wordmark) {
 .plan .button {
 	width: 100%;
 	min-height: 3.25rem;
-	background: var(--tone);
-	color: var(--ink);
+	background: var(--fill, var(--tone));
+	color: var(--on-fill, var(--ink));
 }
 .plan .button:hover {
-	background: color-mix(in srgb, var(--tone) 82%, #fff);
+	background: color-mix(in srgb, var(--fill, var(--tone)) 86%, #000);
 }
 .plan-terms {
 	min-height: 3em;
@@ -629,7 +647,7 @@ input:focus-visible {
 	box-shadow: inset 3px 0 0 var(--muted);
 }
 .form-error {
-	color: var(--sand);
+	color: var(--yellow);
 	font-size: var(--t-15);
 }
 
@@ -1483,25 +1501,15 @@ a.side-item:hover {
 	.set {
 		grid-template-columns: 15rem minmax(0, 1fr);
 	}
-	.found-stage img {
-		aspect-ratio: 2 / 1;
-	}
-	.found-stage figcaption {
-		grid-template-columns: auto minmax(0, 1fr);
-		column-gap: 1.25rem;
-	}
-	.found-stage code {
-		grid-column: 2;
-	}
-	.found-list {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
 	.hint {
 		max-width: 44rem;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-snap-type: none;
+	}
 	* {
 		transition: none !important;
 	}

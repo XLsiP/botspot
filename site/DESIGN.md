@@ -24,15 +24,14 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Raised | #232529 | cards, current item, secondary buttons |
 | Brand  | #FF0033 | the main color: the logo and nothing else at full strength |
 | Fill   | #E6002E | main buttons and the sign-in badge, always with white text (4.8:1) |
-| Blue   | #92B4D1 | explorer bot, Free plan |
-| Sand   | #E3B778 | goal seeker bot, Pro plan, and problems: report lines, errors, destructive links |
-| Cream  | #F2E6D0 | impatient bot, Studio plan |
+| Blue   | #4A90FF | explorer bot, Free plan |
+| Yellow | #FFCB3D | goal seeker bot, Pro plan, and problems: report lines, errors, destructive links |
 
-Red plus three soft colors, and grays. Nothing else, including in the 3D art. (Tried first: separate
-bright colors for bots, plans and problems. Alex found it too colorful and hard on the eyes.) Red usually
-means "error", so here it only ever means "BotSpot" or "do this": step numbers, icons, bullets, notices
-and focus rings stay white or gray, and anything wrong is sand. The one exception is lava in the art.
-Dark only.
+Red, blue, yellow and grays, nothing else, including in the 3D art. Red is also the impatient bot and the
+Studio plan. (Tried first: a different bright color for every bot, plan and problem, which was too much;
+then dusty blue, sand and cream, which Alex said don't suit the red.) Red usually means "error", so in the
+interface it never does: step numbers, icons, bullets, notices and focus rings stay white or gray, and
+anything wrong is yellow. Dark only.
 
 ## Type
 - Figtree for everything: round and geometric like the logo, plain at small sizes.
@@ -40,9 +39,12 @@ Dark only.
 - Scale: 13 / 15 / 17 / 21 / 28 / 40 / 64 px. Marketing pages set 17, the app sets 15.
 
 ## Layout
-- Landing: left aligned. Headline, buttons, then one large 3D picture of a problem in the practice game,
-  the report lines it came from, and a button per problem. (First try was raw Output text beside a flat
-  top-down map; Alex called it ugly.) The page says the pictures are drawn, because reports are text.
+- Landing: left aligned. Headline and buttons, then four full-screen scenes (after spacex.com), one problem
+  each: a silent looping animation of the bots, with the title, a sentence and the real report lines over
+  the lower left. Scrolling moves to the next. The page says the scenes are drawn, because reports are text.
+  (Tried first: raw Output text beside a flat map, then one picture with four buttons.)
+- Scenes: a video loads only when its scene is on screen, phones get their own upright version, every scene
+  has a pause button, and reduced motion shows a still picture.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
 - Sign-in: form on the left, art on the right; the art drops out under 900 px.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
@@ -54,7 +56,7 @@ Dark only.
 - Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.
 - No stats, quotes, trials or sign-in options we don't have. No eyebrow labels, no all-caps.
 - Pills are for actions and filters; cards 14 px; inputs 12 px; sidebar items 8 px.
-- Motion only answers the visitor. Off under prefers-reduced-motion.
+- Motion only answers the visitor, except the four scenes. Off under prefers-reduced-motion.
 
 ## Tried before
 A sky-blue hero with Bricolage Grotesque and a light app (2026-12-20). Replaced at Alex's request.

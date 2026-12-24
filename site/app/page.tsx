@@ -3,7 +3,7 @@ import { PLANS } from "@/lib/plans.ts";
 import { CHECKS, DOWNLOAD_URL, INSTALL, PERSONAS, RULES } from "./content";
 import { Mark, Wordmark } from "./Logo";
 import PlanCard from "./PlanCard";
-import ReportDemo from "./ReportDemo";
+import Scenes from "./Scenes";
 
 export default function Home() {
 	return (
@@ -47,11 +47,13 @@ export default function Home() {
 						</a>
 					</div>
 					<p className="note">Early version. Runs inside Roblox Studio, on places you own.</p>
-					<ReportDemo />
 					<p className="hint">
-						Pictures of our practice game, drawn for this page. Your own report is the text.
+						Here are four problems the bots found in our practice game. The scenes are drawn for this page; your own
+						report is text.
 					</p>
 				</section>
+
+				<Scenes />
 
 				<section className="section" aria-labelledby="checks">
 					<h2 id="checks">What the bots check</h2>
@@ -82,7 +84,7 @@ export default function Home() {
 							width={2400}
 							height={1000}
 							loading="lazy"
-							alt="Three block-shaped bots on a dark map: a blue one wandering, a sand-colored one at the edge of a lava gap with a chest on the far side, and a cream one walking further back."
+							alt="Three block-shaped bots on a dark map: a blue one wandering, a yellow one at the edge of a lava gap with a chest on the far side, and a red one walking further back."
 						/>
 						<div className="personas">
 							{PERSONAS.map((p) => (

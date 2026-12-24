@@ -2,6 +2,17 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: The homepage problems are full-screen animations
+Alex asked for spacex.com's style: a new full-screen video for each thing as you scroll. The four scenes are
+three.js animations rendered to small H.264 files (under 1 MB each) instead of live 3D, so phones only
+decode video and the site needs no new package. The scene sources are in the project files, not the repo.
+Gave up: seeing all four problems at once.
+
+## 2026-12-24: Red, blue and yellow
+Alex turned down the soft blue, sand and cream set below and asked for plain red, blue and yellow with the
+best shades. The bots and the plans are each blue, yellow and red, and yellow marks problems so the red
+never means an error. This drops the rule that the main color belongs to no bot or plan.
+
 ## 2026-12-24: Red plus three soft colors, shared by bots and plans
 Alex found separate colors for bots, plans and problems too colorful and hard on the eyes, and asked for
 only three more colors that suit the red. Dusty blue, sand and cream now cover both the bots and the

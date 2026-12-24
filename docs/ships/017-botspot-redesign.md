@@ -15,8 +15,9 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
   team, billing, sign out.
 - Settings is three sections (Plan, Upload keys, Team), each a card with rows, not loose forms.
 - Users see "BotSpot" everywhere: site, plugin toolbar, Output lines, web runner, download file name.
-- The landing page shows four problems as 3D pictures, each with the report lines it came from.
-- Red plus three soft colors on the whole site. Red is only the logo and main actions, never a bot, plan or problem.
+- The landing page shows four problems as full-screen looping animations, each with the report lines it came from.
+- Scene videos load only when on screen, can be paused, and stay a still picture under reduced motion.
+- Red, blue, yellow and grays on the whole site. In the interface red never marks a problem; yellow does.
 - Report lines on the landing page match what the plugin prints. Text from games is still rendered as text.
 - No sideways scroll at 390 px; keyboard focus is visible; reduced motion is respected.
 - `npm test`, `npm run typecheck` and `npm run build` pass in `site/`.
@@ -34,7 +35,7 @@ Alex checks in a browser (`cd site && npm install && npm run dev`):
 - `/dashboard` -> sidebar and report list; open a report, filter by a game, open Settings.
 
 ## Files in scope
-- site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/scripts/preview-html.mjs
+- site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/public/video/, site/scripts/preview-html.mjs
 - site/lib/safeNext.ts + its test (open redirect found in review), site/app/login/actions.ts
 - plugin/src (text only), plugin.project.json, web (text only), tests (expected prefix), site/public/BotSpot.rbxm
 - .gitignore, site/scripts/build-plugin.mjs, site/test/lib.test.ts (file name and prefix)
