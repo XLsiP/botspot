@@ -202,6 +202,9 @@ end,
   - Daily Reward crate prompt errors: one unique error about `Gems`
   - `Hud.ShopButton` partly off screen; `Hud.HelpButton` small to tap (20x20)
   - Shop door faces away from spawn: `Hard to find` line lists the Shop
+  - `Lost Crate` floats off the edge: never reached, and no bot flies toward it
+  - `Far Shop` (1,000 studs) and `Later World` (4,000): on the `Far away` line, never in `Never reached`
+  - Five `Wanderer`s never stand still: at most one entry, `Wanderer (several)`
 - Adding a bot behavior means adding a trap to `testgame/` that proves it, in the same PR.
 - Never weaken a check or remove a trap to make a run look clean.
 
@@ -211,12 +214,13 @@ end,
 
 - **Report format** is versioned (`version` in the JSON). Changing a key means bumping the
   version and updating `docs/report-format.md`, `Summary.luau`, and the site in the same ship.
-- **Uploads** (`docs/upload-api.md`) carry the summary lines the tool printed; the site shows them
-  as text and never computes findings of its own. Uploading is always the developer's choice.
+- **Uploads** (`docs/upload-api.md`) carry the summary lines the tool printed; `site/lib/readable.ts`
+  rewords them into a readable page and an AI brief, and never computes findings of its own. Changing a
+  printed line's wording means updating `readable.ts` and its tests too. Uploading is always the developer's choice.
 - **Progress** for a bot = a new 8-stud area visited, a target reached, or a leaderstats change.
   **Stall** = no progress for `StallSeconds`. **Gave up** = no progress for 60 s (30 s impatient).
 - **Targets** are what a new player would walk to: enabled ProximityPrompts, NPC Humanoids,
-  small touch parts. Keys look like `Label @ x,z` so duplicates stay distinct.
+  small touch parts. Keys look like `Label @ x,z` (where first seen) so duplicates stay distinct.
 - **Personas** are behavior, not randomness: `goal_seeker`, `explorer`, `impatient`. A new
   persona needs a sentence in Config.luau saying what real player it stands for.
 - Bots can't click GUI buttons (Roblox gives scripts no safe way to). UI is checked by reading

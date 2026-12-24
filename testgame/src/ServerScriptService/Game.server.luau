@@ -180,6 +180,51 @@ addPrompt(chest, "Bonus Chest", "Open").Triggered:Connect(function(player)
 	end
 end)
 
+-- A lost crate floating off the edge of the map, with no way to walk there (TRAP: never reached). Bots
+-- that run at it fall off the edge. Before ship 018 the explorer jumped in mid-air here and flew away.
+local lostCrate = part({
+	Name = "LostCrate",
+	Size = Vector3.new(3, 3, 3),
+	Position = Vector3.new(-150, 2, 0),
+	BrickColor = BrickColor.new("Reddish brown"),
+})
+addPrompt(lostCrate, "Lost Crate", "Open")
+
+-- Two islands a new player can't walk to yet (TRAP: listed as far away, never as missed, and no bot runs
+-- off the edge toward them). One is close enough for Roblox to look for a path (3,000 studs), one isn't.
+for name, x in { ["Far Shop"] = 1000, ["Later World"] = 4000 } do
+	local island = Vector3.new(x, 0, 0)
+	part({ Name = "FarIsland", Size = Vector3.new(60, 2, 60), Position = island })
+	local stand =
+		part({ Name = "Stand", Size = Vector3.new(6, 3, 2), Position = island + Vector3.new(0, 2.5, 0) })
+	addPrompt(stand, name, "Visit")
+end
+
+-- Five wanderers that never stand still (TRAP: they must stay five targets, printed as one entry).
+for i = 1, 5 do
+	local wanderer = Instance.new("Model")
+	wanderer.Name = "Wanderer"
+	local body = part({
+		Name = "HumanoidRootPart",
+		Size = Vector3.new(2, 5, 1),
+		Position = Vector3.new(-40 + i * 4, 3.5, 40),
+		BrickColor = BrickColor.new("Bright violet"),
+		CanCollide = false,
+		Parent = wanderer,
+	})
+	wanderer.PrimaryPart = body
+	Instance.new("Humanoid").Parent = wanderer
+	wanderer.Parent = map
+	task.spawn(function()
+		local home = body.Position
+		while body.Parent do
+			local angle = os.clock() * 0.5 + i
+			body.Position = home + Vector3.new(math.cos(angle) * 10, 0, math.sin(angle) * 10)
+			task.wait(0.1)
+		end
+	end)
+end
+
 -- Daily reward crate near the spawn, easy to reach.
 local crate = part({
 	Name = "DailyRewardCrate",

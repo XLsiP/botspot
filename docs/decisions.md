@@ -2,6 +2,20 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: One report, two readers (ship 019)
+Alex wants a report a person can read and one to hand to an AI, both in the BotSpot account. The site
+builds both from the lines a run printed, so it works for reports already uploaded, for Roblox and web,
+with no new plugin, format or database change. Both versions share finding numbers. The AI brief quotes
+all game text and calls it data, because it is pasted into a tool that follows instructions. Gave up for
+now: facts the printed lines don't hold (error stacks, what happened just before), and comparing runs.
+
+## 2026-12-24: Far-off places are a fact, not a failure (ship 018)
+On a game with five worlds, 118 targets nobody could walk to yet were listed as missed. Targets over 500
+studs from spawn with no walking path now get their own line, which doesn't count as a problem but never
+hides them: a broken bridge looks the same as a locked world, and only the developer can tell. Four or
+more characters with one name print as one entry, because enemies walk and respawn. Gave up: which single
+enemy in a crowd was missed (still in the raw report).
+
 ## 2026-12-24: Sign-in is one centered column, no side picture
 Alex was tired of the bots-on-blocks picture and suggested Meta Muse's page over Replit's. The bot
 peeks in from the edges of the screen, then settles in the middle of the headline, like Muse's

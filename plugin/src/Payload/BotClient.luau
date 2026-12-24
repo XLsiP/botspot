@@ -48,6 +48,12 @@ local MIN_DETOUR_DISTANCE = 15 -- studs; closer targets don't get a detour ratio
 local APPROACH_RADIUS = 5 -- studs; spots beside a target to try when the target itself is inside a part
 local HAZARD_RADIUS = 12
 local MAX_FAILURES = 2
+-- Targets farther than this from spawn are only walked to once a walking path to them is found. Without
+-- one they are usually a later area (another island or world), so the bot doesn't run at them off an edge.
+local FAR_DISTANCE = 500 -- studs
+local PATH_LIMIT = 3000 -- studs; Roblox finds no path to anything farther in a straight line
+local FAR_BATCH = 100 -- far targets per message
+local FAR_CHECK_SECONDS = 20 -- how long a run waits for the first look at far targets before ending without them
 
 local rng = Random.new()
 local started = os.clock()
@@ -63,6 +69,13 @@ local failures: { [string]: number } = {}
 local hazards: { [string]: boolean } = {}
 local sentTargets: { [string]: boolean } = {}
 local knownTargets = {}
+-- The key each target got when first seen. An enemy that walks around stays one target. Not a weak
+-- table: Roblox drops weak Instance keys while the instance still exists (seen in Studio, 2026-12-24).
+local keyOf: { [Instance]: string } = {}
+local farAccess: { [string]: string } = {} -- "open" (a path was found) or "closed" (none); nil = not checked
+local farPending = false -- true until the first look at far targets is done
+local farDeadline = 0 -- the run stops waiting for that look at this time
+local phaseId = 0
 
 local function send(kind: string, data)
 	remote:FireServer(kind, data or {})
@@ -221,8 +234,13 @@ local function scanTargets()
 		end
 		if kind and part and not belongsToPlayer(part) then
 			local p = part.Position
+			local key = keyOf[d]
+			if not key then
+				key = string.format("%s @ %d,%d", label, math.floor(p.X), math.floor(p.Z))
+				keyOf[d] = key
+			end
 			table.insert(list, {
-				key = string.format("%s @ %d,%d", label, math.floor(p.X), math.floor(p.Z)),
+				key = key,
 				kind = kind,
 				part = part,
 				position = p,
@@ -233,6 +251,12 @@ local function scanTargets()
 	return list
 end
 
+local spawnPosition: Vector3? = nil
+
+local function farFromSpawn(target): boolean
+	return spawnPosition ~= nil and (target.position - spawnPosition).Magnitude > FAR_DISTANCE
+end
+
 local function chooseTarget(targets, root: BasePart)
 	local best, bestScore = nil, math.huge
 	for _, target in targets do
@@ -240,6 +264,9 @@ local function chooseTarget(targets, root: BasePart)
 			continue
 		end
 		local distance = (target.position - root.Position).Magnitude
+		if distance > FAR_DISTANCE and farFromSpawn(target) and farAccess[target.key] ~= "open" then
+			continue
+		end
 		if persona == "impatient" and distance > IMPATIENT_RANGE then
 			continue
 		end
@@ -278,7 +305,8 @@ end
 
 -- A path to the goal itself, or failing that to a spot beside it. Pathfinding has no path to a
 -- point inside a solid part (an NPC's body, a shop counter), but a player just walks up next to it.
-local function computePath(from: Vector3, goal: Vector3): Path?
+-- The second value is true when Roblox failed to answer, which is not the same as "no path".
+local function computePath(from: Vector3, goal: Vector3): (Path?, boolean)
 	local path = PathfindingService:CreatePath({ AgentRadius = 2, AgentHeight = 5, AgentCanJump = true })
 	local goals = { goal }
 	for i = 0, 7 do
@@ -288,15 +316,17 @@ local function computePath(from: Vector3, goal: Vector3): Path?
 			goal + Vector3.new(math.cos(angle) * APPROACH_RADIUS, 0, math.sin(angle) * APPROACH_RADIUS)
 		)
 	end
+	local failed = false
 	for _, candidate in goals do
 		local computed = pcall(function()
 			path:ComputeAsync(from, candidate)
 		end)
 		if computed and path.Status == Enum.PathStatus.Success then
-			return path
+			return path, false
 		end
+		failed = failed or not computed
 	end
-	return nil
+	return nil, failed
 end
 
 -- How many times longer the walking path is than a straight line, on flat ground. nil when the
@@ -317,13 +347,77 @@ end
 -- How hard a target is to get to for a new player: the walking path from where the bot first
 -- spawned, divided by the straight line. Measured from spawn, not from the bot's last stop, so a
 -- detour out of one building isn't blamed on the next target.
-local spawnPosition: Vector3? = nil
 local function detourFromSpawn(goal: Vector3): number?
 	if not spawnPosition then
 		return nil
 	end
 	local path = computePath(spawnPosition, goal)
 	return if path then detourOf(spawnPosition, goal, path:GetWaypoints()) else nil
+end
+
+-- One look at every far target not looked at yet, nearest first. Tells the server each answer as it
+-- comes, so a run that ends midway loses nothing.
+local function checkFarOnce(id: number, tries: { [string]: number })
+	local from = spawnPosition
+	if not from then
+		return
+	end
+	local unchecked = {}
+	for _, target in knownTargets do
+		if farAccess[target.key] == nil and (tries[target.key] or 0) < 3 and farFromSpawn(target) then
+			table.insert(unchecked, target)
+		end
+	end
+	table.sort(unchecked, function(a, b): boolean
+		return (a.position - from).Magnitude < (b.position - from).Magnitude
+	end)
+	local tooFar = {}
+	for _, target in unchecked do
+		if (target.position - from).Magnitude > PATH_LIMIT then
+			farAccess[target.key] = "closed"
+			table.insert(tooFar, target.key)
+		end
+	end
+	for i = 1, #tooFar, FAR_BATCH do
+		send("far", { closed = table.move(tooFar, i, math.min(i + FAR_BATCH - 1, #tooFar), 1, {}) })
+	end
+	for _, target in unchecked do
+		if farAccess[target.key] then
+			continue
+		end
+		local path, failed = computePath(from, target.position)
+		if not running or phaseId ~= id then
+			return
+		end
+		if path then
+			farAccess[target.key] = "open"
+			send("far", { open = { target.key } })
+		elseif failed then
+			-- Roblox couldn't answer. Not "no path": try again on the next look, and after three tries
+			-- leave it out of the far list, so it counts as never reached.
+			tries[target.key] = (tries[target.key] or 0) + 1
+		else
+			farAccess[target.key] = "closed"
+			send("far", { closed = { target.key } })
+		end
+	end
+end
+
+-- Runs beside the bot, because each look takes a moment.
+local function checkFarTargets(id: number)
+	local tries: { [string]: number } = {}
+	while running and phaseId == id do
+		local ok, err = pcall(checkFarOnce, id, tries)
+		if phaseId ~= id then
+			return
+		end
+		farPending = false
+		if not ok then
+			send("note", { message = "far targets not checked: " .. string.sub(tostring(err), 1, 200) })
+			return
+		end
+		task.wait(1)
+	end
 end
 
 local walkToInner: (Vector3, number) -> (boolean, string)
@@ -357,6 +451,9 @@ end
 -- A real jump. Setting Humanoid.Jump alone does nothing here: Roblox's control script resets it
 -- every frame (seen in Studio on 2026-12-19). Changing state is what the jump button does.
 local function jump(humanoid: Humanoid)
+	if humanoid.FloorMaterial == Enum.Material.Air then
+		return -- a player can't jump off nothing; without this the bot climbs into the sky
+	end
 	humanoid.Jump = true
 	pcall(function()
 		humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
@@ -479,6 +576,11 @@ walkToInner = function(goal: Vector3, depth: number): (boolean, string)
 				return walkToInner(goal, depth + 1)
 			end
 			if waypoint.Action == Enum.PathWaypointAction.Jump then
+				-- Still in the air from the last jump: land first, or this one is lost.
+				local landBy = os.clock() + 0.5
+				while humanoid.FloorMaterial == Enum.Material.Air and os.clock() < landBy do
+					task.wait(0.03)
+				end
 				jump(humanoid)
 			end
 			humanoid:MoveTo(waypoint.Position)
@@ -640,6 +742,21 @@ task.spawn(function()
 	end
 end)
 
+-- Looks around, and tells the server about anything new.
+local function refreshTargets()
+	knownTargets = scanTargets()
+	local newTargets = {}
+	for _, target in knownTargets do
+		if not sentTargets[target.key] then
+			sentTargets[target.key] = true
+			table.insert(newTargets, { name = target.key, kind = target.kind, pos = arr(target.position) })
+		end
+	end
+	if #newTargets > 0 then
+		send("targets", { list = newTargets })
+	end
+end
+
 -- One phase: play as `persona` until done, out of time, or gave up.
 local function playPhase()
 	do
@@ -657,6 +774,11 @@ local function playPhase()
 	if not spawnPosition then
 		send("note", { message = "spawn point unknown: no detour measured this run" })
 	end
+	phaseId += 1
+	refreshTargets() -- before the far check: the server ignores far answers about targets it doesn't know
+	farPending = spawnPosition ~= nil
+	farDeadline = os.clock() + FAR_CHECK_SECONDS
+	task.spawn(checkFarTargets, phaseId)
 	task.delay(5, checkUi)
 	task.delay(30, function()
 		if running then
@@ -686,23 +808,15 @@ local function playPhase()
 			continue
 		end
 
-		knownTargets = scanTargets()
-		local newTargets = {}
-		for _, target in knownTargets do
-			if not sentTargets[target.key] then
-				sentTargets[target.key] = true
-				table.insert(
-					newTargets,
-					{ name = target.key, kind = target.kind, pos = arr(target.position) }
-				)
-			end
-		end
-		if #newTargets > 0 then
-			send("targets", { list = newTargets })
-		end
+		refreshTargets()
 
 		local target = chooseTarget(knownTargets, root)
-		if persona == "explorer" and target == nil and os.clock() - lastReached > EXPLORER_DONE_SECONDS then
+		if
+			persona == "explorer"
+			and target == nil
+			and not (farPending and os.clock() < farDeadline)
+			and os.clock() - lastReached > EXPLORER_DONE_SECONDS
+		then
 			-- Tried every target and wandering stopped finding new places: done, don't burn the clock.
 			finish("nothing_left_to_try")
 			break
@@ -713,6 +827,11 @@ local function playPhase()
 				walkTo(point)
 			end
 		elseif target then
+			if farAccess[target.key] == "closed" then
+				-- Close enough to try anyway. From now on it counts like any other target.
+				farAccess[target.key] = "open"
+				send("far", { open = { target.key } })
+			end
 			local ok, how = walkTo(target.position)
 			local _, rootNow = getCharacter()
 			local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
@@ -741,6 +860,9 @@ local function playPhase()
 					})
 				end
 			end
+		elseif persona == "goal_seeker" and farPending and os.clock() < farDeadline then
+			-- A far target may still turn out to be walkable. Our own wait is not the bot being stuck.
+			lastProgress += task.wait(0.3)
 		elseif persona ~= "explorer" then
 			finish("nothing_left_to_try")
 			break
@@ -762,6 +884,7 @@ local function resetPhase()
 	reached = {}
 	failures = {}
 	hazards = {}
+	farAccess = {}
 	spawnPosition = nil
 	running = true
 end
