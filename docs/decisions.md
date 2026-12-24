@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: The main color is red, and red never means "error"
+Alex picked a YouTube-style red (#FF0033) for the logo and theme. A bug-finding tool also has errors to
+show, so red is kept to the logo and main buttons, and problems are orange. Buttons use a slightly deeper
+red so white text is readable. The Studio plan moved from pastel red to cream so it can't be mistaken for
+the main color; the three bots keep blue, yellow and pink. Gave up: yellow as the brand color.
+
 ## 2026-12-24: The homepage shows problems as 3D pictures, not the raw report
 Alex found the Output text and flat map ugly. Each picture is one problem from the practice game with the
 same bots as the rest of the site, and the exact report lines sit under it, so nothing is claimed that
@@ -10,9 +16,8 @@ showing the whole report on the homepage.
 
 ## 2026-12-24: The main color, the bots and the plans never share a color
 Plan cards used the bots' colors, which could read as "a different bot per plan". Alex picked mint,
-violet and pastel red for Free, Pro and Studio, with the rule that the main color belongs to no bot or
-plan. Still open: the final logo color. Until Alex picks it, yellow stays both the logo and the goal
-seeker, and one of the two will change.
+violet and pastel red for Free, Pro and Studio (Studio is cream since the entry above), with the rule
+that the main color belongs to no bot or plan.
 
 ## 2026-12-24: The plugin and web runner say BotSpot too
 Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:
@@ -25,7 +30,7 @@ second plugin, so an old `AIPlaytester.rbxm` has to be deleted by hand.
 ## 2026-12-24: The site is BotSpot, dark, with one color per bot
 Alex picked the name BotSpot and asked for one theme across pricing (like Spotify), sign-in (like
 Replit), and the app (like Linear). The logo is a capital B on its side, which reads as a bot's
-head with two eyes. Yellow is the brand; sky, yellow and pink belong to the three bots (and,
+head with two eyes. Yellow was the brand (now red); sky, yellow and pink belong to the three bots (and,
 until the entries above, the three plans); lava orange still means findings only. There is no "Continue
 with Google" button because Google sign-in isn't set up in Supabase. Gave up: the sky-blue hero
 and Bricolage Grotesque.

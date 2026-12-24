@@ -26,7 +26,7 @@ html = html
 	.replace(
 		"</head>",
 		`<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="claude:search" content="Preview of the BotSpot landing page: a Roblox Studio plugin whose bots play a game like new players. A dark page with a yellow bot logo shows 3D pictures of bots running into problems in a game, with a button for each problem and the report line it came from.">
+<meta name="claude:search" content="Preview of the BotSpot landing page: a Roblox Studio plugin whose bots play a game like new players. A dark page with a red bot logo shows 3D pictures of bots running into problems in a game, with a button for each problem and the report line it came from.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>:root{--font-display:"Figtree";--font-mono:"JetBrains Mono"}${css}</style></head>`,

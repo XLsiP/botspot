@@ -22,18 +22,19 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Ground | #101113 | page and sidebar |
 | Panel  | #18191C | the app's inset work area |
 | Raised | #232529 | cards, current item, secondary buttons |
-| Brand  | #FFC928 | the main color: logo, main button, small accents. Never a bot or a plan |
-| Goal   | #FFC928 | the goal seeker bot. Same as brand only until Alex picks the final logo color |
+| Brand  | #FF0033 | the main color: the logo and nothing else at full strength |
+| Fill   | #E6002E | main buttons and the sign-in badge, always with white text (4.8:1) |
+| Goal   | #FFC928 | the goal seeker bot |
 | Sky    | #7CC8FF | the explorer bot |
 | Pink   | #FF9CC2 | the impatient bot |
 | Mint   | #3EE6A8 | the Free plan |
 | Violet | #A88BFF | the Pro plan |
-| Red    | #FF8080 | the Studio plan |
-| Lava   | #FF6A3D | findings and destructive actions only (lighter tints for text). Never decoration |
+| Cream  | #F3E6C8 | the Studio plan |
+| Problem | #FFA75E | errors and destructive links; #FFC299 for report lines. Never decoration |
 
-Main color, bots, plans and findings never share a color, so no color can be read two ways. The one
-exception is open: yellow is still both the brand and the goal seeker, and one of them moves once Alex
-picks. To move it, change `--brand` (plus the two icon files) or `--goal` and re-render the art. Dark only.
+Main color, bots, plans and problems never share a color, so no color can be read two ways. Red usually
+means "error", so here it only ever means "BotSpot" or "do this": step numbers, icons, bullets, notices
+and focus rings stay white or gray, and anything wrong is orange. Dark only.
 
 ## Type
 - Figtree for everything: round and geometric like the logo, plain at small sizes.
