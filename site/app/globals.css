@@ -11,17 +11,12 @@
 	   app/icon.svg and app/apple-icon.png carry it too. White text sits on the deeper fill. */
 	--brand: #ff0033;
 	--brand-fill: #e6002e;
-	/* The three bots, and nothing else. */
-	--goal: #ffc928;
-	--sky: #7cc8ff;
-	--pink: #ff9cc2;
-	/* The three plans, and nothing else. */
-	--mint: #3ee6a8;
-	--violet: #a88bff;
-	--cream: #f3e6c8;
-	/* Problems: report lines, errors, deleting. Orange, so it can't be read as the brand. */
-	--problem: #ffa75e;
-	--problem-text: #ffc299;
+	/* The only other colors, a soft set that sits with the red. In this order they are the three bots
+	   (explorer, goal seeker, impatient) and the three plans (Free, Pro, Studio). Sand also marks
+	   problems: report lines, errors, deleting. */
+	--blue: #92b4d1;
+	--sand: #e3b778;
+	--cream: #f2e6d0;
 	--ink: #17140a;
 
 	--sans: var(--font-display), system-ui, sans-serif;
@@ -192,7 +187,7 @@ a:has(> .wordmark) {
 	color: var(--text);
 }
 .link-button.danger {
-	color: var(--problem);
+	color: var(--sand);
 }
 .actions {
 	display: flex;
@@ -310,7 +305,7 @@ a:has(> .wordmark) {
 	align-content: start;
 	gap: 0.3rem;
 	padding: 0.9rem 1.25rem 1.1rem;
-	color: var(--problem-text);
+	color: var(--sand);
 	font-size: var(--t-13);
 	line-height: 1.5;
 }
@@ -424,7 +419,7 @@ a:has(> .wordmark) {
 .check code {
 	display: inline-block;
 	margin-top: 0.6rem;
-	color: var(--problem-text);
+	color: var(--sand);
 	font-size: var(--t-13);
 }
 
@@ -457,13 +452,13 @@ a:has(> .wordmark) {
 }
 .personas .mark {
 	height: 0.85em;
-	color: var(--sky);
+	color: var(--blue);
 }
 .personas > :nth-child(2) .mark {
-	color: var(--goal);
+	color: var(--sand);
 }
 .personas > :nth-child(3) .mark {
-	color: var(--pink);
+	color: var(--cream);
 }
 
 .steps {
@@ -495,12 +490,12 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
-/* Each plan owns one color, shared with no bot and not with the main color. */
+/* Each plan takes one of the three soft colors, never the red. */
 .plan-free {
-	--tone: var(--mint);
+	--tone: var(--blue);
 }
 .plan-pro {
-	--tone: var(--violet);
+	--tone: var(--sand);
 }
 .plan-studio {
 	--tone: var(--cream);
@@ -634,7 +629,7 @@ input:focus-visible {
 	box-shadow: inset 3px 0 0 var(--muted);
 }
 .form-error {
-	color: var(--problem);
+	color: var(--sand);
 	font-size: var(--t-15);
 }
 

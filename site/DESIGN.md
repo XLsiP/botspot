@@ -24,17 +24,15 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Raised | #232529 | cards, current item, secondary buttons |
 | Brand  | #FF0033 | the main color: the logo and nothing else at full strength |
 | Fill   | #E6002E | main buttons and the sign-in badge, always with white text (4.8:1) |
-| Goal   | #FFC928 | the goal seeker bot |
-| Sky    | #7CC8FF | the explorer bot |
-| Pink   | #FF9CC2 | the impatient bot |
-| Mint   | #3EE6A8 | the Free plan |
-| Violet | #A88BFF | the Pro plan |
-| Cream  | #F3E6C8 | the Studio plan |
-| Problem | #FFA75E | errors and destructive links; #FFC299 for report lines. Never decoration |
+| Blue   | #92B4D1 | explorer bot, Free plan |
+| Sand   | #E3B778 | goal seeker bot, Pro plan, and problems: report lines, errors, destructive links |
+| Cream  | #F2E6D0 | impatient bot, Studio plan |
 
-Main color, bots, plans and problems never share a color, so no color can be read two ways. Red usually
+Red plus three soft colors, and grays. Nothing else, including in the 3D art. (Tried first: separate
+bright colors for bots, plans and problems. Alex found it too colorful and hard on the eyes.) Red usually
 means "error", so here it only ever means "BotSpot" or "do this": step numbers, icons, bullets, notices
-and focus rings stay white or gray, and anything wrong is orange. Dark only.
+and focus rings stay white or gray, and anything wrong is sand. The one exception is lava in the art.
+Dark only.
 
 ## Type
 - Figtree for everything: round and geometric like the logo, plain at small sizes.

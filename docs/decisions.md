@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-24: Red plus three soft colors, shared by bots and plans
+Alex found separate colors for bots, plans and problems too colorful and hard on the eyes, and asked for
+only three more colors that suit the red. Dusty blue, sand and cream now cover both the bots and the
+plans, and sand also marks problems. The 3D art uses the same set over grays. This replaces the earlier
+rule that bots and plans never share a color; the main color still belongs to neither. Gave up: telling a
+plan from a bot by color alone, so each always has its name beside it.
+
 ## 2026-12-24: The main color is red, and red never means "error"
 Alex picked a YouTube-style red (#FF0033) for the logo and theme. A bug-finding tool also has errors to
 show, so red is kept to the logo and main buttons, and problems are orange. Buttons use a slightly deeper

@@ -82,7 +82,7 @@ export default function Home() {
 							width={2400}
 							height={1000}
 							loading="lazy"
-							alt="Three block-shaped bots on a dark map: a blue one wandering, a yellow one at the edge of a lava gap with a chest on the far side, and a pink one walking further back."
+							alt="Three block-shaped bots on a dark map: a blue one wandering, a sand-colored one at the edge of a lava gap with a chest on the far side, and a cream one walking further back."
 						/>
 						<div className="personas">
 							{PERSONAS.map((p) => (
