@@ -3,8 +3,10 @@
 Newest first. One entry per decision: what, why, what we gave up.
 
 ## 2026-12-24: Sign-in is one centered column, no side picture
-Alex was tired of the bots-on-blocks picture and suggested Meta Muse's page over Replit's. The bot now
-stands on the email field and reacts to what you do there. The email you typed also stays put after an
+Alex was tired of the bots-on-blocks picture and suggested Meta Muse's page over Replit's. The bot
+peeks in from the edges of the screen, then settles in the middle of the headline, like Muse's
+character, with one slow loop. A first version walked along the
+email field as you typed; Alex found that constant movement annoying. The email you typed also stays put after an
 error (it used to be cleared). Gave up: the half-page of art.
 
 ## 2026-12-24: The bot is the animation, and the page never snaps

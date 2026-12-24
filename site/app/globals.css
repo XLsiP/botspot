@@ -1082,7 +1082,7 @@ input:focus-visible {
 	font-size: var(--t-15);
 }
 
-/* Sign in: one centered column, with the bot standing on the email field. */
+/* Sign in: one centered column, with the bot peeking over the headline. */
 .login {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -1091,7 +1091,9 @@ input:focus-visible {
 	min-height: 100dvh;
 }
 .login-top {
-	padding: 1.25rem 1.5rem;
+	display: flex;
+	justify-content: center;
+	padding: 2.5rem 1.5rem 0;
 }
 .login-main {
 	display: flex;
@@ -1116,34 +1118,35 @@ input:focus-visible {
 }
 .login-form {
 	display: grid;
+	justify-items: center;
 	gap: 0.75rem;
 	width: 100%;
-	max-width: 25rem;
+}
+.login-form > * {
+	position: relative; /* in front of the peeking bot */
+}
+.login-form h1 {
+	margin-bottom: 0.35em;
+	font-size: clamp(2rem, 11vw, 5.5rem);
+	white-space: nowrap;
 }
 .login-form label {
-	margin-top: 1rem;
+	margin-block: 0.25rem 1rem;
 	color: var(--muted);
 	font-size: var(--t-17);
 	font-weight: 400;
-	text-wrap: balance;
 }
-.login-field {
-	position: relative;
-	container-type: inline-size;
-	margin-top: 4.25rem; /* room for the bot */
-}
-.login-field input {
-	position: relative;
+.login-form :is(input, .button) {
 	width: 100%;
+	max-width: 25rem;
 	min-height: 3.5rem;
+}
+.login-form input {
 	padding-inline: 1.25rem;
 	border-color: var(--raised);
 	border-radius: 16px;
 	background: var(--raised);
 	font-size: var(--t-17);
-}
-.login-form .button {
-	min-height: 3.5rem;
 }
 .login-text {
 	margin: 1.25rem 0 1.75rem;
@@ -1151,8 +1154,8 @@ input:focus-visible {
 	font-size: var(--t-17);
 }
 .login-foot {
+	max-width: 25rem;
 	min-height: 3.1em;
-	margin-top: 0.75rem;
 	color: var(--muted);
 	font-size: var(--t-15);
 	text-wrap: balance;
@@ -1160,31 +1163,52 @@ input:focus-visible {
 .login-foot.form-error {
 	color: var(--yellow);
 }
-.walker {
-	position: absolute;
-	bottom: 100%;
-	left: 0;
+/* The bot's place in the line, held open from the start so the words never move. Its floor is the bottom of
+   the letters: the bot rises from behind it and ducks back down. */
+.lurker {
+	display: inline-block;
+	width: 1.75em;
+	margin-inline: 0.06em;
+	vertical-align: baseline;
 	color: var(--brand);
-	transform: translateX(var(--x, calc(50cqw - 50%)));
-	transition: transform 0.28s cubic-bezier(0.3, 0.9, 0.4, 1);
+	clip-path: inset(-50% -20% 0);
 }
-.walker .mark {
-	height: 2.75rem;
-}
-.walker-bot {
+.lurker > span,
+.peeker {
 	display: block;
+}
+.lurker > span {
 	transform-origin: 50% 100%;
-	transition: translate 0.12s;
 }
-.is-watching .bot-eyes {
-	translate: 0 7px;
+.lurker .mark {
+	display: block;
+	width: 100%;
+	height: auto;
 }
-/* Up on its legs while it walks to the end of the text, and while the link is being sent. */
-:is(.is-walking, .is-sending) .walker-bot {
-	translate: 0 -0.68rem;
+.lurker.is-watching .bot-eyes {
+	translate: 0 9px;
 }
-:is(.is-walking, .is-sending) .bot-leg {
-	scale: 1;
+.login-form .peekers {
+	position: fixed;
+	inset: 0;
+	overflow: hidden;
+	color: var(--brand);
+	pointer-events: none;
+}
+.peeker {
+	position: absolute;
+	visibility: hidden;
+}
+.peeker .mark {
+	height: clamp(4.5rem, 11vw, 8rem);
+}
+.peeker.is-side {
+	top: 16%;
+	left: 0;
+}
+.peeker.is-corner {
+	right: 0;
+	bottom: 0;
 }
 .mail {
 	position: relative;
@@ -1205,17 +1229,33 @@ input:focus-visible {
 	display: block;
 }
 @media (prefers-reduced-motion: no-preference) {
-	.walker:not(.has-error) .walker-bot {
-		animation: land 0.6s ease-in both;
+	.peeker.is-side {
+		animation: peek-side 1.6s 0.3s both;
 	}
-	.walker .bot-eyes circle {
-		animation: blink 0.18s 0.75s 2;
+	.peeker.is-side .bot-eyes {
+		animation: look 1.6s 0.3s both;
 	}
-	:is(.is-walking, .is-sending) .bot-leg {
-		animation: jog 0.12s infinite alternate;
+	.peeker.is-corner {
+		animation: peek-corner 1.4s 1.7s both;
 	}
-	:is(.is-walking, .is-sending) .bot-leg + .bot-leg {
-		animation-direction: alternate-reverse;
+	.peeker.is-corner .bot-eyes {
+		animation: look 1.4s 1.7s both reverse;
+	}
+	.lurker:not(.is-settled) .mark {
+		animation: pop-over 1.7s 2.9s both;
+	}
+	/* One slow loop, ten seconds long. */
+	.lurker > span {
+		animation: lurk 10s 4.8s infinite ease-in-out;
+	}
+	.lurker:not(.is-watching) .bot-eyes {
+		animation: lurk-eyes 10s 4.8s infinite ease-in-out;
+	}
+	.lurker .bot-eyes circle {
+		animation: idle-blink 5s 5.2s infinite;
+	}
+	.lurker.is-sending > span {
+		animation: bob 0.8s infinite alternate ease-in-out;
 	}
 	.mail > .mark:not(.mail-front) {
 		animation: peek 0.7s 0.15s cubic-bezier(0.3, 1.5, 0.5, 1) both;
@@ -1224,17 +1264,115 @@ input:focus-visible {
 		animation: blink 0.18s 1s 2;
 	}
 }
-@keyframes land {
+/* In, a good look around, and out again. */
+@keyframes peek-side {
+	from,
+	to {
+		visibility: visible;
+		transform: translateX(-115%) rotate(4deg);
+	}
+	28%,
+	74% {
+		transform: translateX(-34%) rotate(16deg);
+		animation-timing-function: ease-in;
+	}
+}
+@keyframes peek-corner {
+	from,
+	to {
+		visibility: visible;
+		transform: translate(70%, 120%) rotate(-10deg);
+	}
+	28%,
+	72% {
+		transform: translate(16%, 26%) rotate(-26deg);
+		animation-timing-function: ease-in;
+	}
+}
+@keyframes look {
+	from,
+	30% {
+		translate: -7px 0;
+	}
+	45%,
+	65% {
+		translate: 8px 0;
+	}
+	80%,
+	to {
+		translate: 0 0;
+	}
+}
+/* Just the eyes first, then all the way up. */
+@keyframes pop-over {
 	from {
-		transform: translateY(-4rem);
-		opacity: 0;
+		transform: translateY(115%);
 	}
+	16%,
+	62% {
+		transform: translateY(24%);
+		animation-timing-function: cubic-bezier(0.3, 0, 0.5, 1);
+	}
+	78% {
+		transform: translateY(-9%) scale(0.95, 1.06);
+	}
+	90% {
+		transform: translateY(3%) scale(1.04, 0.96);
+	}
+}
+/* Lean to one word, lean to the other, duck down until only the eyes show, come back up. */
+@keyframes lurk {
+	from,
+	to {
+		transform: none;
+	}
+	18%,
+	26% {
+		transform: rotate(-6deg);
+	}
+	42%,
 	50% {
-		transform: scale(1.18, 0.74);
-		opacity: 1;
+		transform: rotate(6deg);
 	}
-	75% {
-		transform: translateY(-14%) scale(0.96, 1.05);
+	68%,
+	80% {
+		transform: translateY(27%);
+	}
+}
+@keyframes lurk-eyes {
+	from,
+	60%,
+	to {
+		translate: 0 0;
+	}
+	18%,
+	26% {
+		translate: -7px 0;
+	}
+	42%,
+	50% {
+		translate: 7px 0;
+	}
+	70% {
+		translate: -5px 0;
+	}
+	78% {
+		translate: 5px 0;
+	}
+}
+@keyframes idle-blink {
+	from,
+	4%,
+	to {
+		scale: 1 1;
+	}
+	2% {
+		scale: 1 0.08;
+	}
+}
+@keyframes bob {
+	to {
+		transform: translateY(22%);
 	}
 }
 @keyframes peek {

@@ -47,10 +47,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
 						</Link>
 					</>
 				) : (
-					<>
-						<h1>Hello there, human</h1>
-						<LoginForm next={safeNext(next)} error={error} />
-					</>
+					<LoginForm next={safeNext(next)} error={error} />
 				)}
 			</main>
 		</div>
