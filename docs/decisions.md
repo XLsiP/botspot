@@ -9,9 +9,10 @@ same bots as the rest of the site, and the exact report lines sit under it, so n
 showing the whole report on the homepage.
 
 ## 2026-12-24: The main color, the bots and the plans never share a color
-Plan cards used the bots' colors, which could read as "a different bot per plan". Alex kept yellow for
-the logo and picked mint, violet and pastel red for Free, Pro and Studio, with the rule that the main
-color belongs to no bot or plan. So the yellow goal seeker became cream white. Gave up: a yellow bot.
+Plan cards used the bots' colors, which could read as "a different bot per plan". Alex picked mint,
+violet and pastel red for Free, Pro and Studio, with the rule that the main color belongs to no bot or
+plan. Still open: the final logo color. Until Alex picks it, yellow stays both the logo and the goal
+seeker, and one of the two will change.
 
 ## 2026-12-24: The plugin and web runner say BotSpot too
 Alex saw "AI Playtester" in the upload steps and didn't want it. Everything users read is renamed:

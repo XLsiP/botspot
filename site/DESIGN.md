@@ -23,7 +23,7 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Panel  | #18191C | the app's inset work area |
 | Raised | #232529 | cards, current item, secondary buttons |
 | Brand  | #FFC928 | the main color: logo, main button, small accents. Never a bot or a plan |
-| Cream  | #F7F5EF | the goal seeker bot |
+| Goal   | #FFC928 | the goal seeker bot. Same as brand only until Alex picks the final logo color |
 | Sky    | #7CC8FF | the explorer bot |
 | Pink   | #FF9CC2 | the impatient bot |
 | Mint   | #3EE6A8 | the Free plan |
@@ -31,7 +31,9 @@ looking off to one side. The same head sits on the bots in the rendered art. Eve
 | Red    | #FF8080 | the Studio plan |
 | Lava   | #FF6A3D | findings and destructive actions only (lighter tints for text). Never decoration |
 
-Main color, bots, plans and findings never share a color, so no color can be read two ways. Dark only.
+Main color, bots, plans and findings never share a color, so no color can be read two ways. The one
+exception is open: yellow is still both the brand and the goal seeker, and one of them moves once Alex
+picks. To move it, change `--brand` (plus the two icon files) or `--goal` and re-render the art. Dark only.
 
 ## Type
 - Figtree for everything: round and geometric like the logo, plain at small sizes.

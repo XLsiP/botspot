@@ -7,10 +7,10 @@
 	--text: #f4f3ef;
 	--muted: #a5a8ae;
 
-	/* The main color: never a bot's or a plan's. app/icon.svg and app/apple-icon.png carry it too. */
+	/* The main color: meant to be no bot's or plan's. app/icon.svg and app/apple-icon.png carry it too. */
 	--brand: #ffc928;
 	/* The three bots, and nothing else. */
-	--cream: #f7f5ef;
+	--goal: #ffc928;
 	--sky: #7cc8ff;
 	--pink: #ff9cc2;
 	/* The three plans, and nothing else. */
@@ -456,7 +456,7 @@ a:has(> .wordmark) {
 	color: var(--sky);
 }
 .personas > :nth-child(2) .mark {
-	color: var(--cream);
+	color: var(--goal);
 }
 .personas > :nth-child(3) .mark {
 	color: var(--pink);
