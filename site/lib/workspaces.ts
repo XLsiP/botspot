@@ -45,6 +45,10 @@ export const gameNames = cache(async (ws: string): Promise<string[]> => {
 	if (!/^[0-9a-f-]{36}$/i.test(ws)) return [];
 	const supabase = await createClient();
 	const { data, error } = await supabase.from("reports").select("game").eq("workspace_id", ws).order("game").limit(1000);
-	if (error) throw new Error(`Could not load games: ${error.message}`);
+	if (error) {
+		// Only the game shortcuts depend on this: don't take Settings and billing down with it.
+		console.error(`Could not load games: ${error.message}`);
+		return [];
+	}
 	return [...new Set(data.map((g) => g.game as string))];
 });

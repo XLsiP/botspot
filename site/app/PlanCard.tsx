@@ -7,7 +7,7 @@ export default function PlanCard({ plan, action }: { plan: Plan; action: ReactNo
 	return (
 		<div className={`plan plan-${plan.id}`}>
 			{plan.flag ? <p className="plan-flag">{plan.flag}</p> : null}
-			<div className="plan-head">
+			<div>
 				<p className="plan-brand">
 					<Mark />
 					BotSpot

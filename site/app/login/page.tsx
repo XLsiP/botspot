@@ -36,7 +36,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
 						<p className="login-text" role="status">
 							We sent you a sign-in link. It works once and expires in an hour.
 						</p>
-						<Link className="button secondary" href="/login">
+						<Link className="button secondary" href={`/login?next=${encodeURIComponent(safeNext(next))}`}>
 							Use a different email
 						</Link>
 					</>

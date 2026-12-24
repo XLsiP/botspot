@@ -1,6 +1,6 @@
 # Ship 017: BotSpot redesign and logo
 
-Status: in-progress
+Status: done (awaiting review)
 
 ## Goal
 Every page of the site shares one dark BotSpot look, with a logo, based on the references Alex
@@ -25,6 +25,7 @@ No Studio steps. Alex checks in a browser (`cd site && npm install && npm run de
 
 ## Files in scope
 - site/app/**, site/lib/plans.ts, site/lib/workspaces.ts, site/public/art/, site/scripts/preview-html.mjs
+- site/lib/safeNext.ts + its test (open redirect found in review), site/app/login/actions.ts
 - site/DESIGN.md, docs/decisions.md, docs/ships/017-*.md, CLAUDE.md
 
 ## Out of scope

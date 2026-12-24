@@ -103,5 +103,8 @@ test("after sign-in, only same-site paths are followed", () => {
 	assert.equal(safeNext("//evil.example"), "/dashboard");
 	assert.equal(safeNext("/\\evil.example"), "/dashboard");
 	assert.equal(safeNext("https://evil.example"), "/dashboard");
+	assert.equal(safeNext("/\t/evil.example"), "/dashboard");
+	assert.equal(safeNext("/\n/evil.example"), "/dashboard");
+	assert.equal(safeNext("/w/abc?game=Tower%20of%20Cheese"), "/w/abc?game=Tower%20of%20Cheese");
 	assert.equal(safeNext(null), "/dashboard");
 });

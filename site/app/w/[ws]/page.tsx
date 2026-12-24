@@ -45,7 +45,7 @@ export default async function Reports({
 	return (
 		<>
 			<div className="bar">
-				<h1>{game ?? "Reports"}</h1>
+				<h1>{game && rows.length > 0 ? game : "Reports"}</h1>
 				{count ? <span className="muted">{count === 1 ? "1 report" : `${count} reports`}</span> : null}
 			</div>
 			{/* Phones have no room for the sidebar's game list, so it becomes a row of pills. */}

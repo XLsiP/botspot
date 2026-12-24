@@ -850,6 +850,9 @@ a.side-item:hover {
 	background: var(--raised);
 	color: var(--text);
 }
+.side-games .side-item:focus-visible {
+	outline-offset: -2px; /* the list scrolls, so an outer ring would be cut off */
+}
 .icon {
 	width: 1rem;
 	height: 1rem;
