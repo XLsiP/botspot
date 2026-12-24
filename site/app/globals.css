@@ -899,7 +899,18 @@ a:has(> .wordmark) {
 	}
 }
 
-/* Point at any bot on the page and it hops. */
+/* Letters that jump out of the pointer's way. The outer span stays put, so nothing flickers. */
+.jumpy {
+	white-space: nowrap;
+}
+.jumpy span {
+	display: inline-block;
+}
+.jumpy > span > span {
+	transition: translate 0.6s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+/* Point at a persona or a plan and its bot hops. */
 @keyframes hop {
 	20% {
 		transform: scale(1.12, 0.8);
@@ -911,23 +922,18 @@ a:has(> .wordmark) {
 		transform: scale(1.1, 0.86);
 	}
 }
-.plugin-file .mark,
-.runner .mark,
 .personas .mark,
 .plan-brand .mark {
 	transform-origin: 50% 100%;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-	.steps .step:hover :is(.plugin-file, .runner) > .mark,
 	.personas > div:hover .mark,
 	.plan:hover .plan-brand .mark {
 		animation: hop 0.5s ease-out;
 	}
-	.steps .step:hover .is-goal > .mark {
-		animation-delay: 0.09s;
-	}
-	.steps .step:hover .is-impatient > .mark {
-		animation-delay: 0.18s;
+	.jumpy > span:hover > span {
+		translate: 0 -0.22em;
+		transition-duration: 0.12s;
 	}
 }
 

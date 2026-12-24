@@ -61,7 +61,7 @@ anything wrong is yellow. Dark only.
 - No stats, quotes, trials or sign-in options we don't have. No eyebrow labels, no all-caps.
 - Pills are for actions and filters; cards 14 px; inputs 12 px; sidebar items 8 px.
 - Motion only answers the visitor (scrolling, pointing, clicking), except the four scenes, and never moves
-  or delays words, links or buttons. One thing at a time: install pictures play once each, in turn. Off
+  or delays words, links or buttons. One thing at a time: install pictures play in turn on scroll, and again on hover or tap. Off
   under prefers-reduced-motion. Alex's limit: fun, but never so much that people can't get to what they want.
 - The bot is what moves: it hops on click (three tricks in turn) or when pointed at, and in the top bar it
   knocks its name away on the way down the page and types it back on the way up.

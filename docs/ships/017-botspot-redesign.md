@@ -17,7 +17,7 @@ sent: Spotify (plan cards), Replit and Meta Muse (sign-in), Linear (the app).
 - Users see "BotSpot" everywhere: site, plugin toolbar, Output lines, web runner, download file name.
 - The landing page shows four problems as full-screen looping animations, each with the report lines it came from.
 - Install is three color tiles, each with a picture of that step in Studio and the download button in the first.
-- The logo bot does a trick when clicked, clears and retypes its name on scroll, and each install picture plays once. All of it is off under reduced motion.
+- The logo bot does a trick when clicked, clears and retypes its name on scroll, and each install picture plays on scroll and replays on hover or tap. All of it is off under reduced motion.
 - Scene videos load only when on screen, can be paused, and stay a still picture under reduced motion.
 - Red, blue, yellow and grays on the whole site. In the interface red never marks a problem; yellow does.
 - Report lines on the landing page match what the plugin prints. Text from games is still rendered as text.
