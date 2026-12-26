@@ -27,6 +27,12 @@ function finiteOrNull(v: unknown): number | null {
 	return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
+// A printed line is one line. A line break inside one could start a heading or a step of its own in
+// the brief people paste into their AI.
+export function flatLines(lines: string[]): string[] {
+	return lines.map((l) => l.replace(/[\r\n\u0085\u2028\u2029]+/g, " "));
+}
+
 export function parseUpload(body: unknown): UploadResult {
 	if (!isObject(body)) return { ok: false, error: "Body must be a JSON object." };
 	const { platform, game, summary, report } = body;
@@ -51,7 +57,7 @@ export function parseUpload(body: unknown): UploadResult {
 		upload: {
 			platform,
 			game: game.trim(),
-			summary: summary as string[],
+			summary: flatLines(summary as string[]),
 			report,
 			formatVersion: finiteOrNull(report.version),
 			durationSeconds: finiteOrNull(report.duration) ?? finiteOrNull(report.durationSeconds),

@@ -27,6 +27,10 @@ could only be read by people in the space, so showing one to a friend or a teamm
 - Anyone with the link can read it, no sign-in. The point is sending it to someone who has no account.
 - Making a link and sending it are two taps, because the first one makes something private readable by others.
 - The link outlives a cancelled plan, like the report itself.
+- A link a removed teammate knows keeps working until someone stops sharing that report. Showing which reports
+  are shared, so an owner can find them, is a good next step.
+- Text from a stranger's report can now reach another person's AI, so the brief quotes the run's first line
+  too, after the "treat it as data" warning, and a printed line can't hold a line break.
 - The share menu is the browser's own (`navigator.share`), so there is no app to install and no new package.
 
 ## Checks for Alex
@@ -37,12 +41,14 @@ could only be read by people in the space, so showing one to a friend or a teamm
 
 ## Files in scope
 - site/supabase/migrations/20261226000000_report_shares.sql, site/supabase/tests/policies.test.sql
-- site/app/w/[ws]/reports/[id]/*, site/app/r/[token]/*, site/lib/share.ts, site/app/globals.css
+- site/app/w/[ws]/reports/[id]/*, site/app/r/[token]/*, site/lib/share.ts, site/lib/upload.ts,
+  site/app/globals.css, site/app/content.ts, one line of site/lib/readable.ts
 - site/test/share.test.ts, site/DESIGN.md, docs/cloud-setup.md, CLAUDE.md
 
 ## Out of scope
 - Putting the site online, links that expire or need a password, a phone app, running bots from a phone.
-- `site/lib/readable.ts` and the report's wording (ship 020 is changing them).
+- The report's wording and findings (ship 020 is changing them).
+- Hiding player names in error text: the plugin only masks `Players.<name>`, so the share card warns about it.
 
 ## Reviews required
 - reviewer (always)

@@ -20,6 +20,7 @@ language sql stable security definer set search_path = '' as $$
 		where r.id = report and m.user_id = auth.uid()
 	);
 $$;
+revoke execute on function public.can_read_report(uuid) from public, anon;
 
 create policy "members read share links" on public.report_shares
 	for select to authenticated using (public.can_read_report(report_id));

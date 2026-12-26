@@ -6,6 +6,7 @@ import ReportView, { ReportHead, type ReportFacts } from "../../w/[ws]/reports/[
 import { readable } from "@/lib/readable.ts";
 import { isShareToken } from "@/lib/share.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
+import { flatLines } from "@/lib/upload.ts";
 
 type Shared = ReportFacts & { summary: string[] };
 
@@ -21,7 +22,8 @@ const sharedReport = cache(async (token: string): Promise<Shared> => {
 	if (error) throw new Error(`Could not load a shared report: ${error.message}`);
 	const report = data?.reports as unknown as Shared | undefined;
 	if (!report) notFound();
-	return report;
+	// Uploads from before line breaks were removed can still hold them.
+	return { ...report, summary: flatLines(report.summary) };
 });
 
 // Chat apps show this as the preview under the link.
