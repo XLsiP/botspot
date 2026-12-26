@@ -217,6 +217,8 @@ end,
 - **Uploads** (`docs/upload-api.md`) carry the summary lines the tool printed; `site/lib/readable.ts`
   rewords them into a readable page and an AI brief, and never computes findings of its own. Changing a
   printed line's wording means updating `readable.ts` and its tests too. Uploading is always the developer's choice.
+- **Share links** (`/r/<code>`) are the only way to read a report without signing in. That page shows the
+  readable report and nothing about the space, its people, other runs or the raw JSON. Reports start private.
 - **Progress** for a bot = a new 8-stud area visited, a target reached, or a leaderstats change.
   **Stall** = no progress for `StallSeconds`. **Gave up** = no progress for 60 s (30 s impatient).
 - **Targets** are what a new player would walk to: enabled ProximityPrompts, NPC Humanoids,

@@ -1,3 +1,4 @@
+import { Icon } from "../../../../icons";
 import type { Finding, Readable } from "@/lib/readable.ts";
 import CopyBrief from "./CopyBrief.tsx";
 
@@ -24,6 +25,37 @@ function Findings({ title, list }: { title: string; list: Finding[] }) {
 					</li>
 				))}
 			</ol>
+		</>
+	);
+}
+
+export type ReportFacts = {
+	platform: string;
+	game: string;
+	duration_seconds: number | null;
+	bot_count: number | null;
+	format_version?: number | null;
+	created_at: string;
+};
+
+export const when = (iso: string) => `${new Date(iso).toUTCString().slice(5, 22)} UTC`;
+
+export function ReportHead({ r }: { r: ReportFacts }) {
+	return (
+		<>
+			<span className="tile">
+				<Icon name="game" />
+			</span>
+			<h1>{r.game}</h1>
+			<ul className="facts">
+				<li>{r.platform === "roblox" ? "Roblox" : "Web"}</li>
+				{r.bot_count != null ? <li>{r.bot_count === 1 ? "1 bot" : `${r.bot_count} bots`}</li> : null}
+				{r.duration_seconds != null ? <li>{Math.round(r.duration_seconds)} seconds</li> : null}
+				<li>
+					Uploaded <time dateTime={r.created_at}>{when(r.created_at)}</time>
+				</li>
+				{r.format_version != null ? <li>Format v{r.format_version}</li> : null}
+			</ul>
 		</>
 	);
 }

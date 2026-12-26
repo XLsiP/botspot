@@ -1644,6 +1644,10 @@ a.side-item:hover {
 .bar a:hover {
 	color: var(--text);
 }
+.bar .bar-send {
+	margin-left: auto;
+	color: var(--text);
+}
 .crumb-sep {
 	color: #6b7078;
 }
@@ -1862,9 +1866,67 @@ pre.output {
 	color: var(--muted);
 	overflow-wrap: anywhere;
 }
-.doc > .fold + .actions {
+/* Sending a report: same card as the AI one, stacked so the buttons are easy to tap. */
+.share {
+	display: grid;
+	gap: 0.9rem;
+	margin-top: 2.5rem;
+	padding: 1.1rem 1.25rem;
+	border-radius: 14px;
+	background: var(--raised);
+}
+.share h2 {
+	margin: 0 0 0.2rem;
+	font-size: var(--t-17);
+}
+.share input {
+	width: 100%;
+	text-overflow: ellipsis;
+}
+.share .button.secondary {
+	background: #34373d;
+	box-shadow: none;
+}
+.share .button.secondary:hover {
+	background: #40444b;
+}
+.share .actions {
+	gap: 0.75rem 1rem;
+}
+.share .form-error:empty {
+	display: none;
+}
+.share + .actions {
 	gap: 0.75rem 1.5rem;
-	margin-top: 1rem;
+	margin-top: 1.5rem;
+}
+@media (max-width: 34rem) {
+	.share .button,
+	.for-ai > .button {
+		width: 100%;
+		min-height: 2.75rem;
+	}
+	.share .link-button {
+		min-height: 2.75rem;
+	}
+}
+/* The page a share link opens: no sidebar, because its reader may not have an account. */
+.shared {
+	min-height: 100dvh;
+	padding: 0 0.5rem;
+	font-size: var(--t-15);
+}
+.shared > header {
+	padding: 0.9rem 0.75rem;
+}
+.shared > footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.9rem 1.5rem;
+	padding: 1.75rem 1rem 2.5rem;
+	color: var(--muted);
 }
 .history {
 	margin: 0;
