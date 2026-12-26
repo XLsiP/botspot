@@ -48,6 +48,11 @@ export default async function Reports({
 			<div className="bar">
 				<h1>{game && rows.length > 0 ? game : "Reports"}</h1>
 				{count ? <span className="muted">{count === 1 ? "1 report" : `${count} reports`}</span> : null}
+				{game && (count ?? 0) > 1 ? (
+					<Link className="button secondary small" aria-label="Compare before and after a fix" href={`/w/${ws}/compare?game=${encodeURIComponent(game)}`}>
+						Compare
+					</Link>
+				) : null}
 			</div>
 			{/* Phones have no room for the sidebar's game list, so it becomes a row of pills. */}
 			{games.length > 1 ? (

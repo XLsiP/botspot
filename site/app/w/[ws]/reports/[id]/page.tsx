@@ -83,6 +83,14 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 								</li>
 							))}
 						</ol>
+						{history.some((h) => h.id === r.id) && history.at(-1)!.id !== r.id ? (
+							<p className="actions compare-link">
+								<Link className="button secondary small" href={`/w/${ws}/compare?game=${encodeURIComponent(r.game)}&from=${r.id}`}>
+									Compare with earlier tests
+								</Link>
+								<span className="muted">Use this if it was the first test after a fix.</span>
+							</p>
+						) : null}
 					</>
 				) : null}
 			</div>
