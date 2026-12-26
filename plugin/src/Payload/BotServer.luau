@@ -8,6 +8,7 @@ local LogService = game:GetService("LogService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StudioTestService = game:GetService("StudioTestService")
+local Workspace = game:GetService("Workspace")
 
 local args = StudioTestService:GetTestArgs()
 if type(args) ~= "table" or args.playtester ~= true then
@@ -33,6 +34,8 @@ local JOIN_WAIT_SECONDS = 180 -- never wait longer than this for every bot to jo
 local MAX_EVENTS_PER_BOT = 500
 local MAX_ERRORS = 100
 local MAX_FAR_NAMES = 100 -- per message; the client sends no more than this
+local NEAR_DEATH = 20 -- studs; the closest character within this range of a death is named in the report
+local NEAR_FALL = 8 -- the same for a bot in the air, when a fall is the likelier cause
 local ALLOWED_KINDS = {
 	targets = true,
 	far = true,
@@ -40,6 +43,8 @@ local ALLOWED_KINDS = {
 	unreachable = true,
 	hazard = true,
 	stall = true,
+	heading = true,
+	blocked = true,
 	ui = true,
 	error = true,
 	note = true,
@@ -61,6 +66,18 @@ local function round(n: number): number
 	return math.floor(n * 10 + 0.5) / 10
 end
 
+-- The first `max` bytes, never ending in half a character (the report's JSON must stay valid).
+local function cut(text: string, max: number): string
+	local out = string.sub(text, 1, max)
+	for _ = 1, 3 do
+		if utf8.len(out) ~= nil then
+			break
+		end
+		out = string.sub(out, 1, -2)
+	end
+	return out
+end
+
 local function vec(v: Vector3): { number }
 	return { round(v.X), round(v.Y), round(v.Z) }
 end
@@ -77,6 +94,7 @@ local report = {
 	timeLimit = TIME_LIMIT * PHASES,
 	stallSeconds = STALL_SECONDS,
 	exploredUnit = "area",
+	triesTracked = true, -- targets[name].tried counts the walks to it; older reports don't have it
 	bots = {},
 	targets = {},
 	ui = {}, -- a list; uiSeen keeps it free of repeats
@@ -89,6 +107,7 @@ local clientErrors = {} -- [bot record] = errors kept, capped per bot
 
 local bots = {} -- [Player] = bot record
 local nextId = 0
+local headings: { [Player]: string } = {} -- the target each bot is walking to
 
 local function addEvent(bot, kind: string, data)
 	if #bot.events >= MAX_EVENTS_PER_BOT then
@@ -146,11 +165,103 @@ local function watchStats(player: Player)
 	end)
 end
 
+type Ground = { pos: Vector3, touch: boolean, since: number }
+local lastGround: { [Player]: Ground } = {} -- the last solid thing under each bot
+local groundBefore: { [Player]: Ground } = {} -- the one before it, of the other sort (touch part or not)
+
+-- What the bot is standing on, or nil when it's in the air. `reach` fits the character: tall ones stand
+-- with their middle higher up.
+local function groundUnder(character: Model, root: BasePart): RaycastResult?
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	params.RespectCanCollide = true
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	local reach = root.Size.Y / 2 + math.max(2, if humanoid then humanoid.HipHeight else 2) + 2
+	return Workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), params)
+end
+
+local function isTouchPart(instance: Instance): boolean
+	return instance:FindFirstChildOfClass("TouchTransmitter") ~= nil
+end
+
+local function trackGround(player: Player, character: Model, root: BasePart)
+	local hit = groundUnder(character, root)
+	if not hit then
+		return
+	end
+	local touch = isTouchPart(hit.Instance)
+	local last = lastGround[player]
+	if last and last.touch == touch then
+		last.pos = root.Position
+		return
+	end
+	if last then
+		groundBefore[player] = last
+	end
+	lastGround[player] = { pos = root.Position, touch = touch, since = os.clock() }
+end
+
+-- Where the bot last stood. Landing on a touch part and dying at once (lava) doesn't count as standing.
+local function stoodAt(player: Player): Vector3?
+	local last = lastGround[player]
+	if last and last.touch and os.clock() - last.since < 0.5 and groundBefore[player] then
+		last = groundBefore[player]
+	end
+	return if last then last.pos else nil
+end
+
+-- What can be seen about a death: whether the bot had ground under it, a touch part it was over, and the
+-- closest living character. These are facts about the moment, not proof of the cause.
+local function deathFacts(player: Player, character: Model, root: BasePart)
+	local facts: { [string]: any } = { pos = vec(root.Position) }
+	local under = groundUnder(character, root)
+	local last = lastGround[player]
+	local justLanded = last ~= nil and last.touch and os.clock() - last.since < 0.5
+	-- The server sees the bot's body a moment late, so a fall often shows as "no ground here".
+	if under and not justLanded then
+		facts.grounded = true
+	else
+		facts.inAir = true
+		local stood = stoodAt(player)
+		facts.fellFrom = if stood then vec(stood) else nil
+	end
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	local below = Workspace:Raycast(root.Position, Vector3.new(0, -60, 0), params)
+	if below and isTouchPart(below.Instance) then
+		facts.over = cut(below.Instance.Name, 80)
+	end
+
+	local nearest, distance = nil, if facts.inAir then NEAR_FALL else NEAR_DEATH
+	for _, d in Workspace:GetDescendants() do
+		local model = d.Parent
+		if d:IsA("Humanoid") and d.Health > 0 and model and model:IsA("Model") and model ~= character then
+			local body = model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart
+			if body and body:IsA("BasePart") and not Players:GetPlayerFromCharacter(model) then
+				local away = (body.Position - root.Position).Magnitude
+				if away < distance then
+					nearest, distance = model, away
+				end
+			end
+		end
+	end
+	if nearest then
+		facts.near = cut(nearest.Name, 80)
+		facts.nearDistance = round(distance)
+	end
+	return facts
+end
+
 local function watchCharacter(player: Player, character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10)
 	if not humanoid or not humanoid:IsA("Humanoid") then
 		return
 	end
+	lastGround[player] = nil
+	groundBefore[player] = nil
 	humanoid.Died:Connect(function()
 		local bot = bots[player]
 		if not bot or bot.finished then
@@ -158,7 +269,28 @@ local function watchCharacter(player: Player, character: Model)
 		end
 		bot.deaths += 1
 		local root = character:FindFirstChild("HumanoidRootPart")
-		addEvent(bot, "death", if root and root:IsA("BasePart") then { pos = vec(root.Position) } else nil)
+		if not root or not root:IsA("BasePart") then
+			-- Roblox removes a body that falls out of the world. A game can remove it too, so don't say which.
+			local ground = stoodAt(player)
+			addEvent(bot, "death", {
+				where = "no body left",
+				fellFrom = if ground then vec(ground) else nil,
+				target = headings[player],
+			})
+			return
+		end
+		local ok, facts = pcall(deathFacts, player, character, root)
+		if not ok then
+			-- Never lose a death because the look around it failed.
+			addEvent(
+				bot,
+				"note",
+				{ message = "death not looked at: " .. string.sub(tostring(facts), 1, 200) }
+			)
+			facts = { pos = vec(root.Position), lookFailed = true }
+		end
+		facts.target = headings[player]
+		addEvent(bot, "death", facts)
 	end)
 end
 
@@ -180,6 +312,7 @@ local function newRecord(player: Player, persona: string)
 		statsEnd = {},
 	}
 	bots[player] = bot
+	headings[player] = nil
 	table.insert(report.bots, bot)
 	player:SetAttribute("PlaytesterPersona", persona)
 	return bot
@@ -246,6 +379,18 @@ LogService.MessageOut:Connect(function(message, messageType)
 	end
 end)
 
+-- A position sent by the client, or nil when it isn't three numbers.
+local function numbers(value: any): { number }?
+	if type(value) ~= "table" then
+		return nil
+	end
+	local x, y, z = value[1], value[2], value[3]
+	if type(x) == "number" and type(y) == "number" and type(z) == "number" then
+		return { x, y, z }
+	end
+	return nil
+end
+
 remote.OnServerEvent:Connect(function(player, kind, data)
 	local bot = bots[player]
 	if not bot or type(kind) ~= "string" or not ALLOWED_KINDS[kind] then
@@ -275,6 +420,15 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 				report.targets[name].far = nil
 			end
 		end
+		-- Roblox couldn't say whether there is a path. Not walked to, and not "a longer run may get there".
+		for i, name in (if type(data.skipped) == "table" then data.skipped else {}) do
+			if type(i) ~= "number" or i > MAX_FAR_NAMES then
+				break
+			end
+			if type(name) == "string" and report.targets[name] then
+				report.targets[name].skipped = true
+			end
+		end
 		for i, name in (if type(data.closed) == "table" then data.closed else {}) do
 			if type(i) ~= "number" or i > MAX_FAR_NAMES then
 				break
@@ -282,6 +436,29 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 			if type(name) == "string" and report.targets[name] and not farOpen[name] then
 				report.targets[name].far = true
 			end
+		end
+		return
+	elseif kind == "hazard" then
+		-- The bot died beside it and won't go near it again.
+		if type(data.target) == "string" and report.targets[data.target] then
+			report.targets[data.target].skipped = true
+		end
+	elseif kind == "blocked" then
+		data = {
+			pos = numbers(data.pos),
+			target = if type(data.target) == "string" and report.targets[data.target]
+				then data.target
+				else nil,
+			seconds = tonumber(data.seconds),
+			by = if type(data.by) == "string" then cut(data.by, 120) else nil,
+			byPos = numbers(data.byPos),
+			lookFailed = data.lookFailed == true or nil,
+		}
+	elseif kind == "heading" then
+		local target = if type(data.target) == "string" then report.targets[data.target] else nil
+		headings[player] = if target then data.target else nil
+		if target then
+			target.tried = (target.tried or 0) + 1
 		end
 		return
 	elseif kind == "ui" then
@@ -328,6 +505,20 @@ remote.OnServerEvent:Connect(function(player, kind, data)
 	end
 
 	addEvent(bot, kind, data)
+end)
+
+-- Ten times a second, so the last solid ground before a fall is close to the edge.
+task.spawn(function()
+	while not ended do
+		for player, bot in bots do
+			local character = player.Character
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			if character and root and root:IsA("BasePart") and not bot.finished then
+				trackGround(player, character, root)
+			end
+		end
+		task.wait(0.1)
+	end
 end)
 
 -- Position of every bot once a second, as { t, x, y, z }.

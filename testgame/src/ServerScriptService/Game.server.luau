@@ -225,6 +225,51 @@ for i = 1, 5 do
 	end)
 end
 
+-- A well in a small room whose keeper stands in the only doorway (TRAP: "What blocked bots" names the
+-- Gatekeeper). Roblox's path planner ignores characters, so bots walk straight into one.
+local room = Vector3.new(48, 6, 25)
+part({ Name = "WellWallBack", Size = Vector3.new(1, 10, 14), Position = room + Vector3.new(7, 0, 0) })
+part({ Name = "WellWallLeft", Size = Vector3.new(14, 10, 1), Position = room + Vector3.new(0, 0, -7) })
+part({ Name = "WellWallRight", Size = Vector3.new(14, 10, 1), Position = room + Vector3.new(0, 0, 7) })
+for _, side in { -1, 1 } do
+	part({
+		Name = "WellWallFront",
+		Size = Vector3.new(1, 10, 4),
+		Position = room + Vector3.new(-7, 0, side * 5),
+	})
+end
+local well = part({ Name = "Well", Size = Vector3.new(3, 3, 3), Position = room + Vector3.new(4, -3.5, 0) })
+addPrompt(well, "Old Well", "Drink")
+
+local function character(name: string, position: Vector3, size: Vector3): (Model, Part)
+	local model = Instance.new("Model")
+	model.Name = name
+	local body = part({ Name = "HumanoidRootPart", Size = size, Position = position, Parent = model })
+	model.PrimaryPart = body
+	Instance.new("Humanoid").Parent = model
+	model.Parent = map
+	return model, body
+end
+character("Gatekeeper", room + Vector3.new(-7, -2.5, 0), Vector3.new(1, 5, 5))
+
+-- A guard that hurts anyone who comes close (TRAP: "How bots died" says the Angry Guard was close by).
+local _, guardBody = character("Angry Guard", Vector3.new(-50, 3.5, -50), Vector3.new(2, 5, 1))
+task.spawn(function()
+	while guardBody.Parent do
+		for _, player in Players:GetPlayers() do
+			local model = player.Character
+			local root = model and model:FindFirstChild("HumanoidRootPart")
+			local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+			if root and root:IsA("BasePart") and humanoid then
+				if (root.Position - guardBody.Position).Magnitude < 8 then
+					humanoid:TakeDamage(100)
+				end
+			end
+		end
+		task.wait(0.2)
+	end
+end)
+
 -- Daily reward crate near the spawn, easy to reach.
 local crate = part({
 	Name = "DailyRewardCrate",

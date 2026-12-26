@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-26: The report says what was seen, close enough to fix it (ship 020)
+A blind test asked whether the report makes a game better: an AI fixed a copy of Hollow Suns from the
+report alone, and nothing improved. The bot had stood against an NPC for 27 seconds, but the report rounded
+that to a 16-stud square and the AI moved a job board instead. Now the report names the exact place, what
+was in front of the bot, where it was going, and what was around it when it died. It says "close by" and
+"in the air", never "killed by", because a bot can't know. Things no bot set off for moved out of "Never
+reached" into a line of their own: a hidden chest had ranked as the top problem. Gave up: a shorter report,
+and naming causes.
+
 ## 2026-12-24: One report, two readers (ship 019)
 Alex wants a report a person can read and one to hand to an AI, both in the BotSpot account. The site
 builds both from the lines a run printed, so it works for reports already uploaded, for Roblox and web,

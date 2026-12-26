@@ -85,6 +85,18 @@ local function round(n: number): number
 	return math.floor(n * 10 + 0.5) / 10
 end
 
+-- The first `max` bytes, never ending in half a character (the report's JSON must stay valid).
+local function cut(text: string, max: number): string
+	local out = string.sub(text, 1, max)
+	for _ = 1, 3 do
+		if utf8.len(out) ~= nil then
+			break
+		end
+		out = string.sub(out, 1, -2)
+	end
+	return out
+end
+
 local function arr(v: Vector3): { number }
 	return { round(v.X), round(v.Y), round(v.Z) }
 end
@@ -396,6 +408,9 @@ local function checkFarOnce(id: number, tries: { [string]: number })
 			-- Roblox couldn't answer. Not "no path": try again on the next look, and after three tries
 			-- leave it out of the far list, so it counts as never reached.
 			tries[target.key] = (tries[target.key] or 0) + 1
+			if tries[target.key] >= 3 then
+				send("far", { skipped = { target.key } })
+			end
 		else
 			farAccess[target.key] = "closed"
 			send("far", { closed = { target.key } })
@@ -421,6 +436,70 @@ local function checkFarTargets(id: number)
 end
 
 local walkToInner: (Vector3, number) -> (boolean, string)
+
+-- What a developer would call this part: the character it belongs to, or its place in the Explorer.
+local function nameOf(part: BasePart): string
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model and model ~= Workspace do
+		if model:FindFirstChildOfClass("Humanoid") then
+			return model.Name
+		end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return (string.gsub(part:GetFullName(), "^Workspace%.", ""))
+end
+
+-- The solid thing right in front of the bot, on its way to `toward`. nil when nothing solid is there.
+-- A box pushed forward against real shapes, starting just behind the bot and above its feet, so the
+-- floor and small steps don't count, and neither does a building the bot is standing inside.
+local function solidAhead(root: BasePart, toward: Vector3): BasePart?
+	local flat = Vector3.new(toward.X - root.Position.X, 0, toward.Z - root.Position.Z)
+	if flat.Magnitude < 0.1 then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { player.Character :: Instance }
+	params.RespectCanCollide = true
+	local direction = flat.Unit
+	local start = root.Position - direction
+	local hit = Workspace:Blockcast(
+		CFrame.lookAt(start, start + direction),
+		Vector3.new(2, 3.5, 0.5),
+		direction * 4,
+		params
+	)
+	return if hit then hit.Instance else nil
+end
+
+local headingFor: string? = nil -- the target the bot is walking to; nil while it wanders
+
+-- Tells the server, which needs it when the bot dies. Not an event: it only updates the bot's record.
+local function setHeading(key: string?)
+	headingFor = key
+	send("heading", { target = key })
+end
+
+-- A walk that ended early: the place, what was in the way, and where the bot was going.
+local function reportBlocked(toward: Vector3, seconds: number, onlyIfSolid: boolean)
+	local _, root = getCharacter()
+	if not root then
+		return
+	end
+	local ok, part = pcall(solidAhead, root, toward)
+	local by = if ok then part else nil
+	if onlyIfSolid and not by then
+		return
+	end
+	send("blocked", {
+		pos = arr(root.Position),
+		target = headingFor,
+		seconds = round(seconds),
+		by = if by then cut(nameOf(by), 120) else nil,
+		byPos = if by then arr(by.Position) else nil,
+		lookFailed = if ok then nil else true,
+	})
+end
 
 -- The game's own walk speed, remembered so the bot can always go back to it. If the game changes
 -- WalkSpeed (a speed upgrade), that becomes the new base.
@@ -584,10 +663,14 @@ walkToInner = function(goal: Vector3, depth: number): (boolean, string)
 				jump(humanoid)
 			end
 			humanoid:MoveTo(waypoint.Position)
+			local stepStarted = os.clock()
 			if not waitMoveFinished(humanoid, 4) then
 				-- Bumping into the thing we walked up to is arriving, not being blocked.
 				if closeTo(goal, ARRIVE_DISTANCE) then
 					return true, "path"
+				end
+				if running and getCharacter() then
+					reportBlocked(waypoint.Position, os.clock() - stepStarted, false)
 				end
 				return false, "blocked"
 			end
@@ -616,6 +699,9 @@ walkToInner = function(goal: Vector3, depth: number): (boolean, string)
 			jump(humanoid)
 		end
 		task.wait(if atEdge then 0.05 else 0.3)
+	end
+	if running then
+		reportBlocked(goal, os.clock() - t0, true)
 	end
 	return false, "no_path"
 end
@@ -795,7 +881,11 @@ local function playPhase()
 		if idle > STALL_SECONDS and not stallReported then
 			stallReported = true
 			local _, root = getCharacter()
-			send("stall", { pos = if root then arr(root.Position) else nil, idleSeconds = math.floor(idle) })
+			send("stall", {
+				pos = if root then arr(root.Position) else nil,
+				idleSeconds = math.floor(idle),
+				target = headingFor,
+			})
 		end
 		if idle > GIVE_UP_SECONDS then
 			finish("gave_up")
@@ -824,6 +914,7 @@ local function playPhase()
 		if persona == "explorer" and (target == nil or rng:NextNumber() < 0.4) then
 			local point = wanderPoint(root)
 			if point then
+				setHeading(nil)
 				walkTo(point)
 			end
 		elseif target then
@@ -832,6 +923,7 @@ local function playPhase()
 				farAccess[target.key] = "open"
 				send("far", { open = { target.key } })
 			end
+			setHeading(target.key)
 			local ok, how = walkTo(target.position)
 			local _, rootNow = getCharacter()
 			local close = rootNow ~= nil and (rootNow.Position - target.position).Magnitude < REACH_DISTANCE
@@ -885,6 +977,7 @@ local function resetPhase()
 	failures = {}
 	hazards = {}
 	farAccess = {}
+	headingFor = nil
 	spawnPosition = nil
 	running = true
 end

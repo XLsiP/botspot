@@ -204,6 +204,9 @@ end,
   - Shop door faces away from spawn: `Hard to find` line lists the Shop
   - `Lost Crate` floats off the edge: never reached, and no bot flies toward it
   - `Far Shop` (1,000 studs) and `Later World` (4,000): on the `Far away` line, never in `Never reached`
+  - `Gatekeeper` stands in the only doorway to the `Old Well`: `What blocked bots` names the Gatekeeper,
+    and the well is never reached
+  - `Angry Guard` hurts anyone within 8 studs: when a bot dies there, `How bots died` says the guard was close by
   - Five `Wanderer`s never stand still: at most one entry, `Wanderer (several)`
 - Adding a bot behavior means adding a trap to `testgame/` that proves it, in the same PR.
 - Never weaken a check or remove a trap to make a run look clean.
