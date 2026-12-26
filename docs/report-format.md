@@ -119,7 +119,20 @@ path to it or tried to walk there (left out otherwise). Past 3,000 studs Roblox 
 walks around keeps it. In multi mode each bot names targets itself, so a moving character can have one
 name per bot.
 
-Roblox-only event kinds: `unreachable`, `hazard`, `stat` (`name`, `value`). A Roblox `reached`
+`targets[name].tried` counts the walks bots set off on to that target. `skipped` is `true` when a bot decided
+not to go: it died beside it, or Roblox couldn't say whether there is a path. `triesTracked: true` at the
+top says the report has both; without it, everything unreached reads as tried.
+
+A Roblox `death` event says what was around the bot at that moment, never what killed it: `grounded` (it
+stood on something) or `inAir`, `fellFrom` (where it last stood), `over` (a part with a touch script right
+below), `near` and `nearDistance` (the closest living character, within 20 studs, or 8 in the air), and
+`target` (where it was going). `where: "no body left"` with no `pos` means it fell out of the world or the
+game removed the body. `lookFailed` means the look around it errored. A `stall` also has `target`.
+
+`blocked`: a walk that ended early. `pos`, `seconds`, `target`, `by` and `byPos` (the solid thing right in
+front: a character's name, or the part's place in the Explorer), `lookFailed`.
+
+Roblox-only event kinds: `blocked`, `unreachable`, `hazard`, `stat` (`name`, `value`). A Roblox `reached`
 event also has `via` and `detour`: the walking path's length from spawn to the target divided by
 the straight-line distance, both flat (x, z), left out when the bot walked straight at it or the
 target is under 15 studs from spawn. Summary flags targets that average 1.3 or more as hard to find.
@@ -133,7 +146,17 @@ aborted: "<why>" }` instead.
 Four or more `npc` targets with the same label print as one entry, `<label> (several)`, in the "Never
 reached" and "Reached" lines. A bot reached it if it reached any of them.
 
-Roblox-only summary lines: `Far away, no walking path found (...)` (targets with `far` that no bot
+Roblox-only summary lines added in ship 020:
+
+- `How bots died:`, then a line per death (first 5, then `and N more`). A death with nothing seen near it
+  says so. Older reports, without these fields, print no such line.
+- `What blocked bots:`, then a line per place (within 4 studs) with two or more blocked walks, or one and a
+  stall. One blocked walk alone stays in the raw report. Both this and the line above count as problems.
+- `Not tried, so not tested (...)`: unreached targets no bot set off for. A fact, but the last line then
+  reads `No problems found, but nobody tried the places listed above.`
+- `Not tested: fighting, buying, ...`: always printed, a fact.
+
+Other Roblox-only summary lines: `Far away, no walking path found (...)` (targets with `far` that no bot
 reached; first 5, then `and N more`; a fact, not a problem,
 but the last line then reads `No problems found, apart from the far-away places above.`), stat changes, "Hard to find", "Gave up spots", hidden errors from
 Roblox's own scripts (chat, camera, controls; still a problem, since a developer's own fork of

@@ -291,6 +291,196 @@ local function targetLabels(targets: { [string]: any }): { [string]: string }
 	return labels
 end
 
+local MAX_DETAILS = 5
+local LOOK_FAILED = "couldn't see what was in front"
+local SAME_SPOT = 4 -- studs; blocked walks this close together are one place
+
+local function isPos(pos: any): boolean
+	return type(pos) == "table" and tonumber(pos[1]) ~= nil and tonumber(pos[3]) ~= nil
+end
+
+local function at(pos: any): string
+	return string.format("(%s, %s)", whole(pos[1]), whole(pos[3]))
+end
+
+local function runName(bot: any, unit: string): string
+	return string.format("%s %d (%s)", unit, tonumber(bot.id) or 0, tostring(bot.persona))
+end
+
+local function eventsOf(bot: any): { any }
+	return if type(bot.events) == "table" then bot.events else {}
+end
+
+local function firstLines(lines: { string }): { string }
+	local out = {}
+	for i = 1, math.min(MAX_DETAILS, #lines) do
+		table.insert(out, "    " .. lines[i])
+	end
+	if #lines > MAX_DETAILS then
+		table.insert(out, string.format("    and %d more", #lines - MAX_DETAILS))
+	end
+	return out
+end
+
+-- One line per death: what was seen at that moment. Says "close by", never "killed by".
+local function deathDetails(bots: { any }, unit: string, detailed: boolean): { string }
+	local out = {}
+	for _, bot in bots do
+		for _, e in eventsOf(bot) do
+			if e.kind ~= "death" or not (isPos(e.pos) or e.where == "no body left") then
+				continue
+			end
+			local parts = {}
+			local stood = if isPos(e.fellFrom) then "last solid ground at " .. at(e.fellFrom) else nil
+			if e.where == "no body left" then
+				table.insert(parts, "no body left (fell out of the world, or the game removed it)")
+			elseif e.inAir == true then
+				table.insert(parts, "in the air")
+			end
+			if stood then
+				table.insert(parts, stood)
+			end
+			if type(e.over) == "string" then
+				table.insert(parts, "over " .. clip(e.over, 60))
+			end
+			if type(e.near) == "string" then
+				table.insert(
+					parts,
+					string.format("%s close by (%s studs)", clip(e.near, 60), whole(e.nearDistance))
+				)
+			end
+			if #parts == 0 then
+				if not detailed then
+					continue -- an older report: nothing beyond the "Death spots" line
+				end
+				table.insert(
+					parts,
+					if e.grounded == true
+						then "standing on the ground, no character close by"
+						else "couldn't look at what was around it"
+				)
+			end
+			if type(e.target) == "string" then
+				table.insert(parts, "on the way to " .. clip(e.target, 60))
+			end
+			table.insert(
+				out,
+				(if isPos(e.pos) then at(e.pos) .. ", " else "")
+					.. string.format(
+						"%s at %s s: %s",
+						runName(bot, unit),
+						whole(e.t),
+						table.concat(parts, ", ")
+					)
+			)
+		end
+	end
+	return firstLines(out)
+end
+
+-- Places where something kept stopping bots: two or more blocked walks, or a blocked walk and a stall.
+-- One blocked walk alone stays in the raw report: anyone bumps into something once.
+local function stuckDetails(bots: { any }, unit: string): { string }
+	type Spot = {
+		pos: any,
+		walks: number,
+		stalls: number,
+		seconds: number,
+		runs: { string },
+		goals: { string },
+		by: { [string]: number },
+	}
+	local found: { Spot } = {}
+	local function spotAt(pos: any): Spot?
+		for _, spot in found do
+			local dx, dz = pos[1] - spot.pos[1], pos[3] - spot.pos[3]
+			if dx * dx + dz * dz <= SAME_SPOT * SAME_SPOT then
+				return spot
+			end
+		end
+		return nil
+	end
+	for _, bot in bots do
+		for _, e in eventsOf(bot) do
+			if e.kind ~= "blocked" or not isPos(e.pos) then
+				continue
+			end
+			local spot = spotAt(e.pos)
+			if not spot then
+				spot =
+					{ pos = e.pos, walks = 0, stalls = 0, seconds = 0, runs = {}, goals = {}, by = {} } :: Spot
+				table.insert(found, spot :: Spot)
+			end
+			local s = spot :: Spot
+			s.walks += 1
+			s.seconds += tonumber(e.seconds) or 0
+			local run = runName(bot, unit)
+			if not table.find(s.runs, run) then
+				table.insert(s.runs, run)
+			end
+			if type(e.target) == "string" and not table.find(s.goals, e.target) then
+				table.insert(s.goals, e.target)
+			end
+			if e.lookFailed == true then
+				s.by[LOOK_FAILED] = (s.by[LOOK_FAILED] or 0) + 1
+			end
+			if type(e.by) == "string" then
+				local by = clip(e.by, 80) .. (if isPos(e.byPos) then " at " .. at(e.byPos) else "")
+				s.by[by] = (s.by[by] or 0) + 1
+			end
+		end
+	end
+	for _, bot in bots do
+		for _, e in eventsOf(bot) do
+			local spot = if e.kind == "stall" and isPos(e.pos) then spotAt(e.pos) else nil
+			if spot then
+				spot.stalls += 1
+			end
+		end
+	end
+	local shown = {}
+	for _, spot in found do
+		if spot.walks + spot.stalls >= 2 then
+			table.insert(shown, spot)
+		end
+	end
+	table.sort(shown, function(a: Spot, b: Spot): boolean
+		if a.walks ~= b.walks then
+			return a.walks > b.walks
+		end
+		return at(a.pos) < at(b.pos)
+	end)
+	local out = {}
+	for _, spot in shown do
+		local by, most = "nothing solid seen in front", 0
+		for _, name in sortedKeys(spot.by) do
+			if spot.by[name] > most then
+				by, most = if name == LOOK_FAILED then name else "against " .. name, spot.by[name]
+			end
+		end
+		local goals = ""
+		if #spot.goals > 0 then
+			goals = ", on the way to " .. clip(spot.goals[1], 60)
+			if #spot.goals > 1 then
+				goals ..= string.format(" and %d more", #spot.goals - 1)
+			end
+		end
+		table.insert(
+			out,
+			string.format(
+				"%s, %s: %s, %s s%s (%s)",
+				at(spot.pos),
+				by,
+				plural(spot.walks, "blocked walk"),
+				whole(spot.seconds),
+				goals,
+				table.concat(spot.runs, ", ")
+			)
+		)
+	end
+	return firstLines(out)
+end
+
 -- Bots whose run ended badly: a problem even when no other line says so.
 local BAD_END = { gave_up = true, crashed = true, page_closed = true, left = true }
 
@@ -372,6 +562,7 @@ function Summary.build(report: any): { string }
 	-- How many bots reached each target.
 	local targets: { [string]: any } = if type(report.targets) == "table" then report.targets else {}
 	local never: { string } = {}
+	local untried: { string } = {}
 	local some: { string } = {}
 	local far: { string } = {}
 	local entryOf = if roblox then targetLabels(targets) else {}
@@ -403,7 +594,13 @@ function Summary.build(report: any): { string }
 				end
 			end
 		end
-		if reachedBy == 0 then
+		local tried = report.triesTracked ~= true
+		for _, key in members[name] do
+			tried = tried or (tonumber(targets[key].tried) or 0) > 0 or targets[key].skipped == true
+		end
+		if reachedBy == 0 and not tried then
+			table.insert(untried, clip(name, 80))
+		elseif reachedBy == 0 then
 			table.insert(never, name)
 		elseif reachedBy < botCount then
 			table.insert(some, string.format("%s (%d/%d)", clip(name, 80), reachedBy, botCount))
@@ -420,6 +617,11 @@ function Summary.build(report: any): { string }
 			(if solo then "  Reached in only some runs: " else "  Reached by only some bots: ")
 				.. table.concat(some, "; ")
 		)
+	end
+
+	-- Nobody set off for these, so the run says nothing about whether they can be reached.
+	if #untried > 0 then
+		add("  Not tried, so not tested (a longer run may get to them): " .. table.concat(untried, "; "))
 	end
 
 	-- Not a problem by itself: a new player often can't get to later areas. Never hidden either, in case
@@ -520,6 +722,18 @@ function Summary.build(report: any): { string }
 	if next(stallCells) then
 		addProblem("  Stall spots (x, z): " .. table.concat(topCells(stallCells), "; "))
 	end
+	if roblox then
+		local deaths = deathDetails(bots, unit, report.triesTracked == true)
+		if #deaths > 0 then
+			addProblem("  How bots died:")
+			table.move(deaths, 1, #deaths, #lines + 1, lines)
+		end
+		local stuck = stuckDetails(bots, unit)
+		if #stuck > 0 then
+			addProblem("  What blocked bots:")
+			table.move(stuck, 1, #stuck, #lines + 1, lines)
+		end
+	end
 	if #stallRuns > 0 then
 		local shown = {}
 		for i = 1, math.min(5, #stallRuns) do
@@ -605,11 +819,18 @@ function Summary.build(report: any): { string }
 		end
 	end
 
+	if roblox and botCount > 0 then
+		add(
+			"  Not tested: fighting, buying, and anything behind a button or menu. Bots only walk, jump and use prompts."
+		)
+	end
+
 	if not problem then
 		-- Far places may be a broken way there, so don't say all is well without a reservation.
 		add(
 			if #far > 0
 				then "  No problems found, apart from the far-away places above."
+				elseif #untried > 0 then "  No problems found, but nobody tried the places listed above."
 				else "  No problems found."
 		)
 		if roblox then

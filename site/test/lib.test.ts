@@ -173,6 +173,29 @@ test("a list cut in upload says so, and long lists stay short for the AI", () =>
 	assert.ok(r.brief.length < 1500);
 });
 
+test("what blocked a bot leads the list, and deaths carry what was around them", () => {
+	const r = readable(
+		[
+			"[BotSpot] x",
+			"  Never reached by any bot: Chest @ 1,1",
+			"  Not tried, so not tested (a longer run may get to them): Boss @ 2,2",
+			"  Death spots (x, z): near (8, 8) x1",
+			"  How bots died:",
+			"    (8, 8), run 1 (goal_seeker) at 40 s: Wolf close by (4 studs)",
+			"  What blocked bots:",
+			"    (-1, -32), against Odalys Wren at (0, -34): 2 blocked walks, 8 s (run 1 (goal_seeker))",
+			"  Not tested: fighting, buying, and anything behind a button or menu. Bots only walk, jump and use prompts.",
+		],
+		"G",
+	);
+	assert.deepEqual(r.findings.map((f) => f.title), ["Bots couldn't get past 1 place", 'Nobody reached "Chest"', "Bots died 1 time"]);
+	assert.match(r.brief, /against Odalys Wren at \(0, -34\)/);
+	assert.match(r.findings[2]!.items.join(), /Wolf close by/);
+	assert.ok(r.notes.some((n) => n.includes("Boss @ 2,2")));
+	assert.ok(r.notes.some((n) => n.startsWith("Not tested: fighting")));
+	assert.deepEqual(r.other, []);
+});
+
 test("clean and unfinished runs say what they are", () => {
 	assert.equal(readable(["[BotSpot] x", "  No problems found."], "G").verdict, "The bots found no problems.");
 	const cut = readable(["[BotSpot] x", "  Run stopped early: window closed. This report is incomplete."], "G");

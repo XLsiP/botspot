@@ -45,6 +45,7 @@ const ENDED: Record<string, string> = {
 };
 const QUIT = new Set(["gave_up", "left", "crashed", "page_closed"]);
 
+const DEATH_RANK = 3;
 type Draft = Omit<Finding, "id"> & { rank: number };
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -86,10 +87,10 @@ function targets(line: string, text: string, some: boolean): Draft {
 			: one ? `Nobody reached ${only}` : `Nobody reached ${count}`,
 		detail: some
 			? "Some runs got there and others didn't, so a new player might miss it. The numbers show how many made it."
-			: "The bots never got there. The way may be blocked, the jump may be too far, or it may be hard to notice.",
+			: "The bots never got there. The way may be blocked, the jump may be too far, or it may be hard to notice. If it's a secret or meant for stronger players, leave it.",
 		items: one && !some ? [] : names(items, cut, plainName),
 		fact: `${some ? "Reached by only some bots (reached/total)" : "Never reached by any bot"}: ${facts(items, cut)}`,
-		done: some ? "every run reaches it." : "at least one bot reaches each one.",
+		done: some ? "every run reaches it." : "at least one bot reaches each one, unless it is a secret or meant for later players (then leave it alone).",
 	};
 }
 
@@ -107,7 +108,7 @@ function spots(kind: "death" | "stall", text: string): Draft {
 		stall: { title: `Bots got stuck ${plural(total, "time")}`, detail: "They stopped finding anything new here. A player might not know where to go next.", done: "no bot stalls in these spots." },
 	}[kind];
 	return {
-		rank: { death: 3, stall: 5 }[kind],
+		rank: { death: DEATH_RANK, stall: 5 }[kind],
 		first: kind === "death",
 		title: words.title,
 		detail: words.detail,
@@ -121,7 +122,7 @@ function finding(rank: number, first: boolean, title: string, detail: string, fa
 	return { rank, first, title, detail, items, fact, done };
 }
 
-type State = { drafts: Draft[]; notes: string[]; other: string[]; runs: string[]; quits: string[]; quitSpots: string[]; ui: Map<string, string[]>; incomplete: boolean };
+type State = { deaths: string[]; drafts: Draft[]; notes: string[]; other: string[]; runs: string[]; quits: string[]; quitSpots: string[]; ui: Map<string, string[]>; incomplete: boolean };
 
 // One printed line that stands alone. Returns false when it isn't a known one.
 function readLine(line: string, s: State): boolean {
@@ -148,13 +149,21 @@ function readLine(line: string, s: State): boolean {
 		s.drafts.push(targets(line, rest, false));
 	} else if ((m = /^Reached (?:in|by) only some (?:runs|bots): (.*)$/.exec(text))) {
 		s.drafts.push(targets(line, m[1]!, true));
+	} else if ((m = /^Not tried, so not tested \([^)]*\): (.*)$/.exec(text))) {
+		const { items, cut } = list(line, m[1]!);
+		s.notes.push(`No bot set off for these, so this run says nothing about them: ${facts(items, cut)}. A longer run may get to them.`);
+	} else if (text.startsWith("Not tested: ")) {
+		s.notes.push(text);
 	} else if ((m = /^Far away, no walking path found \([^)]*\): (.*)$/.exec(text))) {
 		s.notes.push(`Too far to walk to from the start: ${m[1]!.split("; ").map((n) => (/^and \d+ more$/.test(n) ? n : quote(plainName(n)))).join(", ")}. That's fine if they are locked for new players. If not, check the way there.`);
 	} else if ((rest = after("Hard to find (walk much longer than a straight line): ")) !== null) {
 		const { items, cut } = list(line, rest);
 		s.drafts.push(finding(7, false, items.length === 1 ? `${quote(plainName(items[0]!).replace(/ \([^)]*\)$/, ""))} is hard to find` : `${plural(items.length, "thing")} are hard to find`, "The walk there is much longer than it looks. A sign, a path or a door facing the start would help.", `Walking path is much longer than the straight line from spawn (ratio): ${facts(items, cut)}`, "the walk is under 1.3x the straight line.", names(items, cut, (i) => plainName(i).replace(/\(([\d.]+)x, .*\)$/, "($1 times longer)"))));
 	} else if ((m = /^Death spots(?: \(x, z\))?: (.*)$/.exec(text))) {
-		s.drafts.push(spots("death", m[1]!));
+		// Deaths with and without a position are two printed lines but one finding.
+		s.deaths.push(m[1]!);
+		s.drafts = s.drafts.filter((d) => d.rank !== DEATH_RANK);
+		s.drafts.push(spots("death", s.deaths.join("; ")));
 	} else if ((rest = after("Stall spots (x, z): ")) !== null) {
 		s.drafts.push(spots("stall", rest));
 	} else if ((rest = after("Gave up spots (x, z): ")) !== null) {
@@ -185,6 +194,34 @@ function readLine(line: string, s: State): boolean {
 		return false;
 	}
 	return true;
+}
+
+// "How bots died:" and "What blocked bots:" are followed by one four-space line per death or place. They
+// say more than the rough squares in "Death spots" and "Stall spots", so they lead the finding.
+function readDetails(head: string, subs: string[], s: State): boolean {
+	const items = subs.map((l) => l.trim());
+	if (items.length === 0) return false;
+	if (head === "  How bots died:") {
+		const deaths = s.drafts.find((d) => d.rank === DEATH_RANK);
+		if (!deaths) return false;
+		deaths.items.push(...items);
+		deaths.fact += `\nEach death, and what was seen at that moment (not proof of the cause): ${items.map(quote).join(", ")}`;
+		return true;
+	}
+	if (head === "  What blocked bots:") {
+		const places = items.reduce((n, i) => n + Number(/^and (\d+) more$/.exec(i)?.[1] ?? 1), 0);
+		s.drafts.push({
+			rank: 1.5,
+			first: true,
+			title: `Bots couldn't get past ${plural(places, "place")}`,
+			detail: "Walks kept ending here. Walk there yourself: a person may step around it, or may get stuck too.",
+			items,
+			fact: `Position (x, z), what was in front of the bot, and where it was going: ${items.map(quote).join(", ")}`,
+			done: "bots walk past these places. If the named thing is in the way, move it or leave a clear way around it.",
+		});
+		return true;
+	}
+	return false;
 }
 
 // "2 unique errors:" and "Broken files: 1" are followed by four-space lines, one per error.
@@ -230,26 +267,26 @@ function writeBrief(game: string, header: string, r: Omit<Readable, "brief">): s
 		'"Name @ x,z" is a position in the map.',
 	];
 	for (const f of r.findings) out.push("", `## ${f.id} ${f.title}`, f.fact, `Done when: ${f.done}`);
-	if (/list cut in upload|, and \d+ more/.test(out.join("\n"))) out.push("", "Some lists above are shortened. The full data (JSON download on the report page) has everything.");
+	if (/list cut in upload|, and \d+ more|"and \d+ more"/.test(out.join("\n"))) out.push("", "Some lists above are shortened. The full data (JSON download on the report page) has everything.");
 	const extra = [...r.runs, ...r.notes, ...r.other.map((l) => quote(l.trim()))];
 	if (extra.length > 0) out.push("", "## Background (not problems by themselves)", ...extra.map((l) => `- ${l}`));
 	return `${out.join("\n")}\n`;
 }
 
 export function readable(summary: string[], game: string): Readable {
-	const s: State = { drafts: [], notes: [], other: [], runs: [], quits: [], quitSpots: [], ui: new Map(), incomplete: false };
+	const s: State = { deaths: [], drafts: [], notes: [], other: [], runs: [], quits: [], quitSpots: [], ui: new Map(), incomplete: false };
 	for (let i = 0; i < summary.length; i++) {
 		const line = summary[i]!;
 		const subs: string[] = [];
 		while (summary[i + 1]?.startsWith("    ")) subs.push(summary[++i]!);
-		if (readErrors(line, subs, s)) continue;
+		if (readErrors(line, subs, s) || readDetails(line, subs, s)) continue;
 		if (!readLine(line, s) && line.trim() !== "") s.other.push(line);
 		s.other.push(...subs);
 	}
 	addUi(s.ui, s.drafts);
 	if (s.quits.length > 0) {
 		const where = s.quitSpots.length > 0 ? `. Gave up at (x, z): ${s.quitSpots.map(quote).join(", ")}` : "";
-		s.drafts.push(finding(3, true, `${plural(s.quits.length, "bot")} quit early`, "They stopped playing before the time was up, like a player closing the game.", `Quit early: ${s.quits.join("; ")}${where}`, "no bot quits early.", [...s.quits, ...s.quitSpots.map(place)]));
+		s.drafts.push(finding(3.5, true, `${plural(s.quits.length, "bot")} quit early`, "They stopped playing before the time was up, like a player closing the game.", `Quit early: ${s.quits.join("; ")}${where}`, "no bot quits early.", [...s.quits, ...s.quitSpots.map(place)]));
 	}
 
 	const findings = s.drafts

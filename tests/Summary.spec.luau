@@ -373,4 +373,152 @@ return {
 		t.contains(lines, "check the way there): Rig (several)")
 		t.notContains(lines, "Never reached")
 	end,
+
+	["says what was around a bot when it died, without naming a killer"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			mode = "solo",
+			triesTracked = true,
+			bots = {
+				bot({
+					events = {
+						{
+							kind = "death",
+							t = 12,
+							pos = { 0.4, 3, 67 },
+							inAir = true,
+							fellFrom = { 0, 3, 59 },
+							over = "Lava",
+							target = "Bonus Chest @ 0,89",
+						},
+						{ kind = "death", t = 40, pos = { 8, 3, 8 }, near = "Wolf", nearDistance = 4.2 },
+						{ kind = "death", t = 50, where = "no body left", fellFrom = { -60, 3, 0 } },
+						{ kind = "death", t = 55, pos = { 30, 3, 30 }, grounded = true },
+					},
+				}),
+			},
+		})
+		t.contains(lines, "  How bots died:")
+		t.contains(
+			lines,
+			"    (0, 67), run 1 (goal_seeker) at 12 s: in the air, last solid ground at (0, 59), over Lava, on the way to Bonus Chest @ 0,89"
+		)
+		t.contains(lines, "    (8, 8), run 1 (goal_seeker) at 40 s: Wolf close by (4 studs)")
+		t.contains(
+			lines,
+			"    run 1 (goal_seeker) at 50 s: no body left (fell out of the world, or the game removed it), last solid ground at (-60, 0)"
+		)
+		t.contains(
+			lines,
+			"(30, 30), run 1 (goal_seeker) at 55 s: standing on the ground, no character close by"
+		)
+	end,
+
+	["a look that failed never reads as a clean one"] = function(t)
+		local failed = { kind = "blocked", pos = { 5, 3, 5 }, seconds = 4, lookFailed = true }
+		local lines = Summary.build({
+			platform = "roblox",
+			triesTracked = true,
+			bots = {
+				bot({
+					events = {
+						{ kind = "death", t = 9, pos = { 1, 2, 3 }, lookFailed = true },
+						failed,
+						failed,
+					},
+				}),
+			},
+		})
+		t.contains(lines, "at 9 s: couldn't look at what was around it")
+		t.contains(lines, "(5, 5), couldn't see what was in front: 2 blocked walks")
+		t.notContains(lines, "nothing solid")
+		t.notContains(lines, "no character close by")
+	end,
+
+	["things a bot gave up on are never listed as not tried"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			triesTracked = true,
+			bots = { bot({}) },
+			targets = { ["Spike @ 2,2"] = { kind = "touch", skipped = true } },
+		})
+		t.contains(lines, "Never reached by any bot: Spike @ 2,2")
+		t.notContains(lines, "Not tried")
+	end,
+
+	["an older report without death details prints no details"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			bots = { bot({ events = { { kind = "death", pos = { 1, 2, 3 } } } }) },
+		})
+		t.notContains(lines, "How bots died")
+	end,
+
+	["names what blocked bots, once walks fail twice in one place"] = function(t)
+		local function blocked(x: number, target: string): any
+			return {
+				kind = "blocked",
+				pos = { x, 3, -32 },
+				seconds = 4.1,
+				by = "Odalys Wren",
+				byPos = { 0, 3, -34 },
+				target = target,
+			}
+		end
+		local lines = Summary.build({
+			platform = "roblox",
+			mode = "solo",
+			bots = {
+				bot({ events = { blocked(-0.7, "Slagback @ 1,1"), blocked(1, "Coal @ 2,2") } }),
+				bot({ id = 2, events = { blocked(60, "Slagback @ 1,1") } }),
+			},
+		})
+		t.contains(lines, "  What blocked bots:")
+		t.contains(
+			lines,
+			"    (-1, -32), against Odalys Wren at (0, -34): 2 blocked walks, 8 s, on the way to Slagback @ 1,1 and 1 more (run 1 (goal_seeker))"
+		)
+		t.notContains(lines, "(60, -32)")
+	end,
+
+	["one blocked walk counts when the bot also stalled there"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			bots = {
+				bot({
+					events = {
+						{ kind = "blocked", pos = { 5, 3, 5 }, seconds = 4 },
+						{ kind = "stall", pos = { 6, 3, 5 }, idleSeconds = 13 },
+					},
+				}),
+			},
+		})
+		t.contains(lines, "(5, 5), nothing solid seen in front: 1 blocked walk, 4 s (bot 1 (goal_seeker))")
+	end,
+
+	["things nobody set off for are apart from things nobody could reach"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			triesTracked = true,
+			bots = { bot({}) },
+			targets = {
+				["Chest @ 1,1"] = { kind = "prompt", tried = 2 },
+				["Boss @ 2,2"] = { kind = "npc" },
+			},
+		})
+		t.contains(lines, "Never reached by any bot: Chest @ 1,1")
+		t.contains(lines, "Not tried, so not tested (a longer run may get to them): Boss @ 2,2")
+	end,
+
+	["untried things alone are no problem, but the run isn't called clean"] = function(t)
+		local lines = Summary.build({
+			platform = "roblox",
+			triesTracked = true,
+			bots = { bot({}) },
+			targets = { ["Boss @ 2,2"] = { kind = "npc" } },
+		})
+		t.notContains(lines, "Never reached")
+		t.contains(lines, "No problems found, but nobody tried the places listed above.")
+		t.contains(lines, "Not tested: fighting, buying")
+	end,
 }
