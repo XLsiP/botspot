@@ -21,7 +21,7 @@ export function billingOn(): boolean {
 	return Boolean(process.env.STRIPE_SECRET_KEY);
 }
 
-// Email sign-in needs its own email sender: Supabase's built-in one only reaches the project's own team.
+// Email and password sign-in needs its own email sender: Supabase's built-in one only reaches the project's own team.
 export function emailSignInOn(): boolean {
 	return process.env.EMAIL_SIGN_IN === "on";
 }

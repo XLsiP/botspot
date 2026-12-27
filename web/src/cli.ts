@@ -12,8 +12,8 @@ import { build } from "./summary.ts";
 import { checkKey, defaultGameName, endpoint, uploadBody, uploadReport } from "./upload.ts";
 
 const PERSONAS: Persona[] = ["goal_seeker", "explorer", "impatient"];
-/** Until the live site exists; `npm run dev` or `npm run mock-upload` in site/ listen here. */
-const DEFAULT_SITE = "http://localhost:3000";
+/** The live site. To test on this computer, pass --site http://localhost:3000 (see docs/local-testing.md). */
+const DEFAULT_SITE = "https://botspothq.netlify.app";
 /** Alex's cap: a whole run never takes more than 10 minutes. */
 const MAX_TOTAL_SECONDS = 600;
 

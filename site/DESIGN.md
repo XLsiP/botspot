@@ -51,10 +51,12 @@ anything wrong is yellow. Dark only.
   must match Studio's.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
 - Sign-in: one centered column on plain dark, after Meta Muse: logo on top, a big headline with the bot in the
-  line ("Bots [bot] test your game first"), one field, its note, one button. The bot peeks in from the left edge, then the
+  line ("Bots [bot] test your game first"), what this page is for, then the form. Sign in, Create account, Forgot
+  password and Choose a password are the same page with different fields; the first two end with a row of Google,
+  Discord and GitHub buttons (order and shape after Render, Alex's reference, in our own look). The bot peeks in from the left edge, then the
   bottom right corner, then pops up in its place. For ten slow seconds it leans left, leans right and ducks,
   then it flattens into a red line (a blank to fill in while it's away) and the whole act starts over. It
-  looks down at the field, bobs while the link is sent and shakes its head at an error. The words never move,
+  looks down at the fields, bobs while the form is sent and shakes its head at an error. The words never move,
   it never goes near the field, and the form works from the first moment. This loop is the one exception to
   "motion only answers the visitor", at Alex's request.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar

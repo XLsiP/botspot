@@ -1054,6 +1054,52 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
+/* Privacy and terms */
+.legal {
+	max-width: 44rem;
+	margin-inline: auto;
+	padding: 1.5rem 1.25rem 3rem;
+}
+.legal h1 {
+	margin-block: 3rem 0.5rem;
+	font-size: var(--t-40);
+}
+.legal h2 {
+	margin-block: 2.5rem 0.6rem;
+	font-size: var(--t-21);
+}
+.legal p,
+.legal li {
+	line-height: 1.6;
+}
+.legal ul {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0;
+	padding-left: 1.2em;
+}
+.legal a {
+	color: var(--text);
+}
+.legal .legal-date {
+	margin-bottom: 1.5rem;
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+.legal footer {
+	margin-top: 4rem;
+}
+.legal-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+}
+.legal-links a {
+	padding-block: 0.4rem;
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+
 /* Forms */
 label {
 	font-size: var(--t-15);
@@ -1135,14 +1181,128 @@ input:focus-visible {
 .login-form h1 {
 	margin-block: 0.7em 0.35em; /* room for the bot under the logo */
 	line-height: 1.08;
-	font-size: clamp(2rem, min(11vw, 11vh), 5.5rem);
+	font-size: clamp(1.9rem, min(9vw, 7vh), 4rem);
 	white-space: nowrap;
 }
+.login-form h2 {
+	font-size: var(--t-21);
+	letter-spacing: -0.01em;
+}
+.login-field {
+	display: grid;
+	gap: 0.4rem;
+	width: 100%;
+	max-width: 25rem;
+	text-align: left;
+}
 .login-form label {
-	margin-block: 0.25rem 1rem;
+	font-size: var(--t-15);
+	font-weight: 500;
+}
+.show-password {
+	position: absolute;
+	right: 0.4rem;
+	bottom: 0.3rem;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	background: none;
 	color: var(--muted);
+	cursor: pointer;
+}
+.show-password:hover {
+	color: var(--text);
+}
+.show-password svg {
+	width: 1.4rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+}
+.login-form input[name="password"] {
+	padding-right: 3.5rem;
+}
+.login-form a {
+	color: var(--muted);
+	text-underline-offset: 0.2em;
+}
+.login-form a:hover {
+	color: var(--text);
+}
+.login-form .login-forgot {
+	justify-self: center;
+	width: 100%;
+	max-width: 25rem;
+	padding-block: 0.25rem;
+	font-size: var(--t-15);
+	text-align: left;
+}
+.login-or {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	width: 100%;
+	max-width: 25rem;
+	margin-block: 0.5rem 0;
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+.login-or::before,
+.login-or::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: var(--line);
+}
+.providers {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	gap: 0.6rem;
+	width: 100%;
+	max-width: 25rem;
+}
+.providers.is-alone {
+	grid-auto-flow: row;
+}
+.providers .button {
+	gap: 0.55rem;
+	min-width: 0;
+	padding-inline: 0.5rem;
+	font-size: var(--t-15);
+}
+.providers.is-alone .button {
 	font-size: var(--t-17);
-	font-weight: 400;
+}
+.providers svg {
+	flex: none;
+	width: 1.25rem;
+	height: 1.25rem;
+}
+@media (max-width: 24rem) {
+	.providers:not(.is-alone) .button {
+		gap: 0.35rem;
+		padding-inline: 0.25rem;
+		font-size: var(--t-13);
+	}
+}
+.login-switch {
+	margin-top: 0.5rem;
+	font-size: var(--t-17);
+}
+.login-form .login-switch a {
+	color: var(--text);
+}
+.login-terms {
+	max-width: 25rem;
+	color: var(--muted);
+	font-size: var(--t-13);
+	text-wrap: balance;
 }
 .login-form :is(input, .button) {
 	width: 100%;
@@ -1163,7 +1323,6 @@ input:focus-visible {
 }
 .login-foot {
 	max-width: 25rem;
-	min-height: 3.1em;
 	color: var(--muted);
 	font-size: var(--t-15);
 	text-wrap: balance;

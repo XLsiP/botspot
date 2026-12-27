@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-27: Four ways to sign in, all free (ship 025)
+Alex wants email and password, Google, Discord and GitHub, on separate Sign in and Create account pages. Apple was
+dropped because it needs a paid developer membership. Create account asks for an email only, and the emailed link leads
+to choosing a password: nobody can put a password on an address they don't own, which matters because Supabase joins
+accounts that share an email. The emails go through a free Gmail account until there is a domain. Problems travel in the
+address as codes, not text, so a crafted link can't put words on the sign-in page. Gave up: signing up without opening
+an email, and volume (about 500 emails a day).
+
 ## 2026-12-27: Launch free: Netlify, Discord sign-in, Stripe later (ship 023)
 Alex wants the launch as free as possible, without Vercel (its free plan is for non-commercial use only).
 Cloudflare's free Workers stop a request at 10 ms of CPU: a test build used about 20 to 45 ms on signed-in

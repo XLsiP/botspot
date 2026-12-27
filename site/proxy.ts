@@ -7,5 +7,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
 	// Only pages that use the session. The landing page and the upload API skip it.
-	matcher: ["/dashboard/:path*", "/w/:path*", "/login", "/auth/:path*"],
+	matcher: ["/dashboard/:path*", "/w/:path*", "/login", "/signup", "/password", "/auth/:path*"],
 };

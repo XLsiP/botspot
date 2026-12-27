@@ -53,9 +53,9 @@ only play games you own.
 PLAYTESTER_KEY=apt_... node src/cli.ts path/to/your/build --upload --game "Space Run"
 ```
 
-Sends the report to your account's history after the run (Pro or Studio plan). Make a key in the
-site's Settings > Upload keys. `--site` (or `PLAYTESTER_SITE`) picks the site; until it's live the
-default is `http://localhost:3000`. Without `--upload` nothing leaves your computer. Try it with no
+Sends the report to your account's history after the run (needs a free account). Make a key in the
+site's Settings > Upload keys. `--site` (or `PLAYTESTER_SITE`) picks the site; the
+default is `https://botspothq.netlify.app`. Without `--upload` nothing leaves your computer. Try it with no
 account first: `docs/local-testing.md`.
 
 ## Develop
