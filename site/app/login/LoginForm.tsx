@@ -88,10 +88,7 @@ function Fields({ error: sentBack, byEmail }: { error?: string; byEmail: boolean
 					{error}
 				</p>
 			) : (
-				<p className="login-foot">
-					We use your Discord name and email to run your account. By signing in you agree to the{" "}
-					<a href="/terms">terms</a> and <a href="/privacy">privacy page</a>.
-				</p>
+				<p className="login-foot">We only use your Discord name and email to make your account.</p>
 			)}
 		</>
 	);
