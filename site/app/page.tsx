@@ -1,4 +1,5 @@
-import { PLANS } from "@/lib/plans.ts";
+import { billingOn } from "@/lib/env.ts";
+import { shownPlans } from "@/lib/plans.ts";
 import { CHECKS, DOWNLOAD_URL, PERSONAS, RULES } from "./content";
 import BotLogo from "./BotLogo";
 import Install from "./Install";
@@ -8,6 +9,7 @@ import Scenes from "./Scenes";
 import TopNav from "./TopNav";
 
 export default function Home() {
+	const billing = billingOn();
 	return (
 		<>
 			<header className="top">
@@ -91,11 +93,12 @@ export default function Home() {
 				<section className="section" id="pricing" aria-labelledby="pricing-title">
 					<h2 id="pricing-title">Pricing</h2>
 					<p className="section-lede">
-						The bots are free to run. Pay when you want your reports kept online, with the history of every run and
-						a place your team can read them.
+						{billing
+							? "The bots are free to run. Pay when you want your reports kept online, with the history of every run and a place your team can read them."
+							: "Everything BotSpot does today is free. Pro and Studio come later, for people who want every report kept and a place for their team."}
 					</p>
 					<div className="plans">
-						{Object.values(PLANS).map((p) => (
+						{shownPlans(billing).map((p) => (
 							<PlanCard
 								key={p.id}
 								plan={p}
@@ -104,10 +107,12 @@ export default function Home() {
 										<a className="button" href={DOWNLOAD_URL} download>
 											Download the plugin
 										</a>
-									) : (
+									) : billing ? (
 										<a className="button" href="/login?next=/dashboard">
 											Get {p.name}
 										</a>
+									) : (
+										<p className="plan-later">Coming later</p>
 									)
 								}
 							/>

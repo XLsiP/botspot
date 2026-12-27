@@ -1,0 +1,4 @@
+# Settings for the hosted Supabase project. `supabase config push` changes only what is listed here.
+# Sign-in addresses and Discord are set in the dashboard (docs/launch-steps.md), so a push can't
+# send people back to localhost.
+project_id = "ai-playtester"

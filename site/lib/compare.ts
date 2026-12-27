@@ -38,6 +38,7 @@ const CUT_LINES = 300;
 const MAX_HITS = 200;
 const MAX_NAMES = 2000;
 const MAX_OTHER = 50;
+const MAX_PLACES = 5;
 
 const ROBLOX_SCRIPT = /^Core(Gui|Packages)\.|\.(ChatScript|ChatServiceRunner|BubbleChat|PlayerModule|PlayerScriptsLoader|RbxCharacterSounds)[.:]/;
 
@@ -54,6 +55,8 @@ type Read = {
 	/** Some far-away places were counted but not named. */
 	unnamedFar: boolean;
 	setup: string | null;
+	/** All deaths in the test, or null if a run's line didn't say. */
+	deaths: number | null;
 	other: string[];
 };
 
@@ -63,7 +66,7 @@ const plainName = (name: string) => name.replace(/ @ -?\d+,-?\d+/, "").replace(/
 const quote = (text: string) => JSON.stringify(text);
 
 function read(summary: string[]): Read {
-	const r: Read = { complete: summary.length < CUT_LINES, hits: new Map(), blind: new Set(["blocked", "controls", "arrows"]), untested: new Set(), unnamedFar: false, setup: null, other: [] };
+	const r: Read = { complete: summary.length < CUT_LINES, hits: new Map(), blind: new Set(["blocked", "controls", "arrows"]), untested: new Set(), unnamedFar: false, setup: null, deaths: 0, other: [] };
 	const hit = (kind: Kind, name: string, title: string, detail: string, at?: [number, number]) => {
 		const key = `${kind}|${name}${at ? `|${at}` : ""}`;
 		if (r.hits.has(key)) return;
@@ -136,6 +139,8 @@ function read(summary: string[]): Read {
 			if ((m = /^(Run|Bot) (\d+) \([^)]*\): (\S+) at (\S+) s/.exec(text))) {
 				const how = { gave_up: "gave up", left: "left", crashed: "crashed", page_closed: "had its page closed" }[m[3]!];
 				played++;
+				const died = /, (\d+) deaths?(?:,|$)/.exec(text);
+				r.deaths = died && r.deaths !== null ? r.deaths + Number(died[1]) : null;
 				if (how && m[3] !== "gave_up") cutOff++;
 				if (m[3] === "gave_up") hit("quit", "", "Bots gave up early", `${m[1]} ${m[2]} ${how} at ${m[4]} s`);
 				else if (how) hit("crash", "", "Bots were cut off by a crash or a closed game", `${m[1]} ${m[2]} ${how} at ${m[4]} s`);
@@ -193,6 +198,7 @@ function read(summary: string[]): Read {
 			return true;
 		}
 	}
+	if (played === 0) r.deaths = null;
 	// Bots that all crashed or were closed out didn't see the rest of the game.
 	if (played > 0 && cutOff === played) r.complete = false;
 	return r;
@@ -226,6 +232,33 @@ function joinPlaces(reads: Read[]) {
 			if (!joined.has(h.key)) joined.set(h.key, h);
 		}
 		r.hits = joined;
+	}
+}
+
+/**
+ * Bots rarely die on the same spot twice, so a spot that only one test had says little about a fix. Those
+ * become one problem, "Bots died", which asks whether bots died at all. A spot that two or more tests had
+ * stays its own problem, and so does a place the game itself named.
+ */
+function joinLoneDeaths(old: Read[], now: Read[]) {
+	const all = [...old, ...now];
+	const tests = new Map<string, number>();
+	for (const r of all) for (const key of r.hits.keys()) tests.set(key, (tests.get(key) ?? 0) + 1);
+	const lone = (h: Hit) => h.kind === "death" && (h.at !== undefined || h.name === "spot unknown") && tests.get(h.key) === 1;
+	const places = (side: Read[]) => {
+		const found = side.flatMap((r) => [...r.hits.values()].filter(lone).map((h) => h.detail));
+		const more = found.length - MAX_PLACES;
+		return [...found.slice(0, MAX_PLACES), ...(more > 0 ? [`and ${more} more`] : [])].join("; ") || "none";
+	};
+	const [before, after] = [places(old), places(now)];
+	if (before === "none" && after === "none") return;
+	const deaths = (side: Read[]) => side.map((r) => r.deaths ?? "?").join(", ");
+	const counted = all.some((r) => r.deaths !== null) ? `Deaths in each test: ${deaths(old)} before; ${deaths(now)} after. ` : "";
+	const detail = `${counted}Spots only one test had: before, ${before}. After, ${after}.`;
+	for (const r of all) {
+		if (![...r.hits.values()].some((h) => h.kind === "death") && !r.deaths) continue;
+		for (const h of [...r.hits.values()]) if (lone(h)) r.hits.delete(h.key);
+		r.hits.set("death", { kind: "death", key: "death", name: "", title: "Bots died", detail });
 	}
 }
 
@@ -295,6 +328,7 @@ export function compare(before: Test[], after: Test[]): Comparison {
 	const all = [...old, ...now];
 	const copies = before.length + after.length - all.length;
 	joinPlaces(all);
+	joinLoneDeaths(old, now);
 	const setups = [...new Set(all.filter((r) => r.complete && r.setup).map((r) => r.setup!))];
 
 	// Newest first, so the title and detail come from the newest test that had the problem.

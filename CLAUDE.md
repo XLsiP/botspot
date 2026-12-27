@@ -69,7 +69,7 @@ Playtest checks unchecked, for Alex.
 **Game side**: Luau, Roblox Studio plugin, `StudioTestService` (multiplayer tests, 1 to 8 bots)
 **Tooling**: Rokit (toolchain), Rojo 7.8 (files to Studio), StyLua (format), Selene (lint),
 luau-lsp (types), Lune (unit tests outside Studio)
-**Website**: `site/`, Next.js 16 + TypeScript on Vercel: landing page, accounts (Supabase), billing
+**Website**: `site/`, Next.js 16 + TypeScript on Netlify (free plan, `netlify.toml`): landing page, accounts (Supabase), billing
 (Stripe: Free, Pro, Studio), report upload API and report history. Design plan in `site/DESIGN.md`;
 follow `.claude/skills/frontend-design/SKILL.md` for any visual change. Everything users see says
 **BotSpot** (logo: `site/app/Logo.tsx`); the repo and internal ids (`__Playtester*`, `PLAYTESTER_KEY`, `apt_`) keep the old name. Setup: `docs/cloud-setup.md`.

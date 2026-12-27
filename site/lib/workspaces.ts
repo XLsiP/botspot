@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { createClient, currentUser } from "./supabase/server.ts";
+import { billingOn } from "./env.ts";
 import { effectivePlan, type Plan } from "./plans.ts";
 
 export type Workspace = {
@@ -37,7 +38,7 @@ export async function requireWorkspace(id: string): Promise<WorkspaceView> {
 	]);
 	if (!ws || !me) notFound();
 	const w = ws as Workspace;
-	return { ...w, effective: effectivePlan(w), role: me.role as "owner" | "member" };
+	return { ...w, effective: effectivePlan(w, billingOn()), role: me.role as "owner" | "member" };
 }
 
 // Every game with a report in this workspace, A to Z. Cached per request: the sidebar and the page both ask.

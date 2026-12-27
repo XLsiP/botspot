@@ -43,7 +43,7 @@ test("one clean test is never proof", () => {
 test("still there and only after the fix", () => {
 	const broke = (line: number) => run("  1 unique error:", `    Shop:${line}: attempt to index nil with 'Gems' (x3)`);
 	const c = compare([broke(12)], [run("  1 unique error:", "    Shop:15: attempt to index nil with 'Gems'", "  Death spots (x, z): near (8, 72) x2")]);
-	assert.deepEqual(groups(c), [["still", "A script broke"], ["new", "Bots died around x 8, z 72"]]);
+	assert.deepEqual(groups(c), [["still", "A script broke"], ["new", "Bots died"]]);
 	assert.match(c.problems[0]!.detail, /Shop:15/);
 	assert.match(c.problems[1]!.note, /may have missed it/);
 });
@@ -51,7 +51,8 @@ test("still there and only after the fix", () => {
 test("spots one square apart are the same place, far ones are not", () => {
 	const died = (x: number) => run(`  Death spots (x, z): near (${x}, 72) x1`);
 	assert.deepEqual(groups(compare([died(8)], [died(24)])).map(([g]) => g), ["still"]);
-	assert.deepEqual(groups(compare([died(8)], [died(56)])).map(([g]) => g).sort(), ["maybe", "new"]);
+	// Far apart, each spot is in one test only. All that says is that bots still die.
+	assert.deepEqual(groups(compare([died(8)], [died(56)])), [["still", "Bots died"]]);
 });
 
 test("a test that couldn't have seen a problem doesn't count as clean", () => {
@@ -198,4 +199,44 @@ test("giant uploads stay quick and never look clean", () => {
 		assert.match(c.notes.join(), /cut short/);
 	}
 	assert.ok(Date.now() - start < 15_000);
+});
+
+const deaths = (count: number, spots: string) => ({
+	id: String(n++),
+	summary: [HEAD, `  Run 1 (explorer): time_limit at ${n} s, ${count} deaths, 9 areas explored, reached 1 target`, ...(spots ? [`  Death spots (x, z): ${spots}`] : [])],
+});
+
+test("the Hollow Suns case: deaths that only moved are not new problems", () => {
+	const before = [deaths(1, "near (-104, -280) x1"), deaths(3, "near (-184, -280) x1; near (104, -248) x1; near (8, -424) x1"), deaths(2, "near (-24, -152) x1; near (24, -488) x1")];
+	const after = [deaths(2, "near (-104, -296) x1; near (-8, 56) x1"), deaths(2, "near (-104, -296) x1; near (-8, -488) x1"), deaths(2, "near (-104, -296) x1; near (24, -72) x1")];
+	const c = compare(before, after);
+	assert.deepEqual(groups(c).sort(), [["still", "Bots died"], ["still", "Bots died around x -104, z -296"]]);
+	const all = c.problems.find((p) => p.title === "Bots died")!;
+	assert.match(all.detail, /^Deaths in each test: 1, 3, 2 before; 2, 2, 2 after\. /);
+	assert.match(all.detail, /near \(-184, -280\) x1.*After, near \(-8, 56\) x1/);
+});
+
+test("a spot that keeps coming up is still judged by itself", () => {
+	const pit = () => deaths(1, "near (8, 72) x1");
+	assert.deepEqual(groups(compare([pit(), pit(), pit()], [deaths(1, "near (200, 8) x1"), deaths(0, ""), deaths(0, "")])).sort(), [
+		["fixed", "Bots died around x 8, z 72"],
+		["still", "Bots died"],
+	]);
+	assert.deepEqual(groups(compare([deaths(0, ""), deaths(0, ""), deaths(0, "")], [pit(), pit(), pit()])), [["new", "Bots died around x 8, z 72"]]);
+});
+
+test("scattered deaths look fixed only when bots stop dying", () => {
+	const spread = () => [8, 200, 400].map((x) => deaths(1, `near (${x}, 8) x1`));
+	const none = () => [0, 0, 0].map(() => deaths(0, ""));
+	assert.deepEqual(groups(compare(spread(), none())), [["fixed", "Bots died"]]);
+	assert.deepEqual(groups(compare(none(), spread())), [["new", "Bots died"]]);
+	const same = () => [1, 2, 3].map(() => deaths(1, "near (-300, 8) x1"));
+	assert.ok(groups(compare(spread(), same())).every(([g]) => g !== "fixed"));
+	const untracked = () => [1, 2, 3].map(() => run("  Deaths and goals: not tracked."));
+	assert.deepEqual(groups(compare(spread(), untracked())), [["unclear", "Bots died"]]);
+});
+
+test("a long list of one-time spots is cut short", () => {
+	const c = compare([deaths(9, Array.from({ length: 9 }, (_, i) => `near (${i * 100}, 0) x1`).join("; "))], [deaths(0, "")]);
+	assert.match(c.problems[0]!.detail, /; and 4 more\. After, none\.$/);
 });

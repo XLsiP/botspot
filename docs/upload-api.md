@@ -40,7 +40,8 @@ and can be revoked there. The site stores only a SHA-256 of each key.
 | 201 | `{ "id": "...", "url": "https://<site>/w/<workspace>/reports/<id>" }` |
 | 400 | Body isn't valid; `error` says which field |
 | 401 | Missing, malformed, unknown or revoked key |
-| 402 | The workspace is on Free; uploads need Pro or Studio |
+| 402 | The workspace is on Free while paid plans are open; uploads need Pro or Studio |
+| 409 | Before paid plans open: the workspace already holds 30 reports |
 | 413 | Body over 2 MB |
 | 429 | More than 60 uploads in the last hour for this workspace |
 | 500 | The site couldn't save it; try again |

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { Bot } from "../Logo";
-import { sendSignInLink } from "./actions.ts";
+import { sendSignInLink, signInWithDiscord } from "./actions.ts";
 
 // What was last sent. An error comes back as a new page, which would otherwise empty the field.
 let lastTry = "";
@@ -17,7 +17,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 // The moves are in globals.css; each one's end starts the next. With reduced motion nothing plays, so nothing
 // ends and the bot just stays. It also reacts: it looks down at the field, bobs while the link is sent (and
 // doesn't leave until that's done) and shakes its head at an error. The form never waits for it.
-function Fields({ error: sentBack }: { error?: string }) {
+function Fields({ error: sentBack, byEmail }: { error?: string; byEmail: boolean }) {
 	const { pending } = useFormStatus();
 	const [email, setEmail] = useState(sentBack ? lastTry : "");
 	const [focused, setFocused] = useState(false);
@@ -77,7 +77,39 @@ function Fields({ error: sentBack }: { error?: string }) {
 				test <br />
 				your game first
 			</h1>
-			<label htmlFor="email">Sign in or start free with your email</label>
+			{byEmail ? null : <p className="login-foot">Sign in or start free</p>}
+			<button className="button" type="submit" formAction={signInWithDiscord} formNoValidate disabled={pending}>
+				{pending && !byEmail ? "Opening Discord…" : "Continue with Discord"}
+			</button>
+			{byEmail ? (
+				<EmailFields email={email} setEmail={setEmail} setFocused={setFocused} error={error} pending={pending} />
+			) : error ? (
+				<p id="login-error" className="login-foot form-error" role="alert">
+					{error}
+				</p>
+			) : (
+				<p className="login-foot">We only use your Discord name and email to make your account.</p>
+			)}
+		</>
+	);
+}
+
+function EmailFields({
+	email,
+	setEmail,
+	setFocused,
+	error,
+	pending,
+}: {
+	email: string;
+	setEmail: (value: string) => void;
+	setFocused: (value: boolean) => void;
+	error?: string;
+	pending: boolean;
+}) {
+	return (
+		<>
+			<label htmlFor="email">Or use your email</label>
 			<input
 				id="email"
 				name="email"
@@ -99,14 +131,14 @@ function Fields({ error: sentBack }: { error?: string }) {
 			) : (
 				<p className="login-foot">We&apos;ll email you a link that signs you in. No password needed.</p>
 			)}
-			<button className="button" type="submit" disabled={pending}>
+			<button className="button secondary" type="submit" disabled={pending}>
 				{pending ? "Sending your link…" : "Email me a sign-in link"}
 			</button>
 		</>
 	);
 }
 
-export default function LoginForm({ next, error }: { next: string; error?: string }) {
+export default function LoginForm({ next, error, email }: { next: string; error?: string; email: boolean }) {
 	return (
 		<form
 			action={sendSignInLink}
@@ -116,7 +148,7 @@ export default function LoginForm({ next, error }: { next: string; error?: strin
 			}}
 		>
 			<input type="hidden" name="next" value={next} />
-			<Fields error={error} />
+			<Fields error={error} byEmail={email} />
 		</form>
 	);
 }
