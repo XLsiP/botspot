@@ -224,6 +224,9 @@ end,
   **Stall** = no progress for `StallSeconds`. **Gave up** = no progress for 60 s (30 s impatient).
 - **Targets** are what a new player would walk to: enabled ProximityPrompts, NPC Humanoids,
   small touch parts. Keys look like `Label @ x,z` (where first seen) so duplicates stay distinct.
+- **Comparing before and after** (`site/lib/compare.ts`): runs differ by chance, so a problem only "looks fixed" when
+  luck would explain it at most 1 time in 20, and a test that couldn't check for it never counts as clean.
+  It reads printed lines like `readable.ts`, so a wording change means updating both.
 - **Personas** are behavior, not randomness: `goal_seeker`, `explorer`, `impatient`. A new
   persona needs a sentence in Config.luau saying what real player it stands for.
 - Bots can't click GUI buttons (Roblox gives scripts no safe way to). UI is checked by reading
