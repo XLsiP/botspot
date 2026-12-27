@@ -44,7 +44,7 @@ end
 function Upload.endpoint(site: string): (string?, string?)
 	local address = trim(site)
 	if address == "" then
-		return nil, "Type the site's address first, e.g. http://localhost:3000"
+		return nil, "Type the site's address first, e.g. https://botspothq.netlify.app"
 	end
 	local scheme, host = string.match(address, "^(https?)://([^/%s]+)")
 	if scheme == nil or host == nil then

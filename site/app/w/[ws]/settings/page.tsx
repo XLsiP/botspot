@@ -9,6 +9,9 @@ import { requireWorkspace } from "@/lib/workspaces.ts";
 import { cancelInvite, createTeam, inviteMember, removeMember, revokeKey } from "./actions.ts";
 import KeyForm from "./KeyForm.tsx";
 
+// Where the plugin and the browser runner send reports unless told otherwise (Config.luau, web/src/cli.ts).
+const UPLOAD_DEFAULT = "https://botspothq.netlify.app";
+
 const day = (iso: string | null) => (iso ? new Date(iso).toUTCString().slice(5, 16) : "never");
 
 export default async function Settings({
@@ -195,14 +198,14 @@ export default async function Settings({
 								<pre>
 									<code>
 										PLAYTESTER_KEY=apt_… node src/cli.ts path/to/your/game <span>--upload</span>
-										{site === "http://localhost:3000" ? "" : ` --site ${site}`}
+										{site === UPLOAD_DEFAULT ? "" : ` --site ${site}`}
 									</code>
 								</pre>
 								<p>On Windows, in PowerShell:</p>
 								<pre>
 									<code>
 										$env:PLAYTESTER_KEY=&quot;apt_…&quot;; node src/cli.ts path/to/your/game <span>--upload</span>
-										{site === "http://localhost:3000" ? "" : ` --site ${site}`}
+										{site === UPLOAD_DEFAULT ? "" : ` --site ${site}`}
 									</code>
 								</pre>
 							</details>

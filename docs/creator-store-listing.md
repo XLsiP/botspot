@@ -1,7 +1,6 @@
 # Creator Store listing (draft)
 
-Placeholders in CAPITALS: `SITE-ADDRESS`, `CONTACT-EMAIL`. Don't publish until both are filled in, and the
-plugin's own site address is no longer `localhost`.
+Placeholder in CAPITALS: `CONTACT-EMAIL`. Don't publish until it's filled in.
 
 ## Name
 BotSpot: bots that playtest your game
@@ -29,7 +28,7 @@ How to use it
 Good to know
 - Runs only inside Studio, never on live servers.
 - The bots are removed after every run. Reports stay in ServerStorage > PlaytesterReports, and you can delete them.
-- Nothing is sent anywhere unless you click Upload report. That's optional and needs a free account at SITE-ADDRESS.
+- Nothing is sent anywhere unless you click Upload report. That's optional and needs a free account at https://botspothq.netlify.app.
 - Bots can't press on-screen buttons yet, so they check button size and position instead.
 - Early version: bots can miss problems, so a clean report doesn't mean a perfect game.
 

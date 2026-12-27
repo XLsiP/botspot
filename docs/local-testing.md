@@ -51,8 +51,8 @@ the plugin may talk to `localhost`: allow it. Output shows `[BotSpot] Uploaded: 
 
 ```bash
 cd web
-PLAYTESTER_KEY=apt_... node src/cli.ts practice-game --upload
+PLAYTESTER_KEY=apt_... node src/cli.ts practice-game --upload --site http://localhost:3000
 ```
 
-Add `--site http://localhost:3001` (or set `PLAYTESTER_SITE`) for another address, and
+Without `--site` (or `PLAYTESTER_SITE`) it goes to the live site. Add
 `--game "My Game"` to name the history.
