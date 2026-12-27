@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icon } from "../../../../icons";
+import { env } from "@/lib/env.ts";
+import { shareUrl } from "@/lib/share.ts";
 import { createClient } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 import { readable } from "@/lib/readable.ts";
 import { deleteReport } from "../../settings/actions.ts";
-import ReportView from "./ReportView.tsx";
+import ReportView, { ReportHead, when } from "./ReportView.tsx";
+import ShareReport from "./ShareReport.tsx";
 
 export default async function ReportPage({ params }: { params: Promise<{ ws: string; id: string }> }) {
 	const { ws, id } = await params;
@@ -20,17 +22,21 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 		.maybeSingle();
 	if (!r) notFound();
 
-	// Earlier runs of the same game, for the history strip.
-	const { data: history } = await supabase
-		.from("reports")
-		.select("id, created_at")
-		.eq("workspace_id", ws)
-		.eq("game", r.game)
-		.order("created_at", { ascending: false })
-		.limit(20);
+	// Earlier runs of the same game, for the history strip, and this report's link if it has one.
+	const [{ data: history }, { data: share, error: shareError }] = await Promise.all([
+		supabase
+			.from("reports")
+			.select("id, created_at")
+			.eq("workspace_id", ws)
+			.eq("game", r.game)
+			.order("created_at", { ascending: false })
+			.limit(20),
+		supabase.from("report_shares").select("token").eq("report_id", id).maybeSingle(),
+	]);
+	// Sharing is an extra: the report still opens without it.
+	if (shareError) console.error(`Could not load sharing for report ${id}: ${shareError.message}`);
 
 	const summary = r.summary as string[];
-	const when = (iso: string) => `${new Date(iso).toUTCString().slice(5, 22)} UTC`;
 	return (
 		<>
 			<div className="bar">
@@ -39,23 +45,23 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 				<Link className="clip" href={`/w/${ws}?game=${encodeURIComponent(r.game)}`}>
 					{r.game}
 				</Link>
+				{/* The card is at the end of the report, which can be a long way down on a phone. */}
+				<a className="button secondary small bar-send" href="#share">
+					Send
+				</a>
 			</div>
 			<div className="doc">
-				<span className="tile">
-					<Icon name="game" />
-				</span>
-				<h1>{r.game}</h1>
-				<ul className="facts">
-					<li>{r.platform === "roblox" ? "Roblox" : "Web"}</li>
-					{r.bot_count != null ? <li>{r.bot_count === 1 ? "1 bot" : `${r.bot_count} bots`}</li> : null}
-					{r.duration_seconds != null ? <li>{Math.round(r.duration_seconds)} seconds</li> : null}
-					<li>
-						Uploaded <time dateTime={r.created_at}>{when(r.created_at)}</time>
-					</li>
-					{r.format_version != null ? <li>Format v{r.format_version}</li> : null}
-				</ul>
+				<ReportHead r={r} />
 
 				<ReportView report={readable(summary, r.game)} lines={summary} />
+
+				{shareError ? (
+					<p className="notice" role="status">
+						Sharing didn&apos;t load, so this page can&apos;t tell if the report has a link. Refresh to try again.
+					</p>
+				) : (
+					<ShareReport ws={ws} id={r.id} game={r.game} url={share ? shareUrl(env.siteUrl(), share.token) : null} />
+				)}
 
 				<div className="actions">
 					<a className="button secondary small" href={`/w/${ws}/reports/${r.id}/raw`}>
