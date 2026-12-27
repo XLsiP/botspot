@@ -37,6 +37,20 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'ok: clients cannot insert reports';
 end $$;
 
+-- Share links. Bo is in the team here, so he can share its report; what he can't do is pick the link.
+insert into public.report_shares (report_id) select id from public.reports;
+select pg_temp.check((select token ~ '^[0-9a-f]{32}$' and created_by = auth.uid() from public.report_shares), 'members share a report, and the database makes the link');
+do $$ begin
+	insert into public.report_shares (report_id, token) select id, 'guessme' from public.reports;
+	raise exception 'FAIL: a client picked its own link';
+exception when insufficient_privilege then raise notice 'ok: clients cannot pick a link';
+end $$;
+do $$ begin
+	update public.report_shares set token = 'guessme';
+	raise exception 'FAIL: a client changed a link';
+exception when insufficient_privilege then raise notice 'ok: clients cannot change a link';
+end $$;
+
 do $$ begin
 	update public.workspaces set plan = 'studio';
 	if exists (select 1 from public.workspaces where personal and plan = 'studio') then
@@ -69,6 +83,25 @@ delete from public.workspace_members where user_id = '00000000-0000-0000-0000-00
 	and workspace_id = (select id from public.workspaces where name = 'Ana Studio');
 select pg_temp.check((select count(*) from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000b') = 0, 'owners remove members');
 select pg_temp.check((select count(*) from public.workspace_invites) = 0, 'owner reads invites (none left)');
+-- Bo has left the team: its links are out of reach, by reading, removing or making one.
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
+select pg_temp.check((select count(*) from public.report_shares) = 0, 'other people cannot read share links');
+delete from public.report_shares;
+reset role;
+select pg_temp.check((select count(*) from public.report_shares) = 1, 'other people cannot stop sharing');
+create temp table ids as select id from public.reports;
+grant select on ids to authenticated;
+set role authenticated;
+do $$ begin
+	insert into public.report_shares (report_id) select id from ids;
+	raise exception 'FAIL: someone outside the team shared its report';
+exception when insufficient_privilege then raise notice 'ok: other people cannot share a report';
+end $$;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+create temp table old_link as select token from public.report_shares;
+delete from public.report_shares;
+insert into public.report_shares (report_id) select id from public.reports;
+select pg_temp.check((select s.token <> o.token from public.report_shares s, old_link o), 'sharing again makes a different link');
 delete from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a';
 reset role;
 select pg_temp.check((select count(*) from public.workspace_members where user_id = '00000000-0000-0000-0000-00000000000a') = 2, 'owners cannot remove themselves');
@@ -76,3 +109,11 @@ select pg_temp.check((select count(*) from public.workspace_members where user_i
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
 select pg_temp.check((select count(*) from public.reports) = 0, 'signed-out visitors read nothing');
+do $$ begin
+	perform 1 from public.report_shares;
+	raise exception 'FAIL: a signed-out visitor listed share links';
+exception when insufficient_privilege then raise notice 'ok: signed-out visitors cannot list share links';
+end $$;
+reset role;
+delete from public.reports;
+select pg_temp.check((select count(*) from public.report_shares) = 0, 'deleting a report ends its link');

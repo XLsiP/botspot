@@ -62,6 +62,9 @@ anything wrong is yellow. Dark only.
 - Report page: the verdict in one sentence, the AI card, then numbered findings (yellow F1, F2) in two groups,
   "Fix these first" and "Worth a look". The printed lines are folded away at the end. (Before: only the raw
   Output text, which Alex found hard to read.)
+- Sending a report: a card after the findings, private until you make a link. Phones get one full-width Send button
+  that opens the phone's own share menu; other browsers get Copy link. The shared page is the same report with
+  only the logo above it, because its reader may not have an account.
 - Settings: each section says what it is on the left and does it in one raised card on the right.
   People and keys are rows, never tables. (First try was one long column of loose forms; Alex disliked it.)
 
