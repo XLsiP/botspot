@@ -3,6 +3,9 @@
 // (tests/PracticeRun.spec.luau). Don't add a line Summary can't print.
 
 export const DOWNLOAD_URL = "/BotSpot.rbxm";
+// PLACEHOLDER: Alex picks a public address before this page goes live.
+export const CONTACT_EMAIL = "CONTACT-EMAIL-GOES-HERE";
+export const LEGAL_UPDATED = "December 27, 2026";
 export const REPO_URL = "https://github.com/XLsiP/ai-playtester";
 
 // The homepage's full-screen scenes (public/video/<id>.mp4, public/art/scene-<id>.webp, each with a -tall version). Titles and bodies put the report lines in plain

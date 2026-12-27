@@ -1054,6 +1054,52 @@ a:has(> .wordmark) {
 	font-size: var(--t-15);
 }
 
+/* Privacy and terms */
+.legal {
+	max-width: 44rem;
+	margin-inline: auto;
+	padding: 1.5rem 1.25rem 3rem;
+}
+.legal h1 {
+	margin-block: 3rem 0.5rem;
+	font-size: var(--t-40);
+}
+.legal h2 {
+	margin-block: 2.5rem 0.6rem;
+	font-size: var(--t-21);
+}
+.legal p,
+.legal li {
+	line-height: 1.6;
+}
+.legal ul {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0;
+	padding-left: 1.2em;
+}
+.legal a {
+	color: var(--text);
+}
+.legal .legal-date {
+	margin-bottom: 1.5rem;
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+.legal footer {
+	margin-top: 4rem;
+}
+.legal-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+}
+.legal-links a {
+	padding-block: 0.4rem;
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+
 /* Forms */
 label {
 	font-size: var(--t-15);
