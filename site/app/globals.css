@@ -1733,6 +1733,11 @@ a.side-item:hover {
 	color: var(--muted);
 	text-align: center;
 }
+.bar .button {
+	margin-left: auto;
+	min-height: 2.1rem;
+	color: var(--text);
+}
 .empty .mark {
 	height: 2.75rem;
 	color: var(--brand);
@@ -1948,6 +1953,100 @@ pre.output {
 }
 .history a[aria-current] {
 	color: var(--text);
+}
+
+/* Before and after a fix: one dot per test, oldest first. The words beside them say the same. */
+.about {
+	margin-bottom: 1rem;
+}
+.compared {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.6rem;
+}
+.compared h3 {
+	margin: 0;
+}
+.compared dl {
+	display: grid;
+	gap: 0.3rem;
+}
+.marks {
+	display: grid;
+	grid-template-columns: 3.75rem minmax(0, 1fr);
+}
+.marks dt {
+	color: var(--muted);
+}
+.marks dd {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.2rem 0.75rem;
+}
+.dots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+.dots i {
+	width: 0.75rem;
+	height: 0.75rem;
+	border: 2px solid #7d828a;
+	border-radius: 50%;
+}
+.dots .seen {
+	border-color: var(--yellow);
+	background: var(--yellow);
+}
+.dots .unknown {
+	border-style: dotted;
+}
+.compare-notes {
+	margin: 0;
+}
+.compare-link {
+	margin-top: 1rem;
+}
+.picker {
+	display: grid;
+	gap: 0.6rem;
+	margin-top: 0.75rem;
+	padding: 1.1rem 1.25rem;
+	border-radius: 14px;
+	background: var(--raised);
+}
+.picker fieldset {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1.25rem;
+	min-width: 0;
+	margin: 0;
+	padding: 0.35rem 0;
+	border: 0;
+	border-top: 1px solid var(--line);
+}
+.picker legend {
+	float: left; /* a floated legend lines up with the choices */
+	min-width: 13rem;
+	padding: 0;
+	font-variant-numeric: tabular-nums;
+}
+.picker label {
+	display: flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-height: 2.5rem;
+	cursor: pointer;
+}
+.picker input[type="radio"] {
+	width: 1.1rem;
+	height: 1.1rem;
+	margin: 0;
+	accent-color: var(--text);
+}
+.picker .button {
+	justify-self: start;
 }
 
 /* Settings: what a section is on the left, its card on the right. */

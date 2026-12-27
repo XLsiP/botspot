@@ -67,6 +67,9 @@ anything wrong is yellow. Dark only.
   only the logo above it, because its reader may not have an account.
 - Settings: each section says what it is on the left and does it in one raised card on the right.
   People and keys are rows, never tables. (First try was one long column of loose forms; Alex disliked it.)
+- Compare page: one sentence, then groups from "Looks fixed" to "Can't tell yet". Each problem has two rows of dots,
+  one dot per test (yellow = seen, empty = not seen, dotted = couldn't check), with the count in words beside them.
+  "Looks fixed" is never green or louder than the rest: it's a likely answer, not a promise.
 
 ## Principles
 - Every report line on the landing page is copied from what `Summary.luau` prints for the practice game.
