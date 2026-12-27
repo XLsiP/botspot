@@ -2,9 +2,10 @@ import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server.ts";
 import { safeNext } from "@/lib/safeNext.ts";
+import { returnProblem } from "@/lib/signIn.ts";
 
-// Discord sign-in comes back here with ?code= (or ?error=). The sign-in email links here too. Supports the token_hash link (recommended template in
-// docs/cloud-setup.md) and the default ?code= link.
+// Google, GitHub and Discord come back here with ?code= (or ?error=). Links in our emails land here too, as a
+// token_hash (the templates in docs/launch-steps.md, which work in any browser) or Supabase's default ?code=.
 export async function GET(request: NextRequest) {
 	const params = request.nextUrl.searchParams;
 	const next = safeNext(params.get("next"));
@@ -18,12 +19,9 @@ export async function GET(request: NextRequest) {
 	else if (code) ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
 
 	if (!ok) {
-		const msg = tokenHash
-			? "That sign-in link has expired or was already used. Send a new one."
-			: params.get("error") === "access_denied"
-				? "Sign-in was cancelled. Try again when you're ready."
-				: "Sign-in didn't finish. Try again, and check that your Discord account has a verified email.";
-		return NextResponse.redirect(new URL(`/login?error=${encodeURIComponent(msg)}`, request.url));
+		const login = new URL("/login", request.url);
+		login.search = String(new URLSearchParams({ error: returnProblem(params), next }));
+		return NextResponse.redirect(login);
 	}
 	// Join any team that invited this email since the account was created.
 	await supabase.rpc("accept_my_invites");

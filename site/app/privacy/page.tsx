@@ -23,8 +23,9 @@ export default function Privacy() {
 			<h2>If you make an account</h2>
 			<ul>
 				<li>
-					<b>Sign-in details.</b> You sign in with Discord, which gives us your Discord ID, name, picture and email
-					address. We use them to run your account and to answer you if you write to us.
+					<b>Sign-in details.</b> With Google, Discord or GitHub, they give us your ID there, name, picture and
+					email address. With a password, we keep your email address and a scrambled copy of the password that
+					can&apos;t be turned back into it. We use these to run your account and to answer you if you write to us.
 				</li>
 				<li>
 					<b>Reports you upload.</b> The game name you type, the lines the plugin printed, and the full record of
@@ -50,7 +51,8 @@ export default function Privacy() {
 			<ul>
 				<li>Supabase stores accounts and reports.</li>
 				<li>Netlify runs the website, and like any web host it sees your IP address when you visit.</li>
-				<li>Discord handles sign-in.</li>
+				<li>Google, Discord or GitHub, if you sign in with their button.</li>
+				<li>Google also delivers our sign-in emails.</li>
 			</ul>
 
 			<h2>Deleting your data</h2>

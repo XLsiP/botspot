@@ -3,35 +3,80 @@
 import { redirect } from "next/navigation";
 import { emailSignInOn, env } from "@/lib/env.ts";
 import { safeNext } from "@/lib/safeNext.ts";
-import { createClient } from "@/lib/supabase/server.ts";
+import { cleanEmail, isProvider, passwordProblem, savePasswordProblem, signInProblem, type Problem } from "@/lib/signIn.ts";
+import { createClient, currentUser } from "@/lib/supabase/server.ts";
 
-export async function signInWithDiscord(form: FormData) {
-	const next = safeNext(String(form.get("next") ?? ""));
+type Page = "/login" | "/signup" | "/forgot" | "/password";
+
+const at = (page: Page, next: string, query: Record<string, string> = {}) =>
+	`${page}?${new URLSearchParams({ ...query, next })}`;
+const fail = (page: Page, next: string, error: Problem): never => redirect(at(page, next, { error }));
+const nextFrom = (form: FormData) => safeNext(String(form.get("next") ?? ""));
+
+export async function signInWithProvider(provider: string, form: FormData) {
+	const next = nextFrom(form);
+	if (!isProvider(provider)) return fail("/login", next, "unfinished");
 	const supabase = await createClient();
-	// The client keeps a one-time code in a cookie, and Discord comes back to /auth/confirm?code=...
+	// The client keeps a one-time code in a cookie, and the provider comes back to /auth/confirm?code=...
 	const { data, error } = await supabase.auth.signInWithOAuth({
-		provider: "discord",
+		provider,
 		options: { redirectTo: `${env.siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
 	});
-	if (error || !data.url) {
-		redirect(`/login?error=${encodeURIComponent("Couldn't open Discord. Try again in a minute.")}&next=${encodeURIComponent(next)}`);
-	}
+	if (error || !data.url) return fail("/login", next, "down");
 	redirect(data.url);
 }
 
-export async function sendSignInLink(form: FormData) {
-	if (!emailSignInOn()) redirect("/login");
-	const email = String(form.get("email") ?? "").trim().toLowerCase();
-	const next = safeNext(String(form.get("next") ?? ""));
-	const login = (q: string) => `/login?${q}&next=${encodeURIComponent(next)}`;
-	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-		redirect(login(`error=${encodeURIComponent("Enter a valid email address.")}`));
-	}
+export async function signInWithPassword(form: FormData) {
+	const next = nextFrom(form);
+	if (!emailSignInOn()) redirect(at("/login", next));
+	const email = cleanEmail(form.get("email"));
+	if (!email) return fail("/login", next, "email");
 	const supabase = await createClient();
-	const { error } = await supabase.auth.signInWithOtp({
-		email,
-		options: { emailRedirectTo: `${env.siteUrl()}/auth/confirm?next=${encodeURIComponent(next)}` },
-	});
-	if (error) redirect(login(`error=${encodeURIComponent("Couldn't send the link. Try again in a minute.")}`));
-	redirect(login("sent=1"));
+	const { error } = await supabase.auth.signInWithPassword({ email, password: String(form.get("password") ?? "") });
+	if (error) return fail("/login", next, signInProblem(error));
+	await supabase.rpc("accept_my_invites"); // join any team that invited this email
+	redirect(next);
+}
+
+// Where the links in our emails lead: signed in, then on to choosing a password.
+const emailReturn = (next: string) =>
+	`${env.siteUrl()}/auth/confirm?${new URLSearchParams({ from: "email", next: at("/password", next) })}`;
+
+// The account is made from the email alone, and the link proves the address is theirs before any password exists.
+// Someone who already has an account gets a sign-in link, so this page never tells who has one.
+export async function createAccount(form: FormData) {
+	const next = nextFrom(form);
+	if (!emailSignInOn()) redirect(at("/signup", next));
+	const email = cleanEmail(form.get("email"));
+	if (!email) return fail("/signup", next, "email");
+	const supabase = await createClient();
+	const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: emailReturn(next) } });
+	if (error) return fail("/signup", next, error.status === 429 ? "too_many" : "send");
+	redirect(at("/signup", next, { sent: "1" }));
+}
+
+export async function sendPasswordLink(form: FormData) {
+	const next = nextFrom(form);
+	if (!emailSignInOn()) redirect(at("/login", next));
+	const email = cleanEmail(form.get("email"));
+	if (!email) return fail("/forgot", next, "email");
+	const supabase = await createClient();
+	const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: emailReturn(next) });
+	if (error) return fail("/forgot", next, error.status === 429 ? "too_many" : "send");
+	redirect(at("/forgot", next, { sent: "1" }));
+}
+
+export async function savePassword(form: FormData) {
+	const next = nextFrom(form);
+	if (!(await currentUser())) return fail("/login", next, "link");
+	const password = String(form.get("password") ?? "");
+	const problem = passwordProblem(password);
+	if (problem) return fail("/password", next, problem);
+	const supabase = await createClient();
+	const { error } = await supabase.auth.updateUser({ password });
+	if (error) return fail("/password", next, savePasswordProblem(error));
+	// Whoever knew the old password is signed out everywhere else.
+	const { error: others } = await supabase.auth.signOut({ scope: "others" });
+	if (others) console.error("Signing out other sessions failed", others.message);
+	redirect(next);
 }

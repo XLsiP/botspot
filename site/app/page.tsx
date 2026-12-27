@@ -109,7 +109,7 @@ export default function Home() {
 											Download the plugin
 										</a>
 									) : billing ? (
-										<a className="button" href="/login?next=/dashboard">
+										<a className="button" href="/signup?next=/dashboard">
 											Get {p.name}
 										</a>
 									) : (

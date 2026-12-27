@@ -44,7 +44,8 @@ export default function Terms() {
 			<p>You can stop at any time. We may close accounts that break these rules.</p>
 
 			<h2>Not made by Roblox</h2>
-			<p>BotSpot is an independent tool. It isn&apos;t made by or affiliated with Roblox Corporation or Discord.</p>
+			<p>BotSpot is an independent tool. It isn&apos;t made by or affiliated with Roblox Corporation, Google,
+				Discord or GitHub.</p>
 
 			<h2>Questions</h2>
 			<p>
