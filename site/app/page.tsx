@@ -3,6 +3,7 @@ import { shownPlans } from "@/lib/plans.ts";
 import { CHECKS, DOWNLOAD_URL, PERSONAS, RULES } from "./content";
 import BotLogo from "./BotLogo";
 import Install from "./Install";
+import LegalLinks from "./LegalLinks";
 import { Mark, Wordmark } from "./Logo";
 import PlanCard from "./PlanCard";
 import Scenes from "./Scenes";
@@ -133,6 +134,7 @@ export default function Home() {
 			<footer className="foot">
 				<Wordmark />
 				<p>BotSpot is an independent tool and isn&apos;t made by or affiliated with Roblox Corporation.</p>
+				<LegalLinks />
 			</footer>
 		</>
 	);
