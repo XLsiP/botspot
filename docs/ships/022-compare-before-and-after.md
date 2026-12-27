@@ -28,6 +28,8 @@ page must never say more than the tests show.
   same report uploaded twice counts once.
 - A giant upload can't slow the page down: past 200 problems a report counts as cut short.
 - Lines the page doesn't know are listed, not dropped.
+- A death spot is its own problem only if two or more tests had it. Spots only one test had are one problem,
+  "Bots died", with the deaths in each test, so deaths that just moved never read as new problems.
 - Reads only the printed lines. No plugin, report format, API or database change.
 - Site tests, type check and build pass.
 
@@ -36,6 +38,8 @@ page must never say more than the tests show.
 - Same thing = same name for places, characters and buttons, same message for errors (numbers ignored, because
   line numbers move when code is edited), and within 16 studs for deaths and stuck spots. When two things share
   a name they count as one, which can hide a fix but never invents one.
+- On six real Hollow Suns tests (6 deaths before, 6 after) the first version listed three "new" death spots.
+  Bots rarely die on the same spot twice, so one death in one test says nothing about a fix.
 - "Only some runs reached" and stat lines are not compared: they change from run to run by chance.
 
 ## Checks for Alex (signed in, with two or more reports of one game)
