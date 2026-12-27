@@ -1,8 +1,4 @@
-# Settings for the hosted Supabase project. `supabase config push` changes only what is listed here;
-# run `supabase config diff` first.
+# Settings for the hosted Supabase project. `supabase config push` changes only what is listed here.
+# Sign-in addresses and Discord are set in the dashboard (docs/launch-steps.md), so a push can't
+# send people back to localhost.
 project_id = "ai-playtester"
-
-[auth]
-# Testing locally for now. At launch, change this to the live site and keep the localhost redirect.
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/confirm"]

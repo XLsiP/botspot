@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hashApiKey, keyFromAuthHeader } from "@/lib/apiKeys.ts";
-import { env } from "@/lib/env.ts";
+import { billingOn, env } from "@/lib/env.ts";
 import { effectivePlan } from "@/lib/plans.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { MAX_BODY_BYTES, MAX_UPLOADS_PER_HOUR, parseUpload } from "@/lib/upload.ts";
@@ -30,7 +30,8 @@ export async function POST(request: NextRequest) {
 		plan: string;
 		subscription_status: string | null;
 	} | null;
-	if (!ws || !effectivePlan(ws).cloudReports) {
+	const plan = ws ? effectivePlan(ws, billingOn()) : null;
+	if (!plan?.cloudReports) {
 		return fail(402, "Uploading reports needs the Pro or Studio plan.");
 	}
 
@@ -50,6 +51,17 @@ export async function POST(request: NextRequest) {
 		.eq("workspace_id", apiKey.workspace_id)
 		.gte("created_at", since);
 	if ((count ?? 0) >= MAX_UPLOADS_PER_HOUR) return fail(429, "Too many uploads this hour. Try again later.");
+
+	if (plan.maxReports) {
+		const { count: stored, error: countError } = await admin
+			.from("reports")
+			.select("*", { count: "exact", head: true })
+			.eq("workspace_id", apiKey.workspace_id);
+		if (countError) return fail(500, "Could not save the report. Try again.");
+		if ((stored ?? 0) >= plan.maxReports) {
+			return fail(409, `Your account holds ${plan.maxReports} reports and it's full. Delete an old one on the site, then upload again.`);
+		}
+	}
 
 	const u = parsed.upload;
 	const { data: row, error } = await admin

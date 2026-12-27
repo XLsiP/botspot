@@ -15,6 +15,8 @@ export type Plan = {
 	terms: string;
 	cloudReports: boolean;
 	seats: number;
+	// Most reports a space can hold. No number means no cap.
+	maxReports?: number;
 };
 
 export const PLANS: Record<PlanId, Plan> = {
@@ -23,9 +25,9 @@ export const PLANS: Record<PlanId, Plan> = {
 		name: "Free",
 		priceMonthly: 0,
 		blurb: "For trying it on your own game.",
-		features: ["Unlimited bot runs in Studio and the browser", "Reports in your Output window and on disk"],
+		features: ["Unlimited bot runs in Studio and the browser", "Reports in your Output window and saved in your place"],
 		flag: "No account needed",
-		terms: "Reports stay on your computer.",
+		terms: "Reports stay with your place.",
 		cloudReports: false,
 		seats: 1,
 	},
@@ -56,14 +58,29 @@ export const PLANS: Record<PlanId, Plan> = {
 	},
 };
 
+// What Free includes while paid plans can't be bought yet (billingOn() in lib/env.ts is false).
+// The cap keeps the free database (500 MB) from filling up.
+export const FREE_FOR_NOW: Plan = {
+	...PLANS.free,
+	features: [...PLANS.free.features, "Upload up to 30 reports to your account"],
+	flag: undefined,
+	terms: "You only need an account to upload reports.",
+	cloudReports: true,
+	maxReports: 30,
+};
+
+export function shownPlans(billing: boolean): Plan[] {
+	return [billing ? PLANS.free : FREE_FOR_NOW, PLANS.pro, PLANS.studio];
+}
+
 // Stripe statuses that keep a paid plan's features on. past_due keeps them during Stripe's retries.
 const PAID_STATUSES = new Set(["active", "trialing", "past_due"]);
 
-export function effectivePlan(ws: { plan: string; subscription_status: string | null }): Plan {
+export function effectivePlan(ws: { plan: string; subscription_status: string | null }, billing: boolean): Plan {
 	if (ws.plan === "pro" || ws.plan === "studio") {
 		if (ws.subscription_status && PAID_STATUSES.has(ws.subscription_status)) return PLANS[ws.plan];
 	}
-	return PLANS.free;
+	return billing ? PLANS.free : FREE_FOR_NOW;
 }
 
 export function isPaidPlan(id: string): id is "pro" | "studio" {

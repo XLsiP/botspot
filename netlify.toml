@@ -1,0 +1,20 @@
+# The site runs on Netlify's free plan. Setup steps: docs/launch-steps.md.
+[build]
+base = "site"
+command = "npm run build"
+publish = ".next"
+
+[build.environment]
+NODE_VERSION = "22"
+
+# Pictures and videos get a new file name when they change, so browsers can keep them.
+# Fewer repeat downloads means fewer of the month's free credits used.
+[[headers]]
+for = "/video/*"
+[headers.values]
+Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+for = "/art/*"
+[headers.values]
+Cache-Control = "public, max-age=2592000"

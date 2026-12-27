@@ -110,7 +110,6 @@ select pg_temp.check((select count(*) from public.workspace_members where user_i
 
 set role anon;
 select set_config('request.jwt.claim.sub', '', false);
-select pg_temp.check((select count(*) from public.reports) = 0, 'signed-out visitors read nothing');
 do $$ begin
 	perform 1 from public.report_shares;
 	raise exception 'FAIL: a signed-out visitor listed share links';
@@ -120,6 +119,7 @@ reset role;
 delete from public.reports;
 select pg_temp.check((select count(*) from public.report_shares) = 0, 'deleting a report ends its link');
 
+set role anon;
 do $$ begin
 	perform 1 from public.reports;
 	raise exception 'FAIL: a signed-out visitor could query reports';

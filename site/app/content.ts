@@ -91,14 +91,14 @@ export const INSTALL: { title: string; body: string }[] = [
 	},
 	{
 		title: "Restart Studio and click Run bots",
-		body: "Open your game, then find Run bots in the Plugins tab. The bots play for a few minutes and the report prints in the Output window. Can't see it? Choose Window\u00a0>\u00a0Output.",
+		body: "Open your game, then find Run bots in the Plugins tab. If Studio asks to let BotSpot change scripts, allow it: that's how the bots get in. The bots play for a few minutes and the report prints in the Output window. Can't see it? Choose Window\u00a0>\u00a0Output.",
 	},
 ];
 
 export const RULES: string[] = [
 	"Bots only run inside a Studio test of your own place. Never on live servers, never with real accounts.",
 	"Bots play like people: walking, jumping, holding prompts. No exploit tools.",
-	"Your place is the same after a run as before. Everything the plugin adds is removed, even when a run fails.",
+	"The bots clean up after themselves, even when a run fails. The only thing left in your place is a folder of saved reports, which you can delete.",
 	"Every line in a report comes from something a bot actually did.",
-	"Reports stay on your computer unless you upload them. Uploads go only to your own account, and nobody outside it can read one unless you send them a link.",
+	"Reports are saved in your place and only reach BotSpot if you upload them. Uploads go only to your own account, and nobody outside it can read one unless you send them a link.",
 ];

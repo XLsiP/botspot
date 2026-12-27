@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { newApiKey } from "@/lib/apiKeys.ts";
-import { env } from "@/lib/env.ts";
+import { billingOn, env } from "@/lib/env.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
@@ -103,6 +103,7 @@ export async function removeMember(form: FormData) {
 export async function createTeam(form: FormData) {
 	const user = await currentUser();
 	if (!user) redirect("/login");
+	if (!billingOn()) throw new Error("Team spaces open when paid plans do.");
 	const name = str(form, "name").slice(0, 60) || "My team";
 	const admin = createAdminClient();
 	const { count } = await admin

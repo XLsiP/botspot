@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { effectivePlan, PLANS } from "../lib/plans.ts";
+import { effectivePlan, PLANS, shownPlans } from "../lib/plans.ts";
 import { hashApiKey, keyFromAuthHeader, newApiKey } from "../lib/apiKeys.ts";
 import { parseUpload } from "../lib/upload.ts";
 import { readFileSync } from "node:fs";
@@ -8,11 +8,21 @@ import { readable } from "../lib/readable.ts";
 import { billingFromSubscription, priceIdsFromEnv } from "../lib/billing.ts";
 
 test("a paid plan only counts while Stripe says it's paid", () => {
-	assert.equal(effectivePlan({ plan: "pro", subscription_status: "active" }).id, "pro");
-	assert.equal(effectivePlan({ plan: "studio", subscription_status: "past_due" }).id, "studio");
-	assert.equal(effectivePlan({ plan: "pro", subscription_status: "canceled" }).id, "free");
-	assert.equal(effectivePlan({ plan: "pro", subscription_status: null }).id, "free");
-	assert.equal(effectivePlan({ plan: "free", subscription_status: "active" }).id, "free");
+	assert.equal(effectivePlan({ plan: "pro", subscription_status: "active" }, true).id, "pro");
+	assert.equal(effectivePlan({ plan: "studio", subscription_status: "past_due" }, true).id, "studio");
+	assert.equal(effectivePlan({ plan: "pro", subscription_status: "canceled" }, true).id, "free");
+	assert.equal(effectivePlan({ plan: "pro", subscription_status: null }, true).id, "free");
+	assert.equal(effectivePlan({ plan: "free", subscription_status: "active" }, true).id, "free");
+});
+
+test("until Stripe is set up, Free includes uploads with a cap, and a paid space keeps its plan", () => {
+	const free = effectivePlan({ plan: "free", subscription_status: null }, false);
+	assert.equal(free.id, "free");
+	assert.equal(free.cloudReports, true);
+	assert.equal(free.maxReports, 30);
+	assert.equal(effectivePlan({ plan: "pro", subscription_status: "active" }, false).id, "pro");
+	assert.deepEqual(shownPlans(false).map((p) => p.cloudReports), [true, true, true]);
+	assert.equal(shownPlans(true)[0].cloudReports, false);
 });
 
 test("only paid plans keep reports in the cloud, and only Studio has seats", () => {

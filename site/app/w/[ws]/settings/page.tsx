@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Icon } from "../../../icons";
 import { Mark } from "../../../Logo";
 import PlanCard from "../../../PlanCard";
-import { env } from "@/lib/env.ts";
+import { billingOn, env } from "@/lib/env.ts";
 import { PLANS } from "@/lib/plans.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
@@ -40,7 +40,8 @@ export default async function Settings({
 	const paid = ws.effective.id !== "free";
 	const plan = ws.effective;
 	const site = env.siteUrl();
-	const billable = paid || Boolean(ws.stripe_customer_id);
+	const canBuy = billingOn();
+	const billable = canBuy && (paid || Boolean(ws.stripe_customer_id));
 	return (
 		<>
 			<div className="bar">
@@ -90,8 +91,9 @@ export default async function Settings({
 								))}
 							</ul>
 						</div>
-						{!owner ? <p className="set-note">Only the owner of this space can change its plan.</p> : null}
-						{owner && !billable ? (
+						{canBuy && !owner ? <p className="set-note">Only the owner of this space can change its plan.</p> : null}
+						{!canBuy ? <p className="set-note">Paid plans aren't open yet. Everything here is free for now.</p> : null}
+						{owner && canBuy && !billable ? (
 							<div className="plan-choices">
 								{(ws.personal ? [PLANS.pro, PLANS.studio] : [PLANS.studio, PLANS.pro]).map((p) => (
 									<PlanCard
@@ -280,6 +282,7 @@ export default async function Settings({
 								</form>
 							) : null}
 						</div>
+						{canBuy ? (
 						<div className="card">
 							<form action={createTeam} className="card-form">
 								<label htmlFor="team-name">Start a team space</label>
@@ -300,6 +303,7 @@ export default async function Settings({
 								</button>
 							</form>
 						</div>
+						) : null}
 					</div>
 				</section>
 			</div>

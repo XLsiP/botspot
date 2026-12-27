@@ -2,6 +2,15 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-27: Launch free: Netlify, Discord sign-in, Stripe later (ship 023)
+Alex wants the launch as free as possible, without Vercel (its free plan is for non-commercial use only).
+Cloudflare's free Workers stop a request at 10 ms of CPU: a test build used about 20 to 45 ms on signed-in
+pages, so they would fail. Netlify's free plan runs Next.js as it is and allows commercial sites, but
+pauses the site when its 300 monthly credits run out (15 per deploy, 20 per GB). Supabase's built-in
+email only reaches the project's own team, so people sign in with Discord until there is a domain to send
+email from. Until `STRIPE_SECRET_KEY` is set, Free includes uploads, capped at 30 reports so the 500 MB
+database lasts. Gave up for now: income, team spaces, email sign-in, and headroom for a big traffic spike.
+
 ## 2026-12-26: The report says what was seen, close enough to fix it (ship 020)
 A blind test asked whether the report makes a game better: an AI fixed a copy of Hollow Suns from the
 report alone, and nothing improved. The bot had stood against an NPC for 27 seconds, but the report rounded

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { cloudConfigured } from "@/lib/env.ts";
+import { cloudConfigured, emailSignInOn } from "@/lib/env.ts";
 import { currentUser } from "@/lib/supabase/server.ts";
 import { safeNext } from "@/lib/safeNext.ts";
 import BotLogo from "../BotLogo";
@@ -26,7 +26,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
 						<Mark className="login-mark" />
 						<h1>Sign in to BotSpot</h1>
 						<p className="login-text">
-							Accounts aren&apos;t set up on this copy of the site yet (see docs/cloud-setup.md).
+							Accounts aren&apos;t open yet. You can still download the plugin and run the bots without one.
 						</p>
 					</>
 				) : sent ? (
@@ -47,7 +47,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<Re
 						</Link>
 					</>
 				) : (
-					<LoginForm next={safeNext(next)} error={error} />
+					<LoginForm next={safeNext(next)} error={error} email={emailSignInOn()} />
 				)}
 			</main>
 		</div>
