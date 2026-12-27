@@ -7,6 +7,11 @@ publish = ".next"
 [build.environment]
 NODE_VERSION = "22"
 
+# Turns the Next.js build into pages Netlify can serve. Named here, and pinned in site/package.json, instead of
+# relying on Netlify to add it: without it a build holds only raw files, and every page is "Page not found".
+[[plugins]]
+package = "@netlify/plugin-nextjs"
+
 # Pictures and videos get a new file name when they change, so browsers can keep them.
 # Fewer repeat downloads means fewer of the month's free credits used.
 [[headers]]
