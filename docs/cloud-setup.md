@@ -7,9 +7,11 @@ About 30 minutes, once. Use Stripe's test mode first.
 ## 1. Supabase (accounts and the database)
 
 1. Create a project at supabase.com. Pick a region near your players' developers (US East is fine).
-2. **Database:** open SQL Editor, paste each file in `site/supabase/migrations/`, oldest first,
-   and run it. Already set up? Run only the files that are new. (Or with the Supabase CLI: `supabase link` then `supabase db push` from `site/`.)
-3. **Sign-in links:** Authentication > URL Configuration
+2. **Database:** from `site/`, run `npx supabase login`, `npx supabase link --project-ref <ref>`, then
+   `npx supabase db push --remote` (add `--dry-run` first to preview). It applies every file in
+   `site/supabase/migrations/`.
+3. **Sign-in links:** set in `site/supabase/config.toml`; preview with `npx supabase config diff`, apply
+   with `npx supabase config push`. It holds the localhost values now. For launch:
    - Site URL: your site, e.g. `https://aiplaytester.com` (or `http://localhost:3000` while testing)
    - Redirect URLs: add `https://<your site>/auth/confirm` and `http://localhost:3000/auth/confirm`
 4. **Email template (recommended):** Authentication > Emails > Magic Link. Replace the link with
@@ -62,5 +64,5 @@ domain at it and update the Site URL in Supabase and the webhook URL in Stripe.
 
 ## Local database tests
 
-`npm run test:db` in `site/` runs the migrations and permission checks against a throwaway local
+`npm run test:db` in `site/` runs the migrations and the permission checks against a throwaway local
 Postgres (`PGHOST`, `PGPORT`, `PGUSER` point at it). It needs no Supabase account.
