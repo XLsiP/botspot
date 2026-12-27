@@ -27,7 +27,8 @@ Content-Type: application/json
 The site rewords `summary` into one numbered list (`site/lib/readable.ts`) and shows it two ways: a
 plain-English page, and a short brief to copy to the developer's AI. "F2" is the same finding in both.
 It never looks for problems of its own: every finding comes from a printed line, a line it doesn't know
-is passed on as it was, and the page still shows exactly what was printed. The whole body may be at most 2 MB.
+is passed on as it was, and the page still shows exactly what was printed. `site/lib/compare.ts` reads the same
+lines to compare a game's tests from before and after a fix. The whole body may be at most 2 MB.
 
 Keys are made in the site's Settings > Upload keys, belong to one workspace (personal or team),
 and can be revoked there. The site stores only a SHA-256 of each key.
