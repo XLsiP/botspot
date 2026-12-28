@@ -40,9 +40,9 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 	return (
 		<>
 			<div className="bar">
-				<Link href={`/w/${ws}`}>Reports</Link>
+				<Link href={`/w/${ws}/reports`}>Reports</Link>
 				<span className="crumb-sep">/</span>
-				<Link className="clip" href={`/w/${ws}?game=${encodeURIComponent(r.game)}`}>
+				<Link className="clip" href={`/w/${ws}/reports?game=${encodeURIComponent(r.game)}`}>
 					{r.game}
 				</Link>
 				{/* The card is at the end of the report, which can be a long way down on a phone. */}

@@ -6,7 +6,7 @@ next pass knows what was tried. Tokens live at the top of `app/globals.css`.
 ## Subject, audience, job
 - Subject: BotSpot, bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
 - Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding" with AI.
-- Job: understand it in ten seconds, trust it, download it. Signed in: find a report fast.
+- Job: understand it in ten seconds, trust it, download it. Signed in: see how the game is doing, find a report fast.
 
 ## References (Alex, 2026-12-24)
 Spotify Premium for plan cards, Replit and Meta Muse for sign-in, Linear for the app and the hero.
@@ -59,8 +59,14 @@ anything wrong is yellow. Dark only.
   looks down at the fields, bobs while the form is sent and shakes its head at an error. The words never move,
   it never goes near the field, and the form works from the first moment. This loop is the one exception to
   "motion only answers the visitor", at Alex's request.
-- App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
-  becomes a top bar and games become pills.
+- App: sidebar on the ground color, one inset panel with a slim title bar. In order: Download, Overview, Reports,
+  Settings, then the games, each opening its Overview. Download is the one red pill (Alex: first, and a button); on
+  its own page it turns gray like any current item, so the page's button is the only red one. Under 900 px the
+  sidebar becomes a top bar, and on phones the four links are equal tabs with the icon on top.
+- Reports list: when it was, which game, the verdict and the first finding, in that order. Games are pills on top;
+  with one picked, its name leaves the rows. (Before: the verdict was in the code typeface, though it isn't printed text.)
+- Download page: one sentence and the red button, then the homepage's three install tiles (one source, `Install.tsx`),
+  sized by the panel instead of the window, then connecting a game and updating as plain text.
 - Report page: the verdict in one sentence, the AI card, then numbered findings (yellow F1, F2) in two groups,
   "Fix these first" and "Worth a look". The printed lines are folded away at the end. (Before: only the raw
   Output text, which Alex found hard to read.)
