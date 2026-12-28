@@ -51,6 +51,14 @@ export default async function Download({ params }: { params: Promise<{ ws: strin
 						</p>
 					</details>
 					<details>
+						<summary>My reports go to a different space than before</summary>
+						<p>
+							A plugin your AI installed from the prompt comes with its own key, and that takes the place of the key you had
+							in Studio. Reports go to the space where you copied the prompt. To switch back, paste your other key into the
+							Upload report window, or make a new one in that space.
+						</p>
+					</details>
+					<details>
 						<summary>It says a playtest is already running</summary>
 						<p>Press the red Stop button at the top of Studio, then click Run bots again.</p>
 					</details>

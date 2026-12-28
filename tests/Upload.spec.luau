@@ -13,6 +13,17 @@ local function decode(text: string): any
 end
 
 return {
+	["replacing a different saved key says so, showing only the start of each"] = function(t)
+		local old = "apt_" .. string.rep("z", 43)
+		local note = Upload.replacedKeyNote(old, KEY)
+		t.truthy(note and string.find(note, "apt_zzzzzz...", 1, true), "names the old key")
+		t.truthy(note and string.find(note, "apt_aaaaaa...", 1, true), "names the new key")
+		t.equal(note and string.find(note, old, 1, true), nil)
+		t.equal(Upload.replacedKeyNote(KEY, KEY), nil)
+		t.equal(Upload.replacedKeyNote(nil, KEY), nil)
+		t.equal(Upload.replacedKeyNote("", KEY), nil)
+	end,
+
 	["a key that came with the plugin is used once, and the unfilled text never"] = function(t)
 		t.equal(Upload.newSetupKey(KEY, nil), KEY)
 		t.equal(Upload.newSetupKey(KEY, "apt_older"), KEY)

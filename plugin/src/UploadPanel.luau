@@ -152,7 +152,7 @@ end
 local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: string)
 	local frame = Instance.new("ScrollingFrame")
 	frame.Size = UDim2.fromScale(1, 1)
-	frame.CanvasSize = UDim2.fromOffset(0, 300)
+	frame.CanvasSize = UDim2.fromOffset(0, 350)
 	frame.BackgroundColor3 = Color3.fromRGB(46, 46, 46)
 	frame.BorderSizePixel = 0
 	frame.ScrollBarThickness = 6
@@ -169,7 +169,9 @@ local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: st
 
 	-- A copy downloaded with a key inside sets itself up, and forgets a test address typed long ago.
 	local setupKey = Upload.newSetupKey(SetupKey, readSetting(plugin, SETTING_SETUP_KEY))
+	local replacedNote: string? = nil
 	if setupKey then
+		replacedNote = Upload.replacedKeyNote(readSetting(plugin, SETTING_KEY), setupKey)
 		writeSetting(plugin, SETTING_KEY, setupKey)
 		writeSetting(plugin, SETTING_SITE, Config.UploadSite)
 		writeSetting(plugin, SETTING_SETUP_KEY, setupKey)
@@ -205,14 +207,18 @@ local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: st
 
 	local status = Instance.new("TextLabel")
 	status.BackgroundTransparency = 1
-	status.Size = UDim2.new(1, 0, 0, 60)
+	status.Size = UDim2.new(1, 0, 0, 110)
 	status.Font = Enum.Font.SourceSans
 	status.TextSize = 14
 	status.TextWrapped = true
 	status.TextXAlignment = Enum.TextXAlignment.Left
 	status.TextYAlignment = Enum.TextYAlignment.Top
 	status.TextColor3 = Color3.fromRGB(200, 200, 200)
-	status.Text = "Sends the newest report in ServerStorage.PlaytesterReports to your account."
+	status.Text = replacedNote
+		or "Sends the newest report in ServerStorage.PlaytesterReports to your account."
+	if replacedNote then
+		warn(PREFIX .. replacedNote)
+	end
 	status.LayoutOrder = 8
 	status.Parent = frame
 
