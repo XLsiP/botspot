@@ -45,7 +45,7 @@ export default function Terms() {
 
 			<h2>Not made by Roblox</h2>
 			<p>BotSpot is an independent tool. It isn&apos;t made by or affiliated with Roblox Corporation, Google,
-				Discord or GitHub.</p>
+				Discord, GitHub or any AI app we name or show the logo of.</p>
 
 			<h2>Questions</h2>
 			<p>

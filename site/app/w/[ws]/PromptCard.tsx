@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { Mark } from "../../Logo";
+import AiLogos from "../../AiLogos";
 import { createSetupPrompt } from "./setup.ts";
 
 type State = "idle" | "making" | "copied" | "manual" | "failed";
@@ -56,13 +56,10 @@ export default function PromptCard({ ws, guide }: { ws: string; guide: string })
 
 	return (
 		<section className="prompt-card" aria-labelledby="prompt-card">
-			<Mark />
+			<AiLogos />
 			<div className="prompt-words">
 				<h2 id="prompt-card">Prompt your AI</h2>
-				<p>
-					Paste one prompt into Claude, ChatGPT, Cursor or any AI app. It sets BotSpot up with you, for whatever game
-					you&apos;re making.
-				</p>
+				<p>Paste one prompt into any AI app. It sets BotSpot up with you.</p>
 			</div>
 			<div className="prompt-buttons">
 				<button type="button" className="button" onClick={copy} disabled={state === "making"}>
@@ -74,12 +71,12 @@ export default function PromptCard({ ws, guide }: { ws: string; guide: string })
 			</div>
 			<p className={`prompt-note${state === "failed" ? " form-error" : ""}`} role="status">
 				{state === "copied"
-					? "Copied. Now paste it into your AI app and send it. It has your own upload key inside, so don't post it anywhere public."
+					? "Now paste it into your AI app and send it."
 					: state === "manual"
 						? "Your browser didn't let us copy it. Open the prompt below and copy it by hand."
 						: state === "failed"
 							? error
-							: "Copying makes an upload key just for you and puts it in the prompt. The key can only add reports to this space."}
+							: "It has your own upload key inside, so keep it private."}
 			</p>
 			{prompt ? (
 				<details className="fold" open={state === "manual"}>
