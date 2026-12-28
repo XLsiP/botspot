@@ -9,18 +9,18 @@ export default function Privacy() {
 	return (
 		<LegalPage title="Privacy">
 			<p>
-				The short version: the plugin sends nothing until you click Upload. If you make an account, we keep your
-				sign-in details and the reports you upload. We don&apos;t sell data, show ads or use tracking tools.
+				The short version: the plugin sends nothing until you click Upload. Our Download button asks
+				you to make a free account, and then we keep your sign-in details and any reports you upload. We don&apos;t sell data, show ads or use tracking tools.
 			</p>
 
-			<h2>If you only use the plugin</h2>
+			<h2>When you run the bots</h2>
 			<p>
 				The bots run inside Roblox Studio on your computer. Reports are saved in your own place, in a folder called
 				PlaytesterReports. We don&apos;t receive them, and we don&apos;t know you ran a test. If you publish or save
 				that place to Roblox, the folder goes with it, so delete it first if you don&apos;t want that.
 			</p>
 
-			<h2>If you make an account</h2>
+			<h2>When you make an account</h2>
 			<ul>
 				<li>
 					<b>Sign-in details.</b> With Google, Discord or GitHub, they give us your ID there, name, picture and
@@ -37,7 +37,8 @@ export default function Privacy() {
 					last used.
 				</li>
 				<li>
-					<b>Cookies.</b> Only the ones that keep you signed in.
+					<b>Cookies.</b> Only the ones that keep you signed in. Your browser also remembers which sign-in button you
+					used last, to point it out next time. That stays in your browser.
 				</li>
 			</ul>
 

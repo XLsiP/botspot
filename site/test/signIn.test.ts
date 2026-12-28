@@ -39,3 +39,13 @@ test("each problem is named, and an outage never reads as a wrong password", () 
 	assert.equal(back("code=x&from=email"), "link_browser");
 	assert.equal(back("code=x"), "unfinished");
 });
+
+test("the homepage notices a session cookie, whole or split, and nothing that only looks like one", () => {
+	assert.equal(s.looksSignedIn("sb-abc-auth-token=base64-x"), true);
+	assert.equal(s.looksSignedIn("theme=dark; sb-abc-auth-token.0=base64-x; sb-abc-auth-token.1=y"), true);
+	assert.equal(s.looksSignedIn(""), false);
+	assert.equal(s.looksSignedIn("sb-abc-auth-token="), false);
+	assert.equal(s.looksSignedIn("sb-abc-auth-token=; theme=dark"), false);
+	// Left behind by a Google sign-in that was started and never finished.
+	assert.equal(s.looksSignedIn("sb-abc-auth-token-code-verifier=x"), false);
+});

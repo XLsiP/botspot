@@ -5,6 +5,9 @@ export const PROVIDERS = { google: "Google", discord: "Discord", github: "GitHub
 export type Provider = keyof typeof PROVIDERS;
 export const ALL_PROVIDERS = Object.keys(PROVIDERS) as Provider[];
 
+// What /api/sign-in-options answers.
+export type SignInOptions = { providers: Provider[]; byEmail: boolean };
+
 export function isProvider(value: unknown): value is Provider {
 	return typeof value === "string" && Object.hasOwn(PROVIDERS, value);
 }
@@ -14,6 +17,12 @@ export function enabledProviders(settings: unknown): Provider[] {
 	const external = (settings as { external?: Record<string, unknown> } | null)?.external;
 	if (!external || typeof external !== "object") return ALL_PROVIDERS;
 	return ALL_PROVIDERS.filter((p) => external[p] === true);
+}
+
+// Whether a browser's cookies include Supabase's session (split into .0, .1 when it's long). Only good for choosing
+// which buttons to show: the cookie may be expired or made up, and the server checks it properly.
+export function looksSignedIn(cookies: string): boolean {
+	return /(?:^|;\s*)sb-[^=;]+-auth-token(?:\.0)?=[^;\s]/.test(cookies);
 }
 
 export const MIN_PASSWORD = 8;

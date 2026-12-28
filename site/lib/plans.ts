@@ -26,7 +26,7 @@ export const PLANS: Record<PlanId, Plan> = {
 		priceMonthly: 0,
 		blurb: "For trying it on your own game.",
 		features: ["Unlimited bot runs in Studio and the browser", "Reports in your Output window and saved in your place"],
-		flag: "No account needed",
+		flag: "No card needed",
 		terms: "Reports stay with your place.",
 		cloudReports: false,
 		seats: 1,
@@ -64,7 +64,7 @@ export const FREE_FOR_NOW: Plan = {
 	...PLANS.free,
 	features: [...PLANS.free.features, "Upload up to 30 reports to your account"],
 	flag: undefined,
-	terms: "You only need an account to upload reports.",
+	terms: "Downloading asks for a free account. No card needed.",
 	cloudReports: true,
 	maxReports: 30,
 };

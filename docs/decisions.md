@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-28: The Overview is the home page, and Download asks for an account (ship 026)
+Signing in used to land on a list of reports. Now it lands on one page that says how a game is doing: what to fix
+next, what keeps coming back and how it moved over the last tests. Every number comes from printed report lines, so
+there is no score or grade: we would have to make one up. Download opens a small sign-in popup, because Alex wants
+people to have an account before they start. It is a nudge, not a lock: the plugin file itself stays public, since
+the Creator Store will hand it out without an account anyway. Gave up: people who would have tried it but won't sign up.
+
 ## 2026-12-27: Four ways to sign in, all free (ship 025)
 Alex wants email and password, Google, Discord and GitHub, on separate Sign in and Create account pages. Apple was
 dropped because it needs a paid developer membership. Create account asks for an email only, and the emailed link leads

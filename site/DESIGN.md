@@ -6,7 +6,7 @@ next pass knows what was tried. Tokens live at the top of `app/globals.css`.
 ## Subject, audience, job
 - Subject: BotSpot, bots that play a Roblox game in Studio like a brand-new player and report where they get stuck.
 - Audience: solo devs and tiny studios, many of them young and new to Roblox, some "vibe coding" with AI.
-- Job: understand it in ten seconds, trust it, download it. Signed in: find a report fast.
+- Job: understand it in ten seconds, trust it, download it. Signed in: see how the game is doing, find a report fast.
 
 ## References (Alex, 2026-12-24)
 Spotify Premium for plan cards, Replit and Meta Muse for sign-in, Linear for the app and the hero.
@@ -49,6 +49,16 @@ anything wrong is yellow. Dark only.
   what that step looks like in Studio. The only solid color blocks on the page, because this is the part
   people must not miss. (Tried first: four small gray columns; Alex skipped them twice.) Tab and button names
   must match Studio's.
+- Top bar: the page's anchors, then Log in (gray) and Sign up (red). Someone already signed in sees one red Open
+  dashboard instead. Download isn't up here: it's in the hero, step 1 and the Free card.
+- Download popup: signed out, a Download button opens a 25rem Panel card over the dimmed page (structure after
+  Replit's small login popup, Alex's reference). Still bot on top (one hop as it opens), what signing in is for, then
+  the same fields and buttons as the sign-in page, one size smaller. "Create account" swaps the fields in place.
+  Closes with the X, Escape or a click outside. While the choices load, gray shapes hold their places.
+- "Last used" tag: sits on the top edge of the provider button this browser used last, so it moves nothing.
+- Footer (homepage, privacy, terms; after Replit's): Panel background, logo and one sentence on the left, link columns
+  on the right, then a rule with the copyright and the "not made by Roblox" line. Only links that lead somewhere: no
+  social icons or extra pages until they exist. Two columns of links on phones.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
 - Sign-in: one centered column on plain dark, after Meta Muse: logo on top, a big headline with the bot in the
   line ("Bots [bot] test your game first"), what this page is for, then the form. Sign in, Create account, Forgot
@@ -59,8 +69,27 @@ anything wrong is yellow. Dark only.
   looks down at the fields, bobs while the form is sent and shakes its head at an error. The words never move,
   it never goes near the field, and the form works from the first moment. This loop is the one exception to
   "motion only answers the visitor", at Alex's request.
-- App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
-  becomes a top bar and games become pills.
+- App: sidebar on the ground color, one inset panel with a slim title bar. In order: Download, Overview, Reports,
+  Settings, then the games, each opening its Overview. Download is the one red pill (Alex: first, and a button); on
+  its own page it turns gray like any current item, so the page's button is the only red one. Under 900 px the
+  sidebar becomes a top bar, and on phones the four links are equal tabs with the icon on top.
+- Reports list: when it was, which game, the verdict and the first finding, in that order. Games are pills on top;
+  with one picked, its name leaves the rows. (Before: the verdict was in the code typeface, though it isn't printed text.)
+- Download page: one sentence and the red button, then the homepage's three install tiles (one source, `Install.tsx`),
+  sized by the panel instead of the window, then connecting a game and updating as plain text.
+- Overview (the page after signing in): one game at a time, most important first. The status is a plain sentence at
+  28 px and the only big text. Under it one strip of up to four numbers, each saying in words if it went up or down;
+  a strip, not four cards, because they're read together. Then two quiet columns with hairlines instead of boxes:
+  how it moved, fix next and the kinds of player on the left; what keeps coming back and recent tests on the right.
+  The one red button is Copy for AI.
+- Overview chart: a column per test, yellow for "to fix first", gray for "worth a look", dotted for a test that was
+  cut short (dotted always means "couldn't check", as on the compare page). Both numbers are printed under each
+  column, so nothing depends on color or on the bars.
+- Overview words: a clean test says "The bots found no problems this time", never that the game is fine, and is never
+  green. No scores or percentages. A section with nothing true to say is left out. More than one game: a row
+  of plain tiles on top with name, status and last test; it scrolls sideways on phones.
+- Overview before the first report: three steps that tick themselves off, then the same page filled with a made-up game
+  in a dashed frame marked "Example", with nothing in it to click.
 - Report page: the verdict in one sentence, the AI card, then numbered findings (yellow F1, F2) in two groups,
   "Fix these first" and "Worth a look". The printed lines are folded away at the end. (Before: only the raw
   Output text, which Alex found hard to read.)

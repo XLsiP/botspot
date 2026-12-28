@@ -7,7 +7,8 @@ import { signInProviders } from "@/lib/supabase/providers.ts";
 import { currentUser } from "@/lib/supabase/server.ts";
 import BotLogo from "../BotLogo";
 import { Bot, Mark } from "../Logo";
-import LoginForm, { type Mode } from "./LoginForm";
+import LoginForm from "./LoginForm";
+import type { Mode } from "./SignInFields";
 
 export type Search = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

@@ -1,6 +1,6 @@
 # Ship 025: More ways to sign in
 
-Status: built, waiting for the Supabase setup (docs/launch-steps.md, steps 3 and 5)
+Status: merged (PR 22 and 23)
 
 ## Goal
 People sign in or make an account the way they like, not only with Discord.

@@ -12,6 +12,7 @@ export type Mark = "seen" | "clear" | "unknown";
 export type Group = "fixed" | "maybe" | "still" | "new" | "unclear";
 
 export type Problem = {
+	kind: Kind;
 	group: Group;
 	title: string;
 	/** What was printed, from the newest test that had it. */
@@ -43,7 +44,7 @@ const MAX_PLACES = 5;
 const ROBLOX_SCRIPT = /^Core(Gui|Packages)\.|\.(ChatScript|ChatServiceRunner|BubbleChat|PlayerModule|PlayerScriptsLoader|RbxCharacterSounds)[.:]/;
 
 const RANK = { blank: 0, controls: 0, crash: 1, error: 1, blocked: 2, reach: 3, death: 4, quit: 5, stall: 6, file: 7, hard: 8, ui: 9, arrows: 10, web: 10 };
-type Kind = keyof typeof RANK;
+export type Kind = keyof typeof RANK;
 type Hit = { kind: Kind; key: string; name: string; title: string; detail: string; at?: [number, number] };
 type Read = {
 	complete: boolean;
@@ -57,6 +58,8 @@ type Read = {
 	setup: string | null;
 	/** All deaths in the test, or null if a run's line didn't say. */
 	deaths: number | null;
+	/** Web games say so when the bots had no way to see deaths and goals. */
+	tracked: boolean;
 	other: string[];
 };
 
@@ -66,7 +69,7 @@ const plainName = (name: string) => name.replace(/ @ -?\d+,-?\d+/, "").replace(/
 const quote = (text: string) => JSON.stringify(text);
 
 function read(summary: string[]): Read {
-	const r: Read = { complete: summary.length < CUT_LINES, hits: new Map(), blind: new Set(["blocked", "controls", "arrows"]), untested: new Set(), unnamedFar: false, setup: null, deaths: 0, other: [] };
+	const r: Read = { complete: summary.length < CUT_LINES, hits: new Map(), blind: new Set(["blocked", "controls", "arrows"]), untested: new Set(), unnamedFar: false, setup: null, deaths: 0, tracked: true, other: [] };
 	const hit = (kind: Kind, name: string, title: string, detail: string, at?: [number, number]) => {
 		const key = `${kind}|${name}${at ? `|${at}` : ""}`;
 		if (r.hits.has(key)) return;
@@ -192,6 +195,7 @@ function read(summary: string[]): Read {
 				if (/\barrow/i.test(text)) r.blind.delete("arrows");
 			} else if (text.startsWith("Deaths and goals: not tracked")) {
 				r.blind.add("death").add("reach");
+				r.tracked = false;
 			} else if (!/^(\[BotSpot\]|Game: |(Run|Bot) \d+ \(|Stat |Reached (in|by) only some |Gave up spots |Hidden: \d|Did nothing: |No problems found|Try more bots)/.test(text)) {
 				return false;
 			}
@@ -202,6 +206,12 @@ function read(summary: string[]): Read {
 	// Bots that all crashed or were closed out didn't see the rest of the game.
 	if (played > 0 && cutOff === played) r.complete = false;
 	return r;
+}
+
+/** What a test could see at all, so its counts are only shown or compared when they mean something. */
+export function scope(summary: string[]): Pick<Read, "complete" | "setup" | "deaths" | "tracked"> {
+	const { complete, setup, deaths, tracked } = read(summary);
+	return { complete, setup, deaths, tracked };
 }
 
 /**
@@ -338,7 +348,7 @@ export function compare(before: Test[], after: Test[]): Comparison {
 	const problems = [...hits.values()]
 		.map((h) => {
 			const marks = { before: old.map((r) => mark(r, h)), after: now.map((r) => mark(r, h)) };
-			return { rank: RANK[h.kind], title: h.title, detail: h.detail, ...marks, ...judge(h, marks.before, marks.after, unnamedFar, setups.length <= 1) };
+			return { rank: RANK[h.kind], kind: h.kind, title: h.title, detail: h.detail, ...marks, ...judge(h, marks.before, marks.after, unnamedFar, setups.length <= 1) };
 		})
 		.sort((x, y) => x.rank - y.rank || count([...y.after, ...y.before], "seen") - count([...x.after, ...x.before], "seen"))
 		.map(({ rank: _, ...p }): Problem => p);

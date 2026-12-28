@@ -1,0 +1,240 @@
+/* The signed-in shell: sidebar, reports list and Download page. Tokens and the app's basics are in globals.css. */
+
+/* Sidebar. Under 900 px it's a top bar: name and sign out on one row, the four pages on the next. */
+.side-main {
+	order: 1;
+	flex: none;
+	width: 100%;
+}
+.side-download {
+	background: var(--brand-fill);
+	color: #fff;
+	font-weight: 600;
+	padding-inline: 0.9rem 1.1rem;
+	border-radius: 99px;
+}
+a.side-download:hover {
+	background: #c70028;
+	color: #fff;
+}
+.side-download:focus-visible {
+	border-radius: 99px;
+}
+/* On its own page it reads like every other current item, and the page's button takes over the red. */
+.side-download.is-current,
+a.side-download.is-current:hover {
+	background: var(--raised);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.side-account {
+	margin-left: 0;
+}
+@media (max-width: 34rem) {
+	.side-main {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.side-main .side-item {
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.5rem 0.2rem;
+		border-radius: 12px;
+		font-size: var(--t-13);
+	}
+	/* No room for the plan's name. Settings has it. */
+	.space .muted,
+	.switcher summary .muted {
+		display: none;
+	}
+}
+@media (min-width: 900px) {
+	.side-main {
+		order: 0;
+		gap: 0.15rem;
+	}
+	.side-download {
+		justify-content: center;
+		min-height: 2.5rem;
+		margin-bottom: 0.6rem;
+	}
+	.side-account {
+		margin: auto 0 0;
+	}
+}
+
+/* Reports list: when, which game, what the bots found. */
+.report-pills .pill {
+	max-width: 16rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.run-list {
+	margin: 0;
+	padding: 0.5rem;
+	list-style: none;
+}
+.run-list a {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: baseline;
+	gap: 0.15rem 1.25rem;
+	padding: 0.7rem 0.75rem;
+	border-radius: 10px;
+	text-decoration: none;
+	transition: background-color 0.2s;
+}
+.run-list a:hover {
+	background: var(--raised);
+}
+.run-list time {
+	grid-column: 2;
+	grid-row: 1;
+	color: var(--muted);
+	font-size: var(--t-13);
+	font-variant-numeric: tabular-nums;
+}
+.run-game {
+	font-weight: 600;
+}
+.run-found {
+	display: grid;
+	grid-column: 1 / -1;
+}
+.run-meta {
+	grid-column: 1 / -1;
+	color: var(--muted);
+	font-size: var(--t-13);
+}
+.is-one-game time {
+	grid-column: 1;
+}
+@media (min-width: 700px) {
+	.report-pills {
+		flex-wrap: wrap;
+	}
+	.run-list a {
+		grid-template-columns: 7rem minmax(0, 11rem) minmax(0, 1fr) auto;
+	}
+	.run-list.is-one-game a {
+		grid-template-columns: 7rem minmax(0, 1fr) auto;
+	}
+	.run-list time {
+		grid-column: 1;
+	}
+	.run-list :is(.run-found, .run-meta) {
+		grid-column: auto;
+	}
+}
+
+/* Download page. The install tiles are the homepage's, sized by the panel instead of the window. */
+.get {
+	container-type: inline-size;
+	max-width: 64rem;
+	padding: clamp(1.5rem, 4vw, 2.5rem) 1.25rem 4rem;
+}
+.get-lead {
+	max-width: 32em;
+	margin-bottom: 1.25rem;
+	font-size: var(--t-21);
+	line-height: 1.4;
+	text-wrap: pretty;
+}
+.get h2 {
+	margin: 3rem 0 0.5rem;
+	font-size: var(--t-28);
+}
+.get > .muted {
+	max-width: 44em;
+	text-wrap: pretty;
+}
+.get .how-steps {
+	margin-bottom: 0;
+	grid-template-columns: minmax(0, 1fr);
+}
+.get .how-steps p {
+	color: var(--muted);
+	text-wrap: pretty;
+}
+.get .how-steps :is(a, b) {
+	color: var(--text);
+	font-weight: 600;
+}
+.get .steps {
+	grid-template-columns: minmax(0, 1fr);
+	margin-top: 1.25rem;
+}
+.get .step {
+	border-radius: 18px;
+}
+.get .step-text {
+	padding: 1.5rem;
+}
+.get .step-n {
+	font-size: var(--t-40);
+}
+.get .step h3 {
+	margin-top: 0.5rem;
+	font-size: var(--t-21);
+	letter-spacing: -0.02em;
+}
+.get .step-text p {
+	margin-top: 0.5rem;
+}
+.get .step:nth-child(n) {
+	grid-column: auto;
+	flex-direction: column;
+}
+.get .step:nth-child(n) > .step-text {
+	flex: none;
+}
+.get .step:nth-child(n) > .step-picture {
+	padding: 0 1.5rem;
+}
+/* The drawn Studio is squeezed on a phone: let its tabs and buttons shrink so none is cut off. */
+@container (max-width: 20rem) {
+	.get .step:nth-child(n) > .step-picture {
+		padding: 0 1rem;
+	}
+	.get :is(.studio-tabs, .studio-tool) {
+		font-size: var(--t-13);
+	}
+	.get .studio-tabs span {
+		padding-inline: 0.25rem;
+	}
+	.get .studio-tool {
+		padding-inline: 0.7rem;
+		white-space: nowrap;
+	}
+}
+@container (min-width: 36rem) {
+	.get .step:nth-child(n) {
+		flex-direction: row;
+	}
+	.get .step:nth-child(n) > .step-text {
+		flex: 0 0 44%;
+	}
+	.get .step:nth-child(n) > .step-picture {
+		padding: 1.5rem 1.5rem 0 0;
+	}
+	.get .how-steps {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@container (min-width: 52rem) {
+	.get .steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.get .step:nth-child(-n + 2) {
+		flex-direction: column;
+	}
+	.get .step:nth-child(-n + 2) > .step-text {
+		flex: none;
+	}
+	.get .step:nth-child(-n + 2) > .step-picture {
+		padding: 0 1.5rem;
+	}
+	.get .step:nth-child(3) {
+		grid-column: 1 / -1;
+	}
+}
