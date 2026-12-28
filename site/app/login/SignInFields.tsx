@@ -160,7 +160,7 @@ export default function SignInFields({ mode, next, byEmail, providers, described
 			{withProviders && byEmail ? <p className="login-or">Or continue with</p> : null}
 			{withProviders ? <Providers providers={providers} alone={!byEmail} /> : null}
 			{foot ? <p className="login-switch">{foot}</p> : null}
-			{mode === "signup" || (mode === "login" && !byEmail) ? (
+			{mode === "signup" || mode === "login" ? (
 				<p className="login-terms">
 					By making an account you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy page</a>.
 				</p>
