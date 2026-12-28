@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Icon } from "../../../icons";
 import { Mark } from "../../../Logo";
 import PlanCard from "../../../PlanCard";
-import { billingOn, env } from "@/lib/env.ts";
+import { billingOn } from "@/lib/env.ts";
 import { PLANS } from "@/lib/plans.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 import { cancelInvite, createTeam, inviteMember, removeMember, revokeKey } from "./actions.ts";
@@ -42,7 +43,7 @@ export default async function Settings({
 
 	const paid = ws.effective.id !== "free";
 	const plan = ws.effective;
-	const site = env.siteUrl();
+	const site = await siteUrl();
 	const canBuy = billingOn();
 	const billable = canBuy && (paid || Boolean(ws.stripe_customer_id));
 	return (

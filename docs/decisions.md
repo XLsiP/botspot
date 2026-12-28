@@ -2,6 +2,12 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-27: The site asks each request for its own address (ship 029)
+After the move to Vercel, signing in with Google ended on the homepage, signed out, with no error. Sign-in sent
+Supabase the address in `NEXT_PUBLIC_SITE_URL`, and Supabase falls back to the homepage for an address it doesn't
+know. Now links use the address the visitor is on, and a sign-in that still lands on the homepage is finished from
+there. Supabase's list of allowed addresses keeps a made-up address from receiving anyone's sign-in.
+
 ## 2026-12-27: The site moves to Vercel's free plan (ship 028)
 Netlify's 300 free credits ran out on launch night, which paused publishing. Alex picked Vercel's free plan over $9 a
 month for Netlify, $5 for Cloudflare or a free host that sleeps. It has no charge per deploy. Its terms allow only
