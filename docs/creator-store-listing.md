@@ -1,6 +1,5 @@
 # Creator Store listing (draft)
 
-Placeholder in CAPITALS: `CONTACT-EMAIL`. Don't publish until it's filled in.
 
 ## Name
 BotSpot: bots that playtest your game
@@ -32,7 +31,7 @@ Good to know
 - Bots can't press on-screen buttons yet, so they check button size and position instead.
 - Early version: bots can miss problems, so a clean report doesn't mean a perfect game.
 
-Questions or bugs: CONTACT-EMAIL
+Questions or bugs: botspothq@gmail.com
 Not made by or affiliated with Roblox.
 
 ## Pictures
