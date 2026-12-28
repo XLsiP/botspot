@@ -1,130 +1,164 @@
 import Link from "next/link";
-import { Icon } from "../../icons";
 import { Mark } from "../../Logo";
-import { createClient } from "@/lib/supabase/server.ts";
+import { ago, HISTORY, overview, pickGame, statusOf, tidyGames, type Game, type ReportRef, type TestRow } from "@/lib/overview.ts";
 import { readable } from "@/lib/readable.ts";
-import { gameNames, requireWorkspace } from "@/lib/workspaces.ts";
+import { createClient } from "@/lib/supabase/server.ts";
+import { requireWorkspace } from "@/lib/workspaces.ts";
+import Overview from "./Overview.tsx";
+import OverviewConnect from "./OverviewConnect.tsx";
+import "./overview.css";
 
-const PAGE = 50;
+// Summaries can be 300 KB each, so the list of games is read without them, then only the newest one of
+// each game shown and the chosen game's last tests are read in full.
+const NEWEST = 500;
+const GAMES = 12;
+const REF = "id, game, platform, created_at";
+const TEST = "id, platform, summary, bot_count, created_at";
 
-type Row = {
-	id: string;
-	platform: string;
-	game: string;
-	summary: string[];
-	duration_seconds: number | null;
-	bot_count: number | null;
-	created_at: string;
-};
+type Client = Awaited<ReturnType<typeof createClient>>;
 
-export default async function Reports({
+// A failed read must never look like an empty account or a clean game, so every one of these throws.
+function must<T>({ data, error }: { data: T | null; error: { message: string } | null }, what: string): T {
+	if (error || data === null) throw new Error(`Could not load ${what}: ${error?.message ?? "no answer"}`);
+	return data;
+}
+
+async function newestReports(supabase: Client, ws: string, game?: string): Promise<ReportRef[]> {
+	let query = supabase.from("reports").select(REF).eq("workspace_id", ws).order("created_at", { ascending: false });
+	if (game !== undefined) query = query.eq("game", game);
+	return must(await query.limit(game === undefined ? NEWEST : HISTORY), "reports");
+}
+
+async function lastTests(supabase: Client, ws: string, g: Game): Promise<TestRow[]> {
+	return must(
+		await supabase
+			.from("reports")
+			.select(TEST)
+			.eq("workspace_id", ws)
+			.eq("game", g.game)
+			.eq("platform", g.platform)
+			.order("created_at", { ascending: false })
+			.limit(HISTORY),
+		"tests",
+	);
+}
+
+async function latestOf(supabase: Client, ws: string, games: Game[]): Promise<Map<string, string[]>> {
+	if (games.length === 0) return new Map();
+	const rows: { id: string; summary: string[] }[] = must(
+		await supabase.from("reports").select("id, summary").eq("workspace_id", ws).in("id", games.map((g) => g.id)),
+		"games",
+	);
+	return new Map(rows.map((r) => [r.id, r.summary]));
+}
+
+function gameHref(ws: string, g: Game): string {
+	return `/w/${ws}?${new URLSearchParams({ game: g.game, ...(g.shared ? { platform: g.platform } : {}) })}`;
+}
+
+export default async function OverviewPage({
 	params,
 	searchParams,
 }: {
 	params: Promise<{ ws: string }>;
-	searchParams: Promise<{ game?: string; page?: string }>;
+	searchParams: Promise<{ game?: string | string[]; platform?: string | string[] }>;
 }) {
 	const { ws } = await params;
-	const { game, page } = await searchParams;
+	const query = await searchParams;
 	const workspace = await requireWorkspace(ws);
 	const supabase = await createClient();
-	const pageNo = Math.max(0, Number(page ?? 0) || 0);
+	const now = Date.now();
+	const games = tidyGames(await newestReports(supabase, ws));
 
-	let query = supabase
-		.from("reports")
-		.select("id, platform, game, summary, duration_seconds, bot_count, created_at", { count: "exact" })
-		.eq("workspace_id", ws)
-		.order("created_at", { ascending: false })
-		.range(pageNo * PAGE, pageNo * PAGE + PAGE - 1);
-	if (game) query = query.eq("game", game);
-	const [{ data, count, error }, games] = await Promise.all([query, gameNames(ws)]);
-	if (error) throw new Error(`Could not load reports: ${error.message}`);
-	const rows = (data ?? []) as Row[];
+	const bar = (
+		<div className="bar">
+			<h1>Overview</h1>
+		</div>
+	);
 
-	const upgrade = !workspace.effective.cloudReports && rows.length === 0;
+	if (games.length === 0) {
+		if (!workspace.effective.cloudReports) {
+			return (
+				<>
+					{bar}
+					<div className="empty">
+						<Mark />
+						<h2>Keep your reports here</h2>
+						<p>
+							On the Free plan, reports stay on your computer. Upgrade to Pro to upload them here and see how your game moves from test to
+							test.
+						</p>
+						<Link className="button" href={`/w/${ws}/settings#plan`}>
+							See plans
+						</Link>
+					</div>
+				</>
+			);
+		}
+		const keys: { last_used_at: string | null; revoked_at: string | null }[] = must(
+			await supabase.from("api_keys").select("last_used_at, revoked_at").eq("workspace_id", ws),
+			"upload keys",
+		);
+		return (
+			<>
+				{bar}
+				<OverviewConnect ws={ws} now={now} hasKey={keys.some((k) => !k.revoked_at)} keyUsed={keys.some((k) => k.last_used_at)} />
+			</>
+		);
+	}
+
+	let chosen = pickGame(games, query.game, query.platform);
+	if (!chosen && typeof query.game === "string") {
+		// Not among the newest reports, but it may be an older game.
+		chosen = pickGame(tidyGames(await newestReports(supabase, ws, query.game)), query.game, query.platform);
+	}
+	const unknown = chosen ? null : String(query.game);
+	const game = chosen ?? games[0]!;
+
+	const listed = games.slice(0, GAMES);
+	const others = listed.filter((g) => g.id !== game.id);
+	const [rows, latest] = await Promise.all([lastTests(supabase, ws, game), latestOf(supabase, ws, others)]);
+	const data = overview(game.game, rows);
+	if (!data) throw new Error("Could not load tests: they were just deleted.");
+	if (!listed.some((g) => g.id === game.id)) listed.push(game);
+	const status = (g: Game) => {
+		if (g.id === game.id) return data.status.short;
+		const summary = latest.get(g.id);
+		return summary ? statusOf(readable(summary, g.game)).short : "Open to see";
+	};
 
 	return (
 		<>
-			<div className="bar">
-				<h1>{game && rows.length > 0 ? game : "Reports"}</h1>
-				{count ? <span className="muted">{count === 1 ? "1 report" : `${count} reports`}</span> : null}
-				{game && (count ?? 0) > 1 ? (
-					<Link className="button secondary small" aria-label="Compare before and after a fix" href={`/w/${ws}/compare?game=${encodeURIComponent(game)}`}>
-						Compare
-					</Link>
-				) : null}
-			</div>
-			{/* Phones have no room for the sidebar's game list, so it becomes a row of pills. */}
-			{games.length > 1 ? (
-				<nav className="pills game-pills" aria-label="Filter by game">
-					<Link className="pill" href={`/w/${ws}`} aria-current={game ? undefined : "page"}>
-						All games
-					</Link>
-					{games.map((g) => (
-						<Link
-							key={g}
-							className="pill"
-							href={`/w/${ws}?game=${encodeURIComponent(g)}`}
-							aria-current={g === game ? "page" : undefined}
-						>
-							{g}
-						</Link>
-					))}
-				</nav>
+			{bar}
+			{unknown !== null ? (
+				<p className="notice ov-unknown" role="status">
+					There are no reports for &quot;{unknown}&quot; here. This is {game.game}, the game tested last.
+				</p>
 			) : null}
-
-			{upgrade ? (
-				<div className="empty">
-					<Mark />
-					<h2>Keep your reports here</h2>
-					<p>
-						On the Free plan, reports stay on your computer. Upgrade to Pro to upload them here and keep the
-						history of every run.
-					</p>
-					<Link className="button" href={`/w/${ws}/settings#plan`}>
-						See plans
-					</Link>
-				</div>
-			) : rows.length === 0 ? (
-				<div className="empty">
-					<Mark />
-					<h2>No reports yet</h2>
-					<p>
-						Create an upload key in Settings, then in Studio click <em>Upload report</em> after a run, or add{" "}
-						<code>--upload</code> to the web runner.
-					</p>
-					<Link className="button" href={`/w/${ws}/settings#keys`}>
-						Create an upload key
-					</Link>
-				</div>
-			) : (
-				<ol className="report-list">
-					{rows.map((r) => (
-						<li key={r.id}>
-							<Link href={`/w/${ws}/reports/${r.id}`}>
-								<Icon name="reports" />
-								<span className="report-game clip">{r.game}</span>
-								<span className="report-first clip">{readable(r.summary, r.game).verdict}</span>
-								<span className="report-meta">
-									{r.platform === "roblox" ? "Roblox" : "Web"}
-									{r.bot_count != null ? `, ${r.bot_count} ${r.bot_count === 1 ? "bot" : "bots"}` : ""}
-									{r.duration_seconds != null ? `, ${Math.round(r.duration_seconds)} s` : ""}
-								</span>
-								<time dateTime={r.created_at}>{new Date(r.created_at).toUTCString().slice(5, 22)} UTC</time>
-							</Link>
-						</li>
-					))}
-				</ol>
-			)}
-
-			{count != null && count > PAGE ? (
-				<nav className="pager" aria-label="Pages">
-					{pageNo > 0 ? <Link href={`?${new URLSearchParams({ ...(game ? { game } : {}), page: String(pageNo - 1) })}`}>Newer</Link> : <span />}
-					{(pageNo + 1) * PAGE < count ? (
-						<Link href={`?${new URLSearchParams({ ...(game ? { game } : {}), page: String(pageNo + 1) })}`}>Older</Link>
+			{listed.length > 1 ? (
+				<nav className="ov-games" aria-label="Your games">
+					<ul>
+						{listed.map((g) => (
+							<li key={g.id}>
+								<Link href={gameHref(ws, g)} prefetch={false} aria-current={g.id === game.id ? "page" : undefined}>
+									<strong className="clip">{g.game}</strong>
+									<span>{status(g)}</span>
+									<span className="muted">
+										{g.shared ? (g.platform === "roblox" ? "Roblox, " : "Web, ") : ""}
+										{ago(g.created_at, now)}
+									</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+					{games.length > GAMES ? (
+						<p className="ov-note">
+							The {GAMES} tested last. <Link href={`/w/${ws}/reports`}>See every game in Reports</Link>
+						</p>
 					) : null}
 				</nav>
 			) : null}
+			<Overview data={data} now={now} ws={ws} shared={game.shared} />
 		</>
 	);
 }

@@ -61,6 +61,19 @@ anything wrong is yellow. Dark only.
   "motion only answers the visitor", at Alex's request.
 - App: sidebar on the ground color, one inset panel with a slim title bar. Under 900 px the sidebar
   becomes a top bar and games become pills.
+- Overview (the page after signing in): one game at a time, most important first. The status is a plain sentence at
+  28 px and the only big text. Under it one strip of up to four numbers, each saying in words if it went up or down;
+  a strip, not four cards, because they're read together. Then two quiet columns with hairlines instead of boxes:
+  how it moved, fix next and the kinds of player on the left; what keeps coming back and recent tests on the right.
+  The one red button is Copy for AI.
+- Overview chart: a column per test, yellow for "to fix first", gray for "worth a look", dotted for a test that was
+  cut short (dotted always means "couldn't check", as on the compare page). Both numbers are printed under each
+  column, so nothing depends on color or on the bars.
+- Overview words: a clean test says "The bots found no problems this time", never that the game is fine, and is never
+  green. No scores or percentages. A section with nothing true to say is left out. More than one game: a row
+  of plain tiles on top with name, status and last test; it scrolls sideways on phones.
+- Overview before the first report: three steps that tick themselves off, then the same page filled with a made-up game
+  in a dashed frame marked "Example", with nothing in it to click.
 - Report page: the verdict in one sentence, the AI card, then numbered findings (yellow F1, F2) in two groups,
   "Fix these first" and "Worth a look". The printed lines are folded away at the end. (Before: only the raw
   Output text, which Alex found hard to read.)

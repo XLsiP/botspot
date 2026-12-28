@@ -15,10 +15,25 @@ export type Finding = {
 	done: string; // for the AI: how to tell it's fixed
 };
 
+/** How one kind of player did, from its printed line. */
+export type Player = {
+	id: string; // as printed: "2"
+	name: string;
+	how: string; // "gave up"
+	quit: boolean; // stopped before the time was up
+	seconds: string; // as printed, like the counts below
+	deaths: string;
+	explored: string;
+	reached: string;
+};
+
 export type Readable = {
 	verdict: string;
 	incomplete: boolean;
 	findings: Finding[];
+	players: Player[];
+	/** How many things no bot reached. "atLeast": the printed list was cut off in upload. */
+	unreached: { count: number; atLeast: boolean };
 	runs: string[];
 	notes: string[];
 	other: string[]; // printed lines this file doesn't know
@@ -122,7 +137,7 @@ function finding(rank: number, first: boolean, title: string, detail: string, fa
 	return { rank, first, title, detail, items, fact, done };
 }
 
-type State = { deaths: string[]; drafts: Draft[]; notes: string[]; other: string[]; runs: string[]; quits: string[]; quitSpots: string[]; ui: Map<string, string[]>; incomplete: boolean };
+type State = { deaths: string[]; drafts: Draft[]; notes: string[]; other: string[]; runs: string[]; quits: string[]; quitSpots: string[]; ui: Map<string, string[]>; incomplete: boolean; players: Player[]; unreached: Readable["unreached"] };
 
 // One printed line that stands alone. Returns false when it isn't a known one.
 function readLine(line: string, s: State): boolean {
@@ -134,8 +149,19 @@ function readLine(line: string, s: State): boolean {
 	if ((m = /^(Run|Bot) (\d+) \(([^)]*)\): (\S+) at (\S+) s, (\d+ deaths?), (.+?) explored, reached (\d+ targets?)/.exec(text))) {
 		const [, unit, id, persona, reason, at, deaths, explored, reached] = m as unknown as string[];
 		const how = ENDED[reason!] ?? reason!.replaceAll("_", " ");
-		s.runs.push(`${PERSONA[persona!] ?? persona} ${how} at ${at} s: ${deaths}, ${explored} explored, ${reached!.replace("target", "thing")} reached`);
-		if (QUIT.has(reason!)) s.quits.push(`${unit} ${id} (${PERSONA[persona!] ?? persona}) ${how} at ${at} s`);
+		const p: Player = {
+			id: id!,
+			name: PERSONA[persona!] ?? persona!,
+			how,
+			quit: QUIT.has(reason!),
+			seconds: at!,
+			deaths: deaths!,
+			explored: explored!,
+			reached: reached!.replace("target", "thing"),
+		};
+		s.players.push(p);
+		s.runs.push(`${p.name} ${how} at ${at} s: ${deaths}, ${explored} explored, ${p.reached} reached`);
+		if (p.quit) s.quits.push(`${unit} ${id} (${p.name}) ${how} at ${at} s`);
 		return true;
 	}
 	if ((rest = after("Run stopped early: ")) !== null) {
@@ -146,13 +172,15 @@ function readLine(line: string, s: State): boolean {
 		s.incomplete = true;
 		s.drafts.push(finding(0, true, "No bot played", "Nothing was tested. Run the bots again.", "No bot played, so nothing was tested.", "a run finishes."));
 	} else if ((rest = after("Never reached by any bot: ")) !== null) {
+		const { items, cut } = list(line, rest);
+		s.unreached = { count: items.length, atLeast: cut };
 		s.drafts.push(targets(line, rest, false));
 	} else if ((m = /^Reached (?:in|by) only some (?:runs|bots): (.*)$/.exec(text))) {
 		s.drafts.push(targets(line, m[1]!, true));
 	} else if ((m = /^Not tried, so not tested \([^)]*\): (.*)$/.exec(text))) {
 		const { items, cut } = list(line, m[1]!);
 		s.notes.push(`No bot set off for these, so this run says nothing about them: ${facts(items, cut)}. A longer run may get to them.`);
-	} else if (text.startsWith("Not tested: ")) {
+	} else if (/^(Not tested: |Deaths and goals: not tracked)/.test(text)) {
 		s.notes.push(text);
 	} else if ((m = /^Far away, no walking path found \([^)]*\): (.*)$/.exec(text))) {
 		s.notes.push(`Too far to walk to from the start: ${m[1]!.split("; ").map((n) => (/^and \d+ more$/.test(n) ? n : quote(plainName(n)))).join(", ")}. That's fine if they are locked for new players. If not, check the way there.`);
@@ -274,7 +302,7 @@ function writeBrief(game: string, header: string, r: Omit<Readable, "brief">): s
 }
 
 export function readable(summary: string[], game: string): Readable {
-	const s: State = { deaths: [], drafts: [], notes: [], other: [], runs: [], quits: [], quitSpots: [], ui: new Map(), incomplete: false };
+	const s: State = { deaths: [], drafts: [], notes: [], other: [], runs: [], quits: [], quitSpots: [], ui: new Map(), incomplete: false, players: [], unreached: { count: 0, atLeast: false } };
 	for (let i = 0; i < summary.length; i++) {
 		const line = summary[i]!;
 		const subs: string[] = [];
@@ -302,6 +330,6 @@ export function readable(summary: string[], game: string): Readable {
 				: `${plural(urgent, "thing")} to fix first${findings.length > urgent ? `, and ${findings.length - urgent} worth a look` : ""}.`;
 
 	const header = (summary[0] ?? "").replace(/^\[[^\]]*\] /, "");
-	const r = { verdict, incomplete: s.incomplete, findings, runs: s.runs, notes: s.notes, other: s.other };
+	const r = { verdict, incomplete: s.incomplete, findings, players: s.players, unreached: s.unreached, runs: s.runs, notes: s.notes, other: s.other };
 	return { ...r, brief: writeBrief(game, header, r) };
 }
