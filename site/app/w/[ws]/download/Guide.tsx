@@ -138,6 +138,9 @@ export default function Guide({ ws, site }: { ws: string; site: string }) {
 							)}
 						</li>
 						<li>Open Studio again, and open the game you want to test. A brand-new Baseplate is empty, so there&apos;s nothing to find.</li>
+						<li>
+							Click the <b>Plugins</b> tab. If nothing shows under it, double-click it: Studio can hide that whole bar.
+						</li>
 					</ol>
 				</Step>
 				<Step

@@ -37,5 +37,6 @@ test("the prompt carries this person's key and this site, for both kinds of comp
 	assert.ok(b.includes(`-o ~/Documents/Roblox/Plugins/BotSpot.rbxmx ${SITE}/api/plugin`));
 	assert.ok(b.includes(`-o "$env:LOCALAPPDATA\\Roblox\\Plugins\\BotSpot.rbxmx" ${SITE}/api/plugin`));
 	assert.ok(b.includes("wait for my go-ahead"));
+	assert.ok(b.indexOf("wait for my go-ahead") < b.indexOf("do the clicking too"), "asks before it clicks anything");
 	assert.ok(!/undefined|\[object|\$\{/.test(b));
 });

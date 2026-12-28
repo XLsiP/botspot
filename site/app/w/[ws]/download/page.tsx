@@ -39,6 +39,7 @@ export default async function Download({ params }: { params: Promise<{ ws: strin
 					<details>
 						<summary>The two buttons aren&apos;t in the Plugins tab</summary>
 						<p>
+							Double-click the word Plugins first: Studio can hide the whole bar under it. Still nothing?
 							Check that the file is in the folder from step 2 and not still in Downloads. Then quit Studio completely and
 							open it again. Studio only looks for new plugins when it starts.
 						</p>
@@ -53,7 +54,7 @@ export default async function Download({ params }: { params: Promise<{ ws: strin
 					<details>
 						<summary>My reports go to a different space than before</summary>
 						<p>
-							A plugin your AI installed from the prompt comes with its own key, and that takes the place of the key you had
+							A plugin your AI installed from the prompt comes with its own key, and uses that instead of the key you had
 							in Studio. Reports go to the space where you copied the prompt. To switch back, paste your other key into the
 							Upload report window, or make a new one in that space.
 						</p>
@@ -71,6 +72,12 @@ export default async function Download({ params }: { params: Promise<{ ws: strin
 						<p>
 							Check that Site says <code>{site}</code>. If you said no when Studio asked to allow the connection, open
 							Studio&apos;s plugin manager and allow it for BotSpot.
+						</p>
+					</details>
+					<details>
+						<summary>My key is gone after a new install</summary>
+						<p>
+							Studio can forget it when the plugin&apos;s file has a new name. Make a new key in step 5 and paste it once.
 						</p>
 					</details>
 					<details>
