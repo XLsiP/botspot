@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/app/icon.svg" width="96" height="96" alt="BotSpot logo: a red bot head with two eyes">
+<a href="https://botspothq.vercel.app"><img src="docs/images/banner.webp" width="100%" alt="BotSpot: bots play your Roblox game like new players and show you where they get stuck. A blue, a yellow and a red bot stand beside a river of lava."></a>
 
 # BotSpot
 
@@ -70,6 +70,15 @@ four-bot run of the practice game (some lines left out):
 
 If you choose to upload a report, the website turns those lines into a numbered list of what to fix, gives you a
 version to paste into an AI, and compares tests from before and after a fix.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/report-page.webp" alt="A report page titled Hollow Suns: 2 things to fix first, a Copy for AI button, and three things nobody reached"><br><b>A numbered list of what to fix</b><br>With a short version to paste into the AI you build with.</td>
+<td width="50%"><img src="docs/images/before-after.webp" alt="A page titled Before and after your fix: 2 problems look fixed, with dots showing which tests hit each problem"><br><b>Did the fix work?</b><br>Compares tests from before and after, and says when it could be luck.</td>
+</tr>
+</table>
+
+<sub>Screenshots from development, with test data.</sub>
 
 ## Install
 
@@ -188,7 +197,7 @@ site/        the website: pages, upload API, database migrations
 docs/        report format, upload API, decisions, one spec per feature
 ```
 
-The project started as "AI Playtester", so the repo and some internal names still say that.
+The project started as "AI Playtester", so some internal names still say that.
 
 ## Develop
 
