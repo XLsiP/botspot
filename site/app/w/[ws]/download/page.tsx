@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CONTACT_EMAIL } from "../../../content";
-import { env } from "@/lib/env.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 import PromptCard from "../PromptCard.tsx";
 import Guide from "./Guide.tsx";
@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Download BotSpot" };
 export default async function Download({ params }: { params: Promise<{ ws: string }> }) {
 	const ws = await requireWorkspace((await params).ws);
 	const home = `/w/${ws.id}`;
-	const site = env.siteUrl();
+	const site = await siteUrl();
 
 	return (
 		<>

@@ -2,8 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { billingOn, env } from "@/lib/env.ts";
+import { billingOn } from "@/lib/env.ts";
 import { makeKey } from "@/lib/makeKey.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
@@ -65,7 +66,7 @@ export async function inviteMember(form: FormData) {
 	// New people get an email that creates their account; the sign-up trigger adds them to the team.
 	// People who already have an account join the next time they sign in.
 	const { error: mailError } = await admin.auth.admin.inviteUserByEmail(email, {
-		redirectTo: `${env.siteUrl()}/auth/confirm?next=${encodeURIComponent(`/w/${ws.id}`)}`,
+		redirectTo: `${await siteUrl()}/auth/confirm?next=${encodeURIComponent(`/w/${ws.id}`)}`,
 	});
 	if (!mailError) back(`Invited ${email}. They'll get an email to join.`);
 	back(

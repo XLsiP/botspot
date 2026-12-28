@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { env } from "@/lib/env.ts";
 import { shareUrl } from "@/lib/share.ts";
 import { createClient } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 import { readable } from "@/lib/readable.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { deleteReport } from "../../settings/actions.ts";
 import ReportView, { ReportHead, when } from "./ReportView.tsx";
 import ShareReport from "./ShareReport.tsx";
@@ -60,7 +60,7 @@ export default async function ReportPage({ params }: { params: Promise<{ ws: str
 						Sharing didn&apos;t load, so this page can&apos;t tell if the report has a link. Refresh to try again.
 					</p>
 				) : (
-					<ShareReport ws={ws} id={r.id} game={r.game} url={share ? shareUrl(env.siteUrl(), share.token) : null} />
+					<ShareReport ws={ws} id={r.id} game={r.game} url={share ? shareUrl(await siteUrl(), share.token) : null} />
 				)}
 
 				<div className="actions">

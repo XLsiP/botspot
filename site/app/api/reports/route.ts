@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { hashApiKey, keyFromAuthHeader } from "@/lib/apiKeys.ts";
-import { billingOn, env } from "@/lib/env.ts";
+import { billingOn } from "@/lib/env.ts";
 import { effectivePlan } from "@/lib/plans.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { MAX_BODY_BYTES, MAX_UPLOADS_PER_HOUR, parseUpload } from "@/lib/upload.ts";
 
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
 
 	await admin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", apiKey.id);
 	return NextResponse.json(
-		{ id: row.id, url: `${env.siteUrl()}/w/${apiKey.workspace_id}/reports/${row.id}` },
+		{ id: row.id, url: `${await siteUrl()}/w/${apiKey.workspace_id}/reports/${row.id}` },
 		{ status: 201 },
 	);
 }

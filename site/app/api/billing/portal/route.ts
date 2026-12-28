@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/lib/env.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { stripe } from "@/lib/stripe.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
 
@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
 	}
 	const session = await stripe().billingPortal.sessions.create({
 		customer: ws.stripe_customer_id,
-		return_url: `${env.siteUrl()}/w/${ws.id}/settings#plan`,
+		return_url: `${await siteUrl()}/w/${ws.id}/settings#plan`,
 	});
 	return NextResponse.redirect(session.url, { status: 303 });
 }

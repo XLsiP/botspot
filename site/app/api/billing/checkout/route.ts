@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { env } from "@/lib/env.ts";
 import { isPaidPlan } from "@/lib/plans.ts";
+import { siteUrl } from "@/lib/siteUrl.ts";
 import { priceFor, stripe } from "@/lib/stripe.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { currentUser } from "@/lib/supabase/server.ts";
@@ -34,8 +34,8 @@ export async function POST(request: NextRequest) {
 		line_items: [{ price: priceFor(plan), quantity: 1 }],
 		subscription_data: { metadata: { workspace_id: ws.id } },
 		allow_promotion_codes: true,
-		success_url: `${env.siteUrl()}/w/${ws.id}/settings?billing=success#plan`,
-		cancel_url: `${env.siteUrl()}/w/${ws.id}/settings#plan`,
+		success_url: `${await siteUrl()}/w/${ws.id}/settings?billing=success#plan`,
+		cancel_url: `${await siteUrl()}/w/${ws.id}/settings#plan`,
 	});
 	if (!session.url) throw new Error("Stripe did not return a checkout link.");
 	return NextResponse.redirect(session.url, { status: 303 });

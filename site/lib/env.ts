@@ -13,7 +13,8 @@ export const env = {
 	supabaseSecret: () => need("SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY),
 	stripeSecret: () => need("STRIPE_SECRET_KEY", process.env.STRIPE_SECRET_KEY),
 	stripeWebhookSecret: () => need("STRIPE_WEBHOOK_SECRET", process.env.STRIPE_WEBHOOK_SECRET),
-	siteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+	// Only for when a request doesn't say which address it came to: use siteUrl() in lib/siteUrl.ts.
+	fallbackSiteUrl: () => (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
 };
 
 // Paid plans can be bought. Until Stripe is set up, the site says "Coming later" and Free includes uploads.
