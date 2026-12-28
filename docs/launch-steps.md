@@ -67,20 +67,14 @@ Gmail account made for BotSpot can send them (about 500 a day) and can also be t
 2. Supabase > **Authentication > Emails > SMTP Settings**, turn on custom SMTP:
    sender email and username: the Gmail address. Sender name: `BotSpot`. Host: `smtp.gmail.com`. Port: `465`.
    Password: the app password, without spaces.
-3. **Emails > Templates**. Replace the whole message in these three:
+3. **Emails > Templates**. For each one, set the subject and replace the whole message with the file from
+   `site/supabase/templates/`:
 
-   **Confirm signup** and **Magic link**:
-   ```html
-   <h2>Welcome to BotSpot</h2>
-   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email">Open BotSpot and choose a password</a></p>
-   <p>This link works once and expires in an hour. If you didn't ask for it, ignore this email.</p>
-   ```
-   **Reset password**:
-   ```html
-   <h2>Choose a new BotSpot password</h2>
-   <p><a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=recovery">Choose a new password</a></p>
-   <p>This link works once and expires in an hour. If you didn't ask for it, ignore this email.</p>
-   ```
+   | Template | Subject | File |
+   | --- | --- | --- |
+   | Confirm signup | Welcome to BotSpot | `confirm-signup.html` |
+   | Magic link | Your BotSpot link | `magic-link.html` |
+   | Reset password | Choose a new BotSpot password | `reset-password.html` |
 4. Leave **Confirm email** on (Sign In / Providers > Email). Off, anyone could register someone else's address.
 5. Netlify > **Environment variables**: add `EMAIL_SIGN_IN` = `on`, then deploy again. Until then the site shows only
    the buttons from step 3.
