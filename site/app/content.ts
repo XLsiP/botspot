@@ -86,11 +86,17 @@ export const PERSONAS: { name: string; body: string }[] = [
 ];
 
 // One entry per tile in Install.tsx, which draws a picture for each, in this order.
-export const INSTALL: { title: string; body: string }[] = [
+export const INSTALL: { title: string; body: string; folders?: { on: string; how: string; path: string }[]; after?: string }[] = [
 	{ title: "Get the plugin", body: "It's one small file, BotSpot.rbxm." },
 	{
 		title: "Drop it in your Plugins folder",
-		body: "In Roblox Studio, open the Plugins tab and click Plugins Folder. Put the file in the folder that opens.",
+		// Paths, not Studio's Plugins Folder button: newer versions of Studio don't show one in the Plugins tab.
+		body: "Open the folder where Roblox Studio looks for plugins, and put the file in it.",
+		folders: [
+			{ on: "Mac", how: "In Finder, press Cmd+Shift+G, paste this and press Return.", path: "~/Documents/Roblox/Plugins" },
+			{ on: "Windows", how: "Press Windows+R, paste this and press Enter.", path: "%LOCALAPPDATA%\\Roblox\\Plugins" },
+		],
+		after: "Folder not found? Open the same path without Plugins, and make a folder called Plugins inside it.",
 	},
 	{
 		title: "Restart Studio and click Run bots",

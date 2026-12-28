@@ -589,6 +589,20 @@ a:has(> .wordmark) {
 	font-weight: 500;
 	text-wrap: pretty;
 }
+/* One click selects the whole path, ready to copy. */
+.step-path {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: 0.4rem;
+	padding: 0.5rem 0.7rem;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--ink);
+	font-size: var(--t-15);
+	overflow-wrap: anywhere;
+	user-select: all;
+}
 .step .button {
 	margin-top: 1.5rem;
 	background: #fff;
