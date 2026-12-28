@@ -1,0 +1,39 @@
+<!-- BotSpot email: Confirm signup. Subject: Welcome to BotSpot. Paste into Supabase > Authentication > Emails > Templates. -->
+<div style="display:none;max-height:0;overflow:hidden">Choose a password and your account is ready.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#101113" style="background:#101113">
+  <tr>
+    <td align="center" style="padding:40px 16px">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;font-family:Figtree,'Helvetica Neue',Helvetica,Arial,sans-serif">
+        <tr>
+          <td align="center" style="padding-bottom:28px">
+            <!-- The logo is drawn with table cells, so it shows even when images are blocked. -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="28" height="38" align="center" bgcolor="#ff0033" style="width:28px;height:38px;background:#ff0033;border-radius:14px 14px 0 6px"><div style="width:11px;height:11px;margin:6px auto 0;border-radius:50%;background:#101113;font-size:0;line-height:0">&nbsp;</div></td>
+                <td width="28" height="38" align="center" bgcolor="#ff0033" style="width:28px;height:38px;background:#ff0033;border-radius:14px 14px 6px 0"><div style="width:11px;height:11px;margin:6px auto 0;border-radius:50%;background:#101113;font-size:0;line-height:0">&nbsp;</div></td>
+                <td style="padding-left:12px;color:#f4f3ef;font-size:24px;font-weight:700;letter-spacing:-0.5px">BotSpot</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" bgcolor="#18191c" style="padding:36px 24px;background:#18191c;border-radius:14px">
+            <h1 style="margin:0 0 12px;color:#f4f3ef;font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-0.5px">Welcome to BotSpot</h1>
+            <p style="margin:0 0 28px;color:#c3c5ca;font-size:17px;line-height:1.5">Bots test your game first, so new players don&rsquo;t get stuck. Choose a password and your account is ready.</p>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td align="center" bgcolor="#e6002e" style="background:#e6002e;border-radius:99px">
+                  <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email" style="display:inline-block;padding:16px 32px;color:#ffffff;font-size:17px;font-weight:600;line-height:1.2;text-decoration:none">Choose a password</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:28px 0 0;color:#a2a5ab;font-size:15px;line-height:1.5">This link works once and expires in an hour.</p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:24px 16px 0;color:#a2a5ab;font-size:13px;line-height:1.5">Didn&rsquo;t sign up for BotSpot? Ignore this email and nothing happens.</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
