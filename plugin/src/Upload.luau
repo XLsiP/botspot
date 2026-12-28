@@ -72,6 +72,16 @@ function Upload.checkKey(key: string): (string?, string?)
 	return k, nil
 end
 
+-- The key to fill in from the plugin file itself: only a real key, and only the first time it's seen, so
+-- it never replaces a key the developer typed later.
+function Upload.newSetupKey(inFile: string, lastSeen: string?): string?
+	local key = Upload.checkKey(inFile)
+	if key == nil or key == lastSeen then
+		return nil
+	end
+	return key
+end
+
 -- The plugin saves each report as a ModuleScript: return [==[<raw JSON>]==]
 function Upload.rawFromSource(source: string): string?
 	local _, raw = string.match(source, "^return %[(=*)%[(.-)%]%1%]%s*$")

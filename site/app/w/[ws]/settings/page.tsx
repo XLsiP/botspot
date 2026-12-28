@@ -165,33 +165,12 @@ export default async function Settings({
 						</div>
 						<div className="card how">
 							<h3>Send a report from Roblox Studio</h3>
-							<ol className="how-steps">
-								<li>
-									<strong>Make a key</strong>
-									<p>Name it above, click Create key and copy it. You only see the whole key once.</p>
-								</li>
-								<li>
-									<strong>Run the bots</strong>
-									<p>
-										Open your game in Studio. In the Plugins tab, under BotSpot, click <b>Run bots</b> and wait for
-										the report in Output.
-									</p>
-								</li>
-								<li>
-									<strong>Upload the report</strong>
-									<p>
-										Click <b>Upload report</b>, next to Run bots. Check that Site says <code>{site}</code>, paste
-										your key and click <b>Upload last report</b>. If Studio asks to allow the connection, allow it.
-									</p>
-								</li>
-								<li>
-									<strong>Read it here</strong>
-									<p>
-										It shows up in <Link href={`/w/${ws.id}/reports`}>Reports</Link>. The plugin remembers your key, so you
-										only paste it once.
-									</p>
-								</li>
-							</ol>
+							<p>
+								Your key goes into the plugin&apos;s <b>Upload report</b> window, once.{" "}
+								<Link href={`/w/${ws.id}/download#by-hand`}>Follow the steps</Link>, or{" "}
+								<Link href={`/w/${ws.id}/download`}>copy one prompt</Link> and your AI does it with you. That makes a key by
+								itself.
+							</p>
 							<details>
 								<summary>Testing a browser game instead?</summary>
 								<p>Make a key the same way. Then run this in the web folder, with your own key and game. On a Mac or Linux:</p>

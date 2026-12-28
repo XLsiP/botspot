@@ -543,6 +543,14 @@ a:has(> .wordmark) {
 	letter-spacing: -0.04em;
 	line-height: 1.02;
 }
+.install-ai {
+	max-width: 38em;
+	margin-top: 1.25rem;
+	color: var(--muted);
+}
+.install-ai a {
+	color: var(--text);
+}
 .steps {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);

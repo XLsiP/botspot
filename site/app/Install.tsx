@@ -36,7 +36,7 @@ function PluginFile() {
 	);
 }
 
-const PICTURES = [
+export const PICTURES = [
 	<PluginFile key="file" />,
 	<div key="folder" className="studio">
 		<div className="studio-tools">
@@ -204,6 +204,10 @@ export default function Install() {
 					</Fragment>
 				))}
 			</h2>
+			<p className="install-ai">
+				Would you rather have your AI do it? <a href="/download">Sign in and copy one prompt</a> for Claude, ChatGPT or any
+				AI app. It sets BotSpot up with you.
+			</p>
 			<InstallSteps button />
 		</section>
 	);

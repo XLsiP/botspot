@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DOWNLOAD_URL } from "../../../content";
-import { InstallSteps } from "../../../Install";
+import { CONTACT_EMAIL } from "../../../content";
+import { env } from "@/lib/env.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
+import PromptCard from "../PromptCard.tsx";
+import Guide from "./Guide.tsx";
 
 export const metadata: Metadata = { title: "Download BotSpot" };
 
 export default async function Download({ params }: { params: Promise<{ ws: string }> }) {
 	const ws = await requireWorkspace((await params).ws);
 	const home = `/w/${ws.id}`;
+	const site = env.siteUrl();
 
 	return (
 		<>
@@ -18,49 +21,66 @@ export default async function Download({ params }: { params: Promise<{ ws: strin
 			<div className="get">
 				<p className="get-lead">
 					A small plugin for Roblox Studio. Its bots play your game like brand-new players, then it reports where they
-					got stuck.
+					got stuck. Pick how you want to set it up.
 				</p>
-				<a className="button" href={DOWNLOAD_URL} download>
-					Download BotSpot
-				</a>
-
-				<h2>Install in two minutes</h2>
-				<InstallSteps />
-
-				<h2>Then connect your game</h2>
-				<p className="muted">Upload a report and it stays here, with every test of your game in one place.</p>
 				{ws.effective.cloudReports ? null : (
 					<p className="notice">
 						Uploads need the Pro or Studio plan. <Link href={`${home}/settings#plan`}>See plans</Link>
 					</p>
 				)}
-				<ol className="how-steps">
-					<li>
-						<strong>Make an upload key</strong>
+				<PromptCard ws={ws.id} guide="#by-hand" />
+
+				<h2 id="by-hand">Connect yourself</h2>
+				<p className="get-sub">Seven steps, about ten minutes with the bots&apos; run. Go in order, and check each one before the next.</p>
+				<Guide ws={ws.id} site={site} />
+
+				<h2>If something goes wrong</h2>
+				<div className="get-help">
+					<details>
+						<summary>The two buttons aren&apos;t in the Plugins tab</summary>
 						<p>
-							Create one in <Link href={`${home}/settings#keys`}>Settings</Link> and copy it. It tells BotSpot which
-							account your reports belong to.
+							Check that the file is in the folder from step 2 and not still in Downloads. Then quit Studio completely and
+							open it again. Studio only looks for new plugins when it starts.
 						</p>
-					</li>
-					<li>
-						<strong>Run the bots</strong>
+					</details>
+					<details>
+						<summary>Every button is there twice</summary>
 						<p>
-							Open your game in Studio. In the Plugins tab, click <b>Run bots</b> and wait for the report in Output.
+							There are two copies in your Plugins folder. Keep the newest and delete the other files that start with
+							BotSpot or AIPlaytester, then restart Studio.
 						</p>
-					</li>
-					<li>
-						<strong>Upload the report</strong>
+					</details>
+					<details>
+						<summary>It says a playtest is already running</summary>
+						<p>Press the red Stop button at the top of Studio, then click Run bots again.</p>
+					</details>
+					<details>
+						<summary>It says &quot;No saved report yet&quot;</summary>
+						<p>The bots have to finish a run in this same game first. Click Run bots and wait for the report in Output.</p>
+					</details>
+					<details>
+						<summary>It couldn&apos;t reach the site</summary>
 						<p>
-							Click <b>Upload report</b>, next to Run bots. Paste your key and click <b>Upload last report</b>. If
-							Studio asks to allow the connection, allow it.
+							Check that Site says <code>{site}</code>. If you said no when Studio asked to allow the connection, open
+							Studio&apos;s plugin manager and allow it for BotSpot.
 						</p>
-					</li>
-				</ol>
+					</details>
+					<details>
+						<summary>It says my key is not valid</summary>
+						<p>
+							Copy the whole key, with <code>apt_</code> at the start. If it was revoked or lost, make a new one in step 5.
+						</p>
+					</details>
+				</div>
+				<p className="get-sub">
+					Still stuck? <a href={`mailto:${CONTACT_EMAIL}`}>Write to us</a> and say which step you&apos;re on.
+				</p>
 
 				<h2>Already have it? How to update</h2>
-				<p className="muted">
+				<p className="get-sub">
 					Download it again and put the new file in your Plugins folder in place of the old one, then restart Studio.
-					Keep only one: if the new file is called something like BotSpot&nbsp;(1).rbxm, delete the old one.
+					Keep only one: if the new file is called something like BotSpot&nbsp;(1).rbxm, delete the old one. Did an AI
+					set it up? Copy a new prompt and ask it to update BotSpot.
 				</p>
 			</div>
 		</>

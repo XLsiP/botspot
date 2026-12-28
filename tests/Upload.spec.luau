@@ -13,6 +13,14 @@ local function decode(text: string): any
 end
 
 return {
+	["a key that came with the plugin is used once, and the unfilled text never"] = function(t)
+		t.equal(Upload.newSetupKey(KEY, nil), KEY)
+		t.equal(Upload.newSetupKey(KEY, "apt_older"), KEY)
+		t.equal(Upload.newSetupKey(KEY, KEY), nil)
+		t.equal(Upload.newSetupKey("@@BOTSPOT_SETUP_KEY@@", nil), nil)
+		t.equal(Upload.newSetupKey("", nil), nil)
+	end,
+
 	["endpoint adds /api/reports and drops a trailing slash"] = function(t)
 		t.equal(Upload.endpoint("http://localhost:3000/"), "http://localhost:3000/api/reports")
 		t.equal(Upload.endpoint("  https://botspot.gg  "), "https://botspot.gg/api/reports")

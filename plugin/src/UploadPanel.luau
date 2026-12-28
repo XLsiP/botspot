@@ -8,11 +8,13 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(script.Parent.Config)
 local CurrentPlace = require(script.Parent.CurrentPlace)
+local SetupKey = require(script.Parent.SetupKey)
 local Summary = require(script.Parent.Summary)
 local Upload = require(script.Parent.Upload)
 
 local SETTING_KEY = "UploadKey"
 local SETTING_SITE = "UploadSite"
+local SETTING_SETUP_KEY = "SetupKeySeen"
 local MAX_BODY_BYTES = 2_000_000
 local PREFIX = "[BotSpot] "
 
@@ -165,10 +167,21 @@ local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: st
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = frame
 
+	-- A copy downloaded with a key inside sets itself up, and forgets a test address typed long ago.
+	local setupKey = Upload.newSetupKey(SetupKey, readSetting(plugin, SETTING_SETUP_KEY))
+	if setupKey then
+		writeSetting(plugin, SETTING_KEY, setupKey)
+		writeSetting(plugin, SETTING_SITE, Config.UploadSite)
+		writeSetting(plugin, SETTING_SETUP_KEY, setupKey)
+	end
+
 	label(frame, "Site", 1)
-	local siteBox = textBox(frame, readSetting(plugin, SETTING_SITE) or Config.UploadSite, "https://...", 2)
+	local site = if setupKey
+		then Config.UploadSite
+		else readSetting(plugin, SETTING_SITE) or Config.UploadSite
+	local siteBox = textBox(frame, site, "https://...", 2)
 	label(frame, "Upload key (site Settings > Upload keys)", 3)
-	local keyBox = textBox(frame, readSetting(plugin, SETTING_KEY) or "", "apt_...", 4)
+	local keyBox = textBox(frame, setupKey or readSetting(plugin, SETTING_KEY) or "", "apt_...", 4)
 	label(frame, "Game name (groups the report history)", 5)
 	local quickName = CurrentPlace.quickName()
 	local gameBox = textBox(frame, quickName, "My game", 6)
