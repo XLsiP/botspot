@@ -7,6 +7,7 @@ local HttpService = game:GetService("HttpService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(script.Parent.Config)
+local CurrentPlace = require(script.Parent.CurrentPlace)
 local Summary = require(script.Parent.Summary)
 local Upload = require(script.Parent.Upload)
 
@@ -169,7 +170,15 @@ local function build(widget: DockWidgetPluginGui, plugin: Plugin, folderName: st
 	label(frame, "Upload key (site Settings > Upload keys)", 3)
 	local keyBox = textBox(frame, readSetting(plugin, SETTING_KEY) or "", "apt_...", 4)
 	label(frame, "Game name (groups the report history)", 5)
-	local gameBox = textBox(frame, game.Name, "My game", 6)
+	local quickName = CurrentPlace.quickName()
+	local gameBox = textBox(frame, quickName, "My game", 6)
+	-- A published place's real name takes a moment. Never replace something the developer typed.
+	task.spawn(function()
+		local name = CurrentPlace.name()
+		if gameBox.Text == quickName then
+			gameBox.Text = name
+		end
+	end)
 
 	local button = Instance.new("TextButton")
 	button.Size = UDim2.new(1, 0, 0, 30)

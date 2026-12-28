@@ -8,6 +8,7 @@ local StarterPlayer = game:GetService("StarterPlayer")
 local StudioTestService = game:GetService("StudioTestService")
 
 local Config = require(script.Parent.Config)
+local CurrentPlace = require(script.Parent.CurrentPlace)
 
 local SERVER_NAME = "__PlaytesterServer"
 local CLIENT_NAME = "__PlaytesterBot"
@@ -61,6 +62,8 @@ local function insertPayload(payload: Instance)
 end
 
 function Runner.run(payload: Instance): RunResult
+	-- Read here, in the edit window: once the test runs, Roblox calls every game "Game".
+	local gameName = CurrentPlace.name()
 	if not StudioTestService.EditModeActive then
 		return { ok = false, error = "A playtest is already running. Stop it, then try again." }
 	end
@@ -70,6 +73,7 @@ function Runner.run(payload: Instance): RunResult
 	local solo = Config.Mode ~= "multi"
 	local args = {
 		playtester = true,
+		gameName = gameName,
 		mode = if solo then "solo" else "multi",
 		reportVersion = REPORT_VERSION,
 		botCount = Config.BotCount,

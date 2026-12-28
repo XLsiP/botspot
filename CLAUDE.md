@@ -97,6 +97,8 @@ ai-playtester/
 │   ├── init.server.luau          # toolbar button, saves report, prints summary
 │   ├── Config.luau               # bot count, time limit, stall time, personas
 │   ├── Runner.luau               # insert payload, run test, ALWAYS clean up
+│   ├── PlaceName.luau            # picks what a report calls the game (pure)
+│   ├── CurrentPlace.luau         # looks that name up in the edit window
 │   ├── Summary.luau              # report table -> plain-English lines (pure)
 │   ├── Upload.luau               # upload body, key/site checks, site answers (pure)
 │   ├── UploadPanel.luau          # "Upload report" panel: sends the newest saved report
