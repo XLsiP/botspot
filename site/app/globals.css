@@ -295,8 +295,7 @@ a:has(> .wordmark) {
 }
 
 .hero,
-.section,
-.foot {
+.section {
 	max-width: calc(var(--max) + 2 * var(--gutter));
 	margin: 0 auto;
 	padding-inline: var(--gutter);
@@ -1042,17 +1041,6 @@ a:has(> .wordmark) {
 .rules li::marker {
 	color: var(--muted);
 }
-.foot {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1rem 2rem;
-	margin-top: clamp(5rem, 11vw, 9rem);
-	padding-block: 2rem 2.5rem;
-	color: var(--muted);
-	font-size: var(--t-15);
-}
 
 /* Privacy and terms */
 .legal {
@@ -1083,19 +1071,6 @@ a:has(> .wordmark) {
 }
 .legal .legal-date {
 	margin-bottom: 1.5rem;
-	color: var(--muted);
-	font-size: var(--t-15);
-}
-.legal footer {
-	margin-top: 4rem;
-}
-.legal-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem 1.5rem;
-}
-.legal-links a {
-	padding-block: 0.4rem;
 	color: var(--muted);
 	font-size: var(--t-15);
 }

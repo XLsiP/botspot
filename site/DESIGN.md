@@ -49,6 +49,16 @@ anything wrong is yellow. Dark only.
   what that step looks like in Studio. The only solid color blocks on the page, because this is the part
   people must not miss. (Tried first: four small gray columns; Alex skipped them twice.) Tab and button names
   must match Studio's.
+- Top bar: the page's anchors, then Log in (gray) and Sign up (red). Someone already signed in sees one red Open
+  dashboard instead. Download isn't up here: it's in the hero, step 1 and the Free card.
+- Download popup: signed out, a Download button opens a 25rem Panel card over the dimmed page (structure after
+  Replit's small login popup, Alex's reference). Still bot on top (one hop as it opens), what signing in is for, then
+  the same fields and buttons as the sign-in page, one size smaller. "Create account" swaps the fields in place.
+  Closes with the X, Escape or a click outside. While the choices load, gray shapes hold their places.
+- "Last used" tag: sits on the top edge of the provider button this browser used last, so it moves nothing.
+- Footer (homepage, privacy, terms; after Replit's): Panel background, logo and one sentence on the left, link columns
+  on the right, then a rule with the copyright and the "not made by Roblox" line. Only links that lead somewhere: no
+  social icons or extra pages until they exist. Two columns of links on phones.
 - Plan cards: corner tab (only for a real fact), logo, colored name, price, rule, bullets, pill button, small print.
 - Sign-in: one centered column on plain dark, after Meta Muse: logo on top, a big headline with the bot in the
   line ("Bots [bot] test your game first"), what this page is for, then the form. Sign in, Create account, Forgot

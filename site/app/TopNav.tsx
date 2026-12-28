@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DOWNLOAD_URL } from "./content";
+import "./public.css";
+import { useSignedIn } from "./useSignedIn";
 
 const ANCHORS = [
 	{ id: "checks", label: "What it checks" },
@@ -12,6 +13,7 @@ const ANCHORS = [
 // One highlight that glides between the links instead of each link switching on by itself. With no
 // pointer on the bar, it rests on the section being read.
 export default function TopNav() {
+	const signedIn = useSignedIn();
 	const nav = useRef<HTMLElement>(null);
 	const glide = useRef<HTMLSpanElement>(null);
 	const reading = useRef<HTMLElement | null>(null);
@@ -102,12 +104,20 @@ export default function TopNav() {
 					{a.label}
 				</a>
 			))}
-			<a href="/login" {...follow}>
-				Sign in
-			</a>
-			<a className="button small" href={DOWNLOAD_URL} download onPointerEnter={leave}>
-				Download
-			</a>
+			{signedIn ? (
+				<a className="button small" href="/dashboard" onPointerEnter={leave}>
+					Open dashboard
+				</a>
+			) : (
+				<>
+					<a className="button secondary small" href="/login" onPointerEnter={leave}>
+						Log in
+					</a>
+					<a className="button small" href="/signup" onPointerEnter={leave}>
+						Sign up
+					</a>
+				</>
+			)}
 		</nav>
 	);
 }

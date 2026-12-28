@@ -1,12 +1,13 @@
 import { billingOn } from "@/lib/env.ts";
 import { shownPlans } from "@/lib/plans.ts";
-import { CHECKS, DOWNLOAD_URL, PERSONAS, RULES } from "./content";
+import { CHECKS, PERSONAS, RULES } from "./content";
 import BotLogo from "./BotLogo";
+import DownloadButton from "./DownloadButton";
 import Install from "./Install";
-import LegalLinks from "./LegalLinks";
-import { Mark, Wordmark } from "./Logo";
+import { Mark } from "./Logo";
 import PlanCard from "./PlanCard";
 import Scenes from "./Scenes";
+import SiteFooter from "./SiteFooter";
 import TopNav from "./TopNav";
 
 export default function Home() {
@@ -28,9 +29,7 @@ export default function Home() {
 						players, then tell you where they died, gave up, couldn&apos;t find things or hit an error.
 					</p>
 					<div className="actions">
-						<a className="button" href={DOWNLOAD_URL} download>
-							Download the plugin
-						</a>
+						<DownloadButton />
 						<a className="button secondary" href="#pricing">
 							See plans
 						</a>
@@ -105,9 +104,7 @@ export default function Home() {
 								plan={p}
 								action={
 									p.id === "free" ? (
-										<a className="button" href={DOWNLOAD_URL} download>
-											Download the plugin
-										</a>
+										<DownloadButton />
 									) : billing ? (
 										<a className="button" href="/signup?next=/dashboard">
 											Get {p.name}
@@ -131,11 +128,7 @@ export default function Home() {
 				</section>
 			</main>
 
-			<footer className="foot">
-				<Wordmark />
-				<p>BotSpot is an independent tool and isn&apos;t made by or affiliated with Roblox Corporation.</p>
-				<LegalLinks />
-			</footer>
+			<SiteFooter />
 		</>
 	);
 }

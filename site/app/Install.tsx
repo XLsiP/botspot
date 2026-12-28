@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useRef } from "react";
-import { DOWNLOAD_URL, FOUND, INSTALL } from "./content";
+import { FOUND, INSTALL } from "./content";
+import DownloadButton from "./DownloadButton";
 import { Bot } from "./Logo";
 
 // Drawn copies of what each step looks like in Studio (tab names from Studio's toolbar, button names
@@ -183,11 +184,7 @@ export default function Install() {
 							</span>
 							<h3>{s.title}</h3>
 							<p>{s.body}</p>
-							{i === 0 && (
-								<a className="button" href={DOWNLOAD_URL} download>
-									Download the plugin
-								</a>
-							)}
+							{i === 0 && <DownloadButton />}
 						</div>
 						<div className="step-picture" aria-hidden="true">
 							{PICTURES[i]}

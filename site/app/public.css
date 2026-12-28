@@ -1,0 +1,264 @@
+/* The public pages' top bar, footer and sign-in popup. Tokens are in globals.css. */
+
+/* The two account buttons have to fit beside the logo at 320 px. */
+@media (max-width: 24rem) {
+	.top .top-inner {
+		gap: 0.5rem;
+	}
+	.top nav .button {
+		margin-left: 0.4rem;
+		padding-inline: 0.85rem;
+	}
+}
+
+/* Footer */
+.site-foot {
+	margin-top: clamp(5rem, 11vw, 9rem);
+	border-top: 1px solid var(--line);
+	background: var(--panel);
+	font-size: var(--t-15);
+}
+.foot-inner {
+	--eye: var(--panel);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2.75rem 3rem;
+	max-width: calc(var(--max) + 2 * var(--gutter));
+	margin: 0 auto;
+	padding: clamp(2.75rem, 6vw, 4.5rem) var(--gutter) 2rem;
+}
+.foot-about a {
+	width: fit-content;
+}
+.foot-about p {
+	max-width: 21rem;
+	margin-top: 1rem;
+	color: var(--muted);
+	text-wrap: pretty;
+}
+.foot-links {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2rem 1.5rem;
+}
+.foot-links h2 {
+	font-size: var(--t-15);
+	letter-spacing: 0;
+	line-height: 1.4;
+}
+.foot-links ul {
+	margin-top: 0.4rem;
+	padding: 0;
+	list-style: none;
+}
+.foot-links a {
+	display: inline-block;
+	padding-block: 0.35rem;
+	color: var(--muted);
+	line-height: 1.4;
+	text-decoration: none;
+	transition: color 0.2s;
+}
+.foot-links a:hover {
+	color: var(--text);
+	text-decoration: underline;
+}
+.foot-end {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.4rem 2rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--line);
+	color: var(--muted);
+	font-size: var(--t-13);
+}
+@media (min-width: 700px) {
+	.foot-links {
+		grid-template-columns: repeat(4, minmax(0, auto));
+		justify-content: space-between;
+	}
+}
+@media (min-width: 1000px) {
+	.foot-inner {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+	}
+	.foot-end {
+		grid-column: 1 / -1;
+		margin-top: 1rem;
+	}
+}
+
+/* Sign-in popup: the sign-in form (.login-form in globals.css), a size smaller, on a card over the page. */
+html:has(.popup[open]) {
+	overflow: hidden;
+}
+/* Always keep room for the scrollbar here, or the page shifts when it goes away behind the popup. */
+html:has(.site-foot) {
+	scrollbar-gutter: stable;
+}
+.popup {
+	width: min(25rem, calc(100vw - 2rem));
+	max-width: none;
+	max-height: calc(100dvh - 2rem);
+	padding: 0;
+	border: 1px solid var(--line);
+	border-radius: 20px;
+	background: var(--panel);
+	color: var(--text);
+	overflow: hidden auto;
+	overscroll-behavior: contain;
+}
+.popup::backdrop {
+	background: rgb(8 9 10 / 0.72);
+}
+.popup-card {
+	--eye: var(--panel);
+	position: relative;
+	padding: 2rem 1.75rem 1.75rem;
+	text-align: center;
+}
+.popup-close {
+	position: absolute;
+	z-index: 1;
+	top: 0.6rem;
+	right: 0.6rem;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: var(--muted);
+	cursor: pointer;
+	transition: background-color 0.2s;
+}
+.popup-close:hover {
+	background: var(--raised);
+	color: var(--text);
+}
+.popup-close:focus-visible {
+	border-radius: 50%;
+	outline-offset: -2px;
+}
+.popup-close svg {
+	width: 1.25rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+}
+.popup-bot {
+	color: var(--brand);
+}
+.popup-bot .mark {
+	height: 2.5rem;
+	transform-origin: 50% 100%;
+}
+.popup .login-form h2 {
+	margin-top: 0.25rem;
+	font-size: 1.5rem;
+	letter-spacing: -0.02em;
+}
+.popup .login-foot {
+	margin: -0.35rem 0 0.35rem;
+}
+.popup .login-form :is(input, .button) {
+	min-height: 3rem;
+}
+.popup .login-form input {
+	padding-inline: 1rem;
+	border-radius: 12px;
+	font-size: 1rem; /* under 16px, iPhones zoom in on the field */
+}
+.popup .login-form input[name="password"] {
+	padding-right: 3.25rem;
+}
+.popup .show-password {
+	right: 0.25rem;
+	bottom: 0.125rem;
+}
+.popup .button {
+	font-size: var(--t-15);
+}
+.popup .login-switch {
+	color: var(--muted);
+	font-size: var(--t-15);
+}
+.popup .login-switch button {
+	padding: 0.35rem 0;
+	border: 0;
+	background: none;
+	color: var(--text);
+	font: 600 var(--t-15) / 1.3 var(--sans);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+/* The shapes of what's coming, at the same size, so nothing jumps when it arrives. */
+.popup-waiting {
+	display: grid;
+	width: 100%;
+	padding: 1.85rem 0 3.25rem;
+}
+.popup-waiting span {
+	height: 3rem;
+	border-radius: 12px;
+	background: var(--raised);
+}
+.popup-waiting span:nth-child(2) {
+	margin-top: 2.6rem;
+}
+.popup-waiting span:nth-child(n + 3) {
+	margin-top: 3.45rem;
+	border-radius: 99px;
+}
+@media (max-width: 24rem) {
+	.popup-card {
+		padding: 1.5rem 1.15rem 1.25rem;
+	}
+	.popup .login-form {
+		gap: 0.6rem;
+	}
+	.popup-bot .mark {
+		height: 2rem;
+	}
+	.popup .login-foot {
+		font-size: var(--t-13);
+	}
+	.popup .providers {
+		gap: 0.4rem;
+	}
+}
+@media (prefers-reduced-motion: no-preference) {
+	.popup-bot .mark {
+		animation: hop 0.5s ease-out;
+	}
+}
+
+/* Sits on the button's top edge, so showing it moves nothing. */
+.providers .button {
+	position: relative;
+}
+.last-used {
+	position: absolute;
+	top: 0;
+	left: 50%;
+	padding: 0.05rem 0.5rem;
+	border: 1px solid var(--line);
+	border-radius: 99px;
+	background: var(--ground);
+	color: var(--text);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.35;
+	white-space: nowrap;
+	translate: -50% -55%;
+}
+.providers.is-alone .last-used {
+	right: 1rem;
+	left: auto;
+	translate: 0 -55%;
+}
