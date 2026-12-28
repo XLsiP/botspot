@@ -187,7 +187,7 @@ export default async function Settings({
 								<li>
 									<strong>Read it here</strong>
 									<p>
-										It shows up in <Link href={`/w/${ws.id}`}>Reports</Link>. The plugin remembers your key, so you
+										It shows up in <Link href={`/w/${ws.id}/reports`}>Reports</Link>. The plugin remembers your key, so you
 										only paste it once.
 									</p>
 								</li>

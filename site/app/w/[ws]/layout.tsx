@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/supabase/server.ts";
 import { gameNames, myWorkspaces, requireWorkspace } from "@/lib/workspaces.ts";
 import BotLogo from "../../BotLogo";
 import SideNav from "./SideNav.tsx";
+import "../shell.css";
 
 export default async function WorkspaceLayout({
 	children,

@@ -97,9 +97,9 @@ export default async function ComparePage({
 	return (
 		<>
 			<div className="bar">
-				<Link href={`/w/${ws}`}>Reports</Link>
+				<Link href={`/w/${ws}/reports`}>Reports</Link>
 				<span className="crumb-sep">/</span>
-				<Link className="clip" href={`/w/${ws}?game=${encodeURIComponent(game)}`}>
+				<Link className="clip" href={`/w/${ws}/reports?game=${encodeURIComponent(game)}`}>
 					{game}
 				</Link>
 				<span className="crumb-sep">/</span>

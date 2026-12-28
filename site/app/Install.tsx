@@ -88,7 +88,9 @@ const TIMES = [
 	{ next: 3500, end: 3700 },
 ];
 
-export default function Install() {
+// The three tiles, for the homepage and the app's Download page. That page has its own Download button above
+// them, so it leaves this one out.
+export function InstallSteps({ button = false }: { button?: boolean }) {
 	const list = useRef<HTMLOListElement>(null);
 
 	// Each picture acts out its step when it comes into view, and again whenever someone points at or taps
@@ -160,6 +162,28 @@ export default function Install() {
 	}, []);
 
 	return (
+		<ol className="steps" ref={list}>
+			{INSTALL.map((s, i) => (
+				<li key={s.title} className="step">
+					<div className="step-text">
+						<span className="step-n" aria-hidden="true">
+							{i + 1}
+						</span>
+						<h3>{s.title}</h3>
+						<p>{s.body}</p>
+						{button && i === 0 && <DownloadButton />}
+					</div>
+					<div className="step-picture" aria-hidden="true">
+						{PICTURES[i]}
+					</div>
+				</li>
+			))}
+		</ol>
+	);
+}
+
+export default function Install() {
+	return (
 		<section className="section install" id="install" aria-labelledby="install-title">
 			<h2 id="install-title" aria-label={TITLE}>
 				{TITLE.split(" ").map((word, i) => (
@@ -175,23 +199,7 @@ export default function Install() {
 					</Fragment>
 				))}
 			</h2>
-			<ol className="steps" ref={list}>
-				{INSTALL.map((s, i) => (
-					<li key={s.title} className="step">
-						<div className="step-text">
-							<span className="step-n" aria-hidden="true">
-								{i + 1}
-							</span>
-							<h3>{s.title}</h3>
-							<p>{s.body}</p>
-							{i === 0 && <DownloadButton />}
-						</div>
-						<div className="step-picture" aria-hidden="true">
-							{PICTURES[i]}
-						</div>
-					</li>
-				))}
-			</ol>
+			<InstallSteps button />
 		</section>
 	);
 }

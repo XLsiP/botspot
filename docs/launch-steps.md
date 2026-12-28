@@ -81,7 +81,7 @@ Gmail account made for BotSpot can send them (about 500 a day) and can also be t
 
 ## 6. Try it
 
-1. Open the site in a private window, click **Sign in**, then try each button, and make an account with an email. Each lands on Reports.
+1. Open the site in a private window, click **Log in**, then try each button, and make an account with an email. Each lands on the Overview.
 2. Make an upload key in Settings, upload a report from Studio, and open it on the site.
 3. Tap **Create a link** on the report and open the link in another private window. It opens without signing in.
 
