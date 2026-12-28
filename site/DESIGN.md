@@ -75,8 +75,13 @@ anything wrong is yellow. Dark only.
   sidebar becomes a top bar, and on phones the four links are equal tabs with the icon on top.
 - Reports list: when it was, which game, the verdict and the first finding, in that order. Games are pills on top;
   with one picked, its name leaves the rows. (Before: the verdict was in the code typeface, though it isn't printed text.)
-- Download page: one sentence and the red button, then the homepage's three install tiles (one source, `Install.tsx`),
-  sized by the panel instead of the window, then connecting a game and updating as plain text.
+- Download page: one sentence, the prompt card, then "Connect yourself": seven raised cards with a big white number,
+  lettered actions at 17 px, drawn pictures from `Install.tsx`, and a dark "You should see" line, for Mac or Windows,
+  not both. Then folded answers for what goes wrong. (Before: the homepage's tiles, then three short steps for the key,
+  which Alex found confusing.)
+- Prompt card (after Supabase's "Prompt your agent", Alex's reference): a row of AI app logos in small dark tiles (Alex asked
+  for them, and for fewer words), one short sentence, a red Copy prompt and a gray Connect yourself. Also on the Overview
+  until the first report. Under 44 rem the parts stack.
 - Overview (the page after signing in): one game at a time, most important first. The status is a plain sentence at
   28 px and the only big text. Under it one strip of up to four numbers, each saying in words if it went up or down;
   a strip, not four cards, because they're read together. Then two quiet columns with hairlines instead of boxes:

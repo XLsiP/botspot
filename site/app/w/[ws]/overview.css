@@ -337,6 +337,15 @@ a.ov-bar:hover {
 .ov-connect {
 	padding-bottom: 2.5rem;
 }
+.ov-connect {
+	container-type: inline-size;
+}
+.ov-progress {
+	margin-top: 2.5rem;
+}
+.ov-connect > .ov-progress + ol {
+	margin-top: 1rem;
+}
 .ov-connect > h2 {
 	margin-bottom: 0.4rem;
 	font-size: var(--t-28);

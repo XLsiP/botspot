@@ -24,6 +24,19 @@ Content-Type: application/json
 }
 ```
 
+## The plugin with a key inside
+
+```
+GET https://<site>/api/plugin
+Authorization: Bearer apt_<43 characters>
+```
+
+Answers 200 with `BotSpot.rbxmx`: the plugin, with that key in its `SetupKey` module, so its upload panel is filled in
+the first time it opens. 401 if the key is missing, unknown or revoked. The setup prompt (`site/lib/setupPrompt.ts`)
+tells an AI to download this. The file holds a key, so it's as private as the key.
+
+## What the site does with it
+
 The site rewords `summary` into one numbered list (`site/lib/readable.ts`) and shows it two ways: a
 plain-English page, and a short brief to copy to the developer's AI. "F2" is the same finding in both.
 It never looks for problems of its own: every finding comes from a printed line, a line it doesn't know

@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { newApiKey } from "@/lib/apiKeys.ts";
 import { billingOn, env } from "@/lib/env.ts";
+import { makeKey } from "@/lib/makeKey.ts";
 import { createAdminClient } from "@/lib/supabase/admin.ts";
 import { createClient, currentUser } from "@/lib/supabase/server.ts";
 import { requireWorkspace } from "@/lib/workspaces.ts";
@@ -14,17 +14,10 @@ export type KeyState = { key?: string; error?: string };
 
 export async function createKey(_prev: KeyState, form: FormData): Promise<KeyState> {
 	const ws = await requireWorkspace(str(form, "ws"));
-	const user = await currentUser();
-	const name = str(form, "name").slice(0, 60) || "Upload key";
-	if (!user) return { error: "Sign in again." };
-	const { key, prefix, hash } = newApiKey();
-	const supabase = await createClient();
-	const { error } = await supabase
-		.from("api_keys")
-		.insert({ workspace_id: ws.id, created_by: user.id, name, prefix, key_hash: hash });
-	if (error) return { error: "Couldn't create the key. Try again." };
+	const made = await makeKey(ws.id, str(form, "name").slice(0, 60) || "Upload key");
+	if ("error" in made) return made;
 	revalidatePath(`/w/${ws.id}/settings`);
-	return { key };
+	return made;
 }
 
 export async function revokeKey(form: FormData) {

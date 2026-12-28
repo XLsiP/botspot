@@ -543,6 +543,14 @@ a:has(> .wordmark) {
 	letter-spacing: -0.04em;
 	line-height: 1.02;
 }
+.install-ai {
+	max-width: 38em;
+	margin-top: 1.25rem;
+	color: var(--muted);
+}
+.install-ai a {
+	color: var(--text);
+}
 .steps {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -588,6 +596,20 @@ a:has(> .wordmark) {
 	margin-top: 0.75rem;
 	font-weight: 500;
 	text-wrap: pretty;
+}
+/* One click selects the whole path, ready to copy. */
+.step-path {
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: 0.4rem;
+	padding: 0.5rem 0.7rem;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--ink);
+	font-size: var(--t-15);
+	overflow-wrap: anywhere;
+	user-select: all;
 }
 .step .button {
 	margin-top: 1.5rem;

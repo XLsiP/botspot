@@ -15,7 +15,8 @@ where an empty object is expected (Roblox's JSON encoder writes empty tables as 
 {
   "version": 5,
   "platform": "roblox",                  // roblox | web
-  "game": "PlaytesterTestGame",          // Roblox: place name; web: the URL the bots opened
+  "game": "PlaytesterTestGame",          // Roblox: the name on the place's page, or the file's name if unpublished;
+                                         // web: the URL the bots opened
   "mode": "solo",                        // solo: one player, personas in turn (each bots[] entry is a run)
                                          // multi: one player per bots[] entry, all at once (Roblox only)
   "duration": 92.4,                      // whole run, seconds

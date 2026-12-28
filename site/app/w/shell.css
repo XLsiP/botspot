@@ -148,93 +148,287 @@ a.side-download.is-current:hover {
 	max-width: 44em;
 	text-wrap: pretty;
 }
-.get .how-steps {
-	margin-bottom: 0;
-	grid-template-columns: minmax(0, 1fr);
-}
-.get .how-steps p {
+.get-sub {
+	max-width: 44em;
 	color: var(--muted);
 	text-wrap: pretty;
 }
-.get .how-steps :is(a, b) {
-	color: var(--text);
+.get-help {
+	margin: 1.25rem 0;
+	padding: 0 1.25rem;
+	border-radius: 14px;
+	background: var(--raised);
+}
+.get-help details + details {
+	border-top: 1px solid #3b3e44;
+}
+.get-help summary {
+	padding: 1rem 0;
+	font-weight: 600;
+	cursor: pointer;
+}
+.get-help details p {
+	max-width: 44em;
+	padding-bottom: 1rem;
+	color: var(--muted);
+}
+
+/* "Prompt your AI": on the Download page and on the Overview before the first report. */
+.prompt-card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+	gap: 1rem 1.5rem;
+	margin-top: 1.5rem;
+	padding: 1.5rem;
+	border-radius: 14px;
+	background: var(--raised);
+}
+.ai-logos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+/* Two classes, so the Overview's own list rows don't restyle the tiles. */
+.prompt-card .ai-logos li {
+	display: grid;
+	grid-template-columns: none;
+	place-content: center;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	border-radius: 10px;
+	background: var(--ground);
+	box-shadow: inset 0 0 0 1px #3b3e44;
+}
+.ai-logos svg {
+	width: 1.4rem;
+	height: 1.4rem;
+}
+.prompt-card h2 {
+	margin: 0;
+	font-size: var(--t-21);
+}
+.prompt-words p,
+.prompt-note:not(.form-error) {
+	color: var(--muted);
+	text-wrap: pretty;
+}
+.prompt-buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	grid-column: 1 / -1;
+}
+.prompt-card .button.secondary {
+	background: #34373d;
+	box-shadow: none;
+}
+.prompt-card .button.secondary:hover {
+	background: #40444b;
+}
+.prompt-note,
+.prompt-card > .fold {
+	grid-column: 1 / -1;
+}
+.prompt-card pre.output {
+	background: var(--ground);
+	border-radius: 10px;
+}
+
+/* "Connect yourself": big numbers and full-strength text, because this is the part people must not miss. */
+.guide-os {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 1.25rem 0;
+	padding: 0;
+	border: 0;
+}
+.guide-os legend {
+	float: left;
+	margin-right: 0.5rem;
+	padding: 0;
+}
+.guide-os label {
+	position: relative;
+	cursor: pointer;
+}
+.guide-os input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+.guide-os label:has(:checked) {
+	background: #eceef1;
+	color: var(--ink);
 	font-weight: 600;
 }
-.get .steps {
+.guide-os label:has(:focus-visible) {
+	outline: 2px solid var(--text);
+	outline-offset: 2px;
+}
+.guide {
+	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	margin-top: 1.25rem;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: guide;
+	font-size: var(--t-17);
+	line-height: 1.5;
 }
-.get .step {
+.guide > li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	border-radius: 18px;
+	background: var(--raised);
+	counter-increment: guide;
+	overflow: hidden;
+	scroll-margin-top: 1rem;
 }
-.get .step-text {
+.guide-words {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+	align-content: start;
+	gap: 1rem;
 	padding: 1.5rem;
 }
-.get .step-n {
+.guide-words::before {
+	content: counter(guide);
 	font-size: var(--t-40);
+	font-weight: 700;
+	letter-spacing: -0.04em;
+	line-height: 1;
 }
-.get .step h3 {
-	margin-top: 0.5rem;
+.guide h3 {
+	margin-top: -0.5rem;
 	font-size: var(--t-21);
 	letter-spacing: -0.02em;
 }
-.get .step-text p {
+.guide ol {
+	display: grid;
+	gap: 0.75rem;
+	max-width: 36em;
+	margin: 0;
+	padding-left: 1.4rem;
+	list-style: lower-alpha;
+}
+.guide ol > li::marker {
+	color: var(--muted);
+}
+.guide-words > p {
+	max-width: 36em;
+	text-wrap: pretty;
+}
+.guide-words > .guide-see {
+	padding: 0.75rem 1rem;
+	border-radius: 10px;
+	background: var(--ground);
+}
+.guide kbd {
+	padding: 0.1rem 0.45rem;
+	border-radius: 6px;
+	background: #34373d;
+	font: inherit;
+	font-size: var(--t-15);
+	white-space: nowrap;
+}
+.guide details {
+	color: var(--muted);
+}
+.guide summary {
+	cursor: pointer;
+}
+.guide details p {
 	margin-top: 0.5rem;
 }
-.get .step:nth-child(n) {
-	grid-column: auto;
-	flex-direction: column;
+.guide .card {
+	width: 100%;
+	max-width: 36rem;
+	background: #2c2f35;
 }
-.get .step:nth-child(n) > .step-text {
-	flex: none;
-}
-.get .step:nth-child(n) > .step-picture {
+.guide-picture {
+	display: flex;
+	align-items: flex-end;
+	justify-content: center;
 	padding: 0 1.5rem;
+	font-size: var(--t-15);
 }
-/* The drawn Studio is squeezed on a phone: let its tabs and buttons shrink so none is cut off. */
-@container (max-width: 20rem) {
-	.get .step:nth-child(n) > .step-picture {
-		padding: 0 1rem;
-	}
-	.get :is(.studio-tabs, .studio-tool) {
-		font-size: var(--t-13);
-	}
-	.get .studio-tabs span {
-		padding-inline: 0.25rem;
-	}
-	.get .studio-tool {
-		padding-inline: 0.7rem;
-		white-space: nowrap;
-	}
+.copy-text {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	width: fit-content;
+	max-width: 100%;
+	margin-top: 0.5rem;
+	padding: 0.4rem 0.4rem 0.4rem 0.8rem;
+	border-radius: 10px;
+	background: var(--ground);
 }
-@container (min-width: 36rem) {
-	.get .step:nth-child(n) {
-		flex-direction: row;
+.copy-text code {
+	user-select: all;
+}
+.copy-text button {
+	flex: none;
+	min-height: 2.25rem;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: 8px;
+	background: #34373d;
+	color: var(--text);
+	font: inherit;
+	font-size: var(--t-15);
+	cursor: pointer;
+}
+.copy-text button:hover {
+	background: #40444b;
+}
+.upload-picture {
+	display: grid;
+	gap: 0.35rem;
+	padding: 1rem 1rem 1.5rem;
+}
+.upload-picture p {
+	font-weight: 600;
+}
+.upload-picture i {
+	margin-bottom: 0.35rem;
+	padding: 0.4rem 0.6rem;
+	border-radius: 6px;
+	background: #111216;
+	font: var(--t-13) var(--mono);
+	overflow-wrap: anywhere;
+}
+.upload-picture b {
+	margin-top: 0.35rem;
+	padding: 0.55rem;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--ink);
+	text-align: center;
+}
+@container (min-width: 44rem) {
+	.prompt-card {
+		grid-template-columns: auto minmax(0, 1fr) auto;
 	}
-	.get .step:nth-child(n) > .step-text {
-		flex: 0 0 44%;
+	.prompt-buttons {
+		grid-column: auto;
+		flex-wrap: nowrap;
 	}
-	.get .step:nth-child(n) > .step-picture {
+	.guide > .has-picture {
+		grid-template-columns: minmax(0, 1fr) 40%;
+	}
+	.guide-picture {
 		padding: 1.5rem 1.5rem 0 0;
-	}
-	.get .how-steps {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-}
-@container (min-width: 52rem) {
-	.get .steps {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-	.get .step:nth-child(-n + 2) {
-		flex-direction: column;
-	}
-	.get .step:nth-child(-n + 2) > .step-text {
-		flex: none;
-	}
-	.get .step:nth-child(-n + 2) > .step-picture {
-		padding: 0 1.5rem;
-	}
-	.get .step:nth-child(3) {
-		grid-column: 1 / -1;
 	}
 }

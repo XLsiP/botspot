@@ -87,7 +87,7 @@ end
 local report = {
 	version = tonumber(args.reportVersion) or 1,
 	platform = "roblox",
-	game = game.Name,
+	game = if type(args.gameName) == "string" then args.gameName else game.Name,
 	placeId = game.PlaceId,
 	mode = if SOLO then "solo" else "multi",
 	speed = SPEED,

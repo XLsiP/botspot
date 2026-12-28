@@ -5,8 +5,8 @@ import { FOUND, INSTALL } from "./content";
 import DownloadButton from "./DownloadButton";
 import { Bot } from "./Logo";
 
-// Drawn copies of what each step looks like in Studio (tab names from Studio's toolbar, button names
-// from plugin/src/init.server.luau). Decoration only: the step's own text says the same thing.
+// Drawn copies of what each step looks like (tab names from Studio's toolbar, button names from
+// plugin/src/init.server.luau). Decoration only: the step's own text says the same thing.
 function Tabs() {
 	return (
 		<div className="studio-tabs">
@@ -36,16 +36,15 @@ function PluginFile() {
 	);
 }
 
-const PICTURES = [
+export const PICTURES = [
 	<PluginFile key="file" />,
 	<div key="folder" className="studio">
-		<Tabs />
 		<div className="studio-tools">
 			<span className="studio-tool is-target">
 				<svg viewBox="0 0 24 20">
 					<path d="M2 4a2 2 0 0 1 2-2h5l2.5 3H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" />
 				</svg>
-				Plugins Folder
+				Roblox / Plugins
 				<Pointer />
 			</span>
 		</div>
@@ -171,6 +170,12 @@ export function InstallSteps({ button = false }: { button?: boolean }) {
 						</span>
 						<h3>{s.title}</h3>
 						<p>{s.body}</p>
+						{s.folders?.map((f) => (
+							<p key={f.on}>
+								<b>{f.on}:</b> {f.how} <code className="step-path">{f.path}</code>
+							</p>
+						))}
+						{s.after ? <p>{s.after}</p> : null}
 						{button && i === 0 && <DownloadButton />}
 					</div>
 					<div className="step-picture" aria-hidden="true">
@@ -199,6 +204,10 @@ export default function Install() {
 					</Fragment>
 				))}
 			</h2>
+			<p className="install-ai">
+				Would you rather have your AI do it? <a href="/download">Sign in and copy one prompt</a> for Claude, ChatGPT or any
+				AI app. It sets BotSpot up with you.
+			</p>
 			<InstallSteps button />
 		</section>
 	);

@@ -72,6 +72,30 @@ function Upload.checkKey(key: string): (string?, string?)
 	return k, nil
 end
 
+-- The key to fill in from the plugin file itself: only a real key, and only the first time it's seen, so
+-- it never replaces a key the developer typed later.
+function Upload.newSetupKey(inFile: string, lastSeen: string?): string?
+	local key = Upload.checkKey(inFile)
+	if key == nil or key == lastSeen then
+		return nil
+	end
+	return key
+end
+
+-- What to tell the developer when the key from the plugin file takes the place of a different one, or nil. Shows
+-- only the start of the old key, the part the site's Settings lists it by.
+function Upload.replacedKeyNote(oldKey: string?, newKey: string): string?
+	local old = if oldKey then Upload.checkKey(oldKey) else nil
+	if old == nil or old == newKey then
+		return nil
+	end
+	return string.format(
+		"This copy of BotSpot came with a new upload key (%s...). It replaced the one saved here (%s...), so reports now go to the space the new key is for. To go back, paste your old key above.",
+		string.sub(newKey, 1, 10),
+		string.sub(old, 1, 10)
+	)
+end
+
 -- The plugin saves each report as a ModuleScript: return [==[<raw JSON>]==]
 function Upload.rawFromSource(source: string): string?
 	local _, raw = string.match(source, "^return %[(=*)%[(.-)%]%1%]%s*$")

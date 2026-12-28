@@ -97,8 +97,11 @@ ai-playtester/
 │   ├── init.server.luau          # toolbar button, saves report, prints summary
 │   ├── Config.luau               # bot count, time limit, stall time, personas
 │   ├── Runner.luau               # insert payload, run test, ALWAYS clean up
+│   ├── PlaceName.luau            # picks what a report calls the game (pure)
+│   ├── CurrentPlace.luau         # looks that name up in the edit window
 │   ├── Summary.luau              # report table -> plain-English lines (pure)
 │   ├── Upload.luau               # upload body, key/site checks, site answers (pure)
+│   ├── SetupKey.luau             # filled in by GET /api/plugin, so an AI-made install has its key
 │   ├── UploadPanel.luau          # "Upload report" panel: sends the newest saved report
 │   └── Payload/                  # source text copied into the place for one test
 │       ├── BotServer.luau        # becomes a Script: personas, logging, EndTest(report)

@@ -2,6 +2,14 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-28: The setup prompt carries a real upload key (ship 027)
+Alex wants setup to work from one pasted prompt, like Supabase's, with the person's own key in it. Supabase leaves
+secrets out of its prompt. We put ours in because the key can only add reports to one space: it can't read, change or
+delete anything, and Settings can revoke it. The AI downloads a copy of the plugin with the key inside, since a plugin's
+settings can't be written from outside Studio. The prompt leaves out the space's name, which a teammate could have
+written to steer someone's AI. Each visit to the page makes a new key, because only a hash of each key is stored. Gave
+up: keeping the key away from the AI company whose app it's pasted into.
+
 ## 2026-12-28: The Overview is the home page, and Download asks for an account (ship 026)
 Signing in used to land on a list of reports. Now it lands on one page that says how a game is doing: what to fix
 next, what keeps coming back and how it moved over the last tests. Every number comes from printed report lines, so
