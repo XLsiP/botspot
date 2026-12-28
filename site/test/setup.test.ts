@@ -5,7 +5,7 @@ import { newApiKey } from "../lib/apiKeys.ts";
 import { PLACEHOLDER, pluginWithKey, setupPrompt } from "../lib/setupPrompt.ts";
 
 const { rbxmx } = JSON.parse(readFileSync(new URL("../lib/setupPlugin.json", import.meta.url), "utf8")) as { rbxmx: string };
-const SITE = "https://botspothq.netlify.app";
+const SITE = "https://botspothq.vercel.app";
 
 test("a key goes into the plugin once, and nothing else changes", () => {
 	const { key } = newApiKey();

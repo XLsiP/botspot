@@ -27,7 +27,7 @@ How to use it
 Good to know
 - Runs only inside Studio, never on live servers.
 - The bots are removed after every run. Reports stay in ServerStorage > PlaytesterReports, and you can delete them.
-- Nothing is sent anywhere unless you click Upload report. That's optional and needs a free account at https://botspothq.netlify.app.
+- Nothing is sent anywhere unless you click Upload report. That's optional and needs a free account at https://botspothq.vercel.app.
 - Bots can't press on-screen buttons yet, so they check button size and position instead.
 - Early version: bots can miss problems, so a clean report doesn't mean a perfect game.
 

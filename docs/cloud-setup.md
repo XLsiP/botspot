@@ -4,7 +4,7 @@
 > with paid plans and email sign-in.
 
 The site in `site/` uses **Supabase** (sign-in, database) and **Stripe** (subscriptions), hosted on
-**Netlify** (`netlify.toml`). The landing page works without any of this; sign-in, billing and uploads need all of it.
+**Vercel** (root directory `site`). The landing page works without any of this; sign-in, billing and uploads need all of it.
 About 30 minutes, once. Use Stripe's test mode first.
 
 ## 1. Supabase (accounts and the database)
@@ -36,7 +36,7 @@ About 30 minutes, once. Use Stripe's test mode first.
 
 ## 3. Environment variables
 
-Set these in Netlify (Project configuration > Environment variables) and, for local testing, in
+Set these in Vercel (the project > Settings > Environment Variables) and, for local testing, in
 `site/.env.local` (never commit it; `site/.env.example` lists the names).
 
 | Name | From |
@@ -50,10 +50,11 @@ Set these in Netlify (Project configuration > Environment variables) and, for lo
 | `STRIPE_WEBHOOK_SECRET` | the webhook's signing secret |
 | `STRIPE_PRICE_PRO`, `STRIPE_PRICE_STUDIO` | the two price ids |
 
-## 4. Netlify
+## 4. Vercel
 
 Steps are in [launch-steps.md](launch-steps.md). When the address changes, update `NEXT_PUBLIC_SITE_URL`, the
 Site URL in Supabase and the webhook URL in Stripe, then deploy again.
+The address built into the plugin is `UploadSite` in `plugin/src/Config.luau`: change it and run `npm run plugin`.
 
 ## Checking it works (test mode)
 

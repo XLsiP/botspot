@@ -10,7 +10,7 @@ import { cancelInvite, createTeam, inviteMember, removeMember, revokeKey } from 
 import KeyForm from "./KeyForm.tsx";
 
 // Where the plugin and the browser runner send reports unless told otherwise (Config.luau, web/src/cli.ts).
-const UPLOAD_DEFAULT = "https://botspothq.netlify.app";
+const UPLOAD_DEFAULT = "https://botspothq.vercel.app";
 
 const day = (iso: string | null) => (iso ? new Date(iso).toUTCString().slice(5, 16) : "never");
 
