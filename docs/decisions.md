@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: what, why, what we gave up.
 
+## 2026-12-27: The site moves to Vercel's free plan (ship 028)
+Netlify's 300 free credits ran out on launch night, which paused publishing. Alex picked Vercel's free plan over $9 a
+month for Netlify, $5 for Cloudflare or a free host that sleeps. It has no charge per deploy. Its terms allow only
+personal or non-commercial use, and it can remove a free site without notice. Alex was told that, and chose it anyway
+while everything on BotSpot is free. Gave up: certainty that the site stays up, and the old address. `netlify.toml` stays as
+a way back, and a paid plan comes before the first charge.
+
 ## 2026-12-28: The setup prompt carries a real upload key (ship 027)
 Alex wants setup to work from one pasted prompt, like Supabase's, with the person's own key in it. Supabase leaves
 secrets out of its prompt. We put ours in because the key can only add reports to one space: it can't read, change or

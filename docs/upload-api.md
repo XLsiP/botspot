@@ -73,5 +73,5 @@ Every error is `{ "error": "<sentence a developer can act on>" }`. Uploaders sho
   `PLAYTESTER_SITE`, game from `--game` (default the folder name or the URL's host). A bad key or
   address fails before the run starts. Code: `web/src/upload.ts`.
 
-Both default to the live site, `https://botspothq.netlify.app`. To try them without any
+Both default to the live site, `https://botspothq.vercel.app`. To try them without any
 accounts, see `docs/local-testing.md` (`npm run mock-upload` in `site/`).

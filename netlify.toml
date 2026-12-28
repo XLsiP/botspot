@@ -1,4 +1,4 @@
-# The site runs on Netlify's free plan. Setup steps: docs/launch-steps.md.
+# The site moved to Vercel (docs/launch-steps.md). This stays so it can still be put on Netlify if Vercel ever turns it off.
 [build]
 base = "site"
 command = "npm run build"
@@ -11,15 +11,3 @@ NODE_VERSION = "22"
 # relying on Netlify to add it: without it a build holds only raw files, and every page is "Page not found".
 [[plugins]]
 package = "@netlify/plugin-nextjs"
-
-# Pictures and videos get a new file name when they change, so browsers can keep them.
-# Fewer repeat downloads means fewer of the month's free credits used.
-[[headers]]
-for = "/video/*"
-[headers.values]
-Cache-Control = "public, max-age=2592000"
-
-[[headers]]
-for = "/art/*"
-[headers.values]
-Cache-Control = "public, max-age=2592000"

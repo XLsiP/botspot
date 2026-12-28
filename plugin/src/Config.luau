@@ -36,7 +36,7 @@ local Config: Config = {
 	-- Where "Upload report" sends reports, until the developer types another address in its panel.
 	-- To test the site on this computer, type http://localhost:3000 there (`npm run dev` or
 	-- `npm run mock-upload` in site/).
-	UploadSite = "https://botspothq.netlify.app",
+	UploadSite = "https://botspothq.vercel.app",
 }
 
 return Config

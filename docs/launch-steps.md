@@ -10,20 +10,21 @@ Never paste a key or secret into a chat: copy it from one page straight to the o
    ("already exists" means it was run before. Go on.)
 3. Do the same with `site/supabase/migrations/20261227000000_share_link_access.sql`.
 
-## 2. Netlify: put the site online
+## 2. Vercel: put the site online
 
-1. Sign up at [app.netlify.com](https://app.netlify.com) with GitHub, on the **Free** plan.
-2. **Add new project > Import an existing project > GitHub**, allow the `ai-playtester` repo and pick it.
-3. Pick a project name. That makes the address: `botspot` gives `https://botspot.netlify.app`, if it's free.
-4. Leave the build settings alone. They come from `netlify.toml`.
-5. Under **Environment variables**, add these four, then **Deploy**:
+1. Sign up at [vercel.com/signup](https://vercel.com/signup): **Hobby**, then **Continue with GitHub**, with the account
+   that owns the repo. On the free plan only that person's commits and merges get published.
+2. Open [vercel.com/new](https://vercel.com/new), allow the `ai-playtester` repo and click **Import**.
+3. **Project Name** makes the address: `botspothq` gives `https://botspothq.vercel.app`, if it's free.
+4. **Root Directory**: click **Edit** and pick `site`. **Framework Preset**: Next.js.
+5. Under **Environment Variables**, add these four, then **Deploy**:
 
 | Name | Value |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | the address from step 3, with `https://` and no `/` at the end |
+| `NEXT_PUBLIC_SITE_URL` | the address from point 3, with `https://` and no `/` at the end |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase > Project Settings > API Keys: project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | same page: publishable key |
-| `SUPABASE_SECRET_KEY` | same page: secret key. Tick **Contains secret values** |
+| `SUPABASE_SECRET_KEY` | same page: secret key. |
 
 ## 3. Sign-in buttons: Google, Discord, GitHub
 
@@ -54,7 +55,7 @@ Google's page says "continue to `<project-ref>.supabase.co`" until there's a cus
 
 In **Authentication > URL Configuration**:
 
-- **Site URL**: your Netlify address
+- **Site URL**: your Vercel address
 - **Redirect URLs**: add `https://<your address>/**` and `http://localhost:3000/**`
 
 ## 5. Email and password
@@ -76,7 +77,7 @@ Gmail account made for BotSpot can send them (about 500 a day) and can also be t
    | Magic link | Your BotSpot link | `magic-link.html` |
    | Reset password | Choose a new BotSpot password | `reset-password.html` |
 4. Leave **Confirm email** on (Sign In / Providers > Email). Off, anyone could register someone else's address.
-5. Netlify > **Environment variables**: add `EMAIL_SIGN_IN` = `on`, then deploy again. Until then the site shows only
+5. Vercel > the project > **Settings > Environment Variables**: add `EMAIL_SIGN_IN` = `on`, then deploy again. Until then the site shows only
    the buttons from step 3.
 
 ## 6. Try it
@@ -87,7 +88,8 @@ Gmail account made for BotSpot can send them (about 500 a day) and can also be t
 
 ## Watch out for
 
-- **Netlify credits**: 300 a month. A deploy of `main` costs 15 and each GB of visits 20. When they run out the
-  site goes offline until next month. Merge in batches, and check **Usage & billing** after any big post.
+- **Vercel's free plan** is for personal or non-commercial use, and Vercel can take a free site down without notice.
+  Move to a paid plan before charging anyone. If the site is ever turned off, `netlify.toml` still works on Netlify.
+- **AI training**: on the free plan Vercel may train AI on what's in the account unless you turn it off in the team's settings.
 - **Sign-in emails**: Supabase allows 30 an hour at first. Raise it under **Authentication > Rate Limits**.
 - **Supabase** pauses a free project after a week with no use. Open the dashboard to wake it.

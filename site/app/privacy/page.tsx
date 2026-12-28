@@ -51,7 +51,7 @@ export default function Privacy() {
 			<h2>Companies that help us run BotSpot</h2>
 			<ul>
 				<li>Supabase stores accounts and reports.</li>
-				<li>Netlify runs the website, and like any web host it sees your IP address when you visit.</li>
+				<li>Vercel runs the website, and like any web host it sees your IP address when you visit.</li>
 				<li>Google, Discord or GitHub, if you sign in with their button.</li>
 				<li>Google also delivers our sign-in emails.</li>
 			</ul>

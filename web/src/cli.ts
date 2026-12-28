@@ -13,7 +13,7 @@ import { checkKey, defaultGameName, endpoint, uploadBody, uploadReport } from ".
 
 const PERSONAS: Persona[] = ["goal_seeker", "explorer", "impatient"];
 /** The live site. To test on this computer, pass --site http://localhost:3000 (see docs/local-testing.md). */
-const DEFAULT_SITE = "https://botspothq.netlify.app";
+const DEFAULT_SITE = "https://botspothq.vercel.app";
 /** Alex's cap: a whole run never takes more than 10 minutes. */
 const MAX_TOTAL_SECONDS = 600;
 
