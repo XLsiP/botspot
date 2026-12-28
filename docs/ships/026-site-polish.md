@@ -1,6 +1,6 @@
 # Ship 026: A real home for your game, before going public
 
-Status: building
+Status: in review
 
 ## Goal
 Signing in gives a developer one place that says how their game is doing, not just a list of reports, and the
